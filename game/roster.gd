@@ -1,0 +1,24 @@
+extends RefCounted
+
+# id, name, faction, role, HP, ATK, DEF, speed, Ultimate
+const HEROES = [
+	["astra", "Astra", "Solar", "Atacante", 105, 27, 6, 17, "Lança solar"],
+	["kael", "Kael", "Solar", "Guardião", 145, 19, 12, 10, "Bastião"],
+	["lyra", "Lyra", "Lunar", "Suporte", 90, 23, 4, 20, "Luz vital"],
+	["rune", "Rune", "Lunar", "Mago", 110, 24, 8, 13, "Eclipse"],
+	["nyx", "Nyx", "Lunar", "Assassino", 88, 28, 4, 21, "Golpe das sombras"],
+	["sol", "Sol", "Solar", "Suporte", 105, 20, 7, 15, "Renovação"],
+	["iris", "Iris", "Solar", "Mago", 95, 26, 5, 16, "Chuva de luz"],
+	["orion", "Orion", "Lunar", "Guardião", 155, 18, 13, 9, "Muralha lunar"],
+]
+const ENEMIES = [
+	["sentinel", "Sentinela", "Solar", "Guardião", 125, 21, 9, 11, "Fortaleza"],
+	["specter", "Espectro", "Lunar", "Assassino", 85, 24, 4, 18, "Emboscada"],
+	["watcher", "Vigia", "Lunar", "Suporte", 110, 20, 7, 14, "Restauração"],
+	["herald", "Arauto", "Solar", "Mago", 95, 25, 5, 15, "Tempestade"],
+]
+
+static func make_unit(row: Array, team: int, slot: int, level: int) -> Dictionary:
+	var factor: float = 1.0 + 0.10 * (level - 1)
+	var hp: int = roundi(int(row[4]) * factor)
+	return {"id": row[0], "name": row[1], "faction": row[2], "role": row[3], "team": team, "slot": slot, "level": level, "hp": hp, "max_hp": hp, "atk": roundi(int(row[5]) * factor), "def": roundi(int(row[6]) * factor), "speed": int(row[7]), "energy": 0, "shield": 0, "ultimate": row[8]}
