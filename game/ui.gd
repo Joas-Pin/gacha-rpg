@@ -11,6 +11,7 @@ const ArenaStage = preload("res://arena_stage.gd")
 const UltimateStyle = preload("res://ultimate_style.gd")
 const BreatheShader = preload("res://sprite_breathe.gdshader")
 const Showcase = preload("res://showcase.gd")
+const AstraRig = preload("res://astra_rig.gd")
 var battle = Battle.new()
 var profile = Profile.new()
 var save_path: String = Profile.SAVE_PATH
@@ -260,7 +261,7 @@ func _persist() -> void:
 		note.text += " | Falha ao salvar neste dispositivo."
 	_wallet()
 
-func _feature(parent: Container, id: String, tint: Color, minimum_height: int) -> TextureRect:
+func _feature(parent: Container, id: String, tint: Color, minimum_height: int, splash_art: bool = false) -> TextureRect:
 	var holder := Control.new()
 	holder.custom_minimum_size.y = minimum_height
 	holder.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -273,7 +274,7 @@ func _feature(parent: Container, id: String, tint: Color, minimum_height: int) -
 	holder.add_child(ornament)
 	ornament.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var image := TextureRect.new()
-	image.texture = Art.texture(id)
+	image.texture = Art.splash(id) if splash_art else Art.texture(id)
 	image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	image.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -299,7 +300,7 @@ func _home() -> void:
 	var featured: Array[int] = [0,4,10,11]
 	var id: int = featured[home_feature]
 	var hero: Array = Roster.HEROES[id]
-	_feature(art,hero[0],_rarity_color(Roster.RARITY[id]),140)
+	_feature(art,hero[0],_rarity_color(Roster.RARITY[id]),140,true)
 	var selector := HBoxContainer.new()
 	art.add_child(selector)
 	_button(selector,"‹",_cycle_feature.bind(-1)).custom_minimum_size.x = 44
@@ -477,7 +478,7 @@ func _open_gallery() -> void:
 	var heading := _label(col,"%s  •  %s  •  %s" % [hero[1],Roster.RARITY[collection_id],hero[2]],27)
 	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	heading.modulate = tint
-	_feature(col,hero[0],tint,220)
+	_feature(col,hero[0],tint,220,true)
 	var skill := _label(col,str(hero[3])+"  |  "+str(hero[8]),18)
 	skill.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_button(col,"Voltar à coleção",_close_gallery)
@@ -506,7 +507,7 @@ func _summon_page() -> void:
 	body.add_child(showcase)
 	var hero_panel := _panel(showcase)
 	hero_panel.get_parent().size_flags_stretch_ratio = 1.3
-	_feature(hero_panel,"helios",Color("#F4C66B"),170)
+	_feature(hero_panel,"helios",Color("#F4C66B"),170,true)
 	var featured := _label(hero_panel, "HELIOS • SSR", 21)
 	featured.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	featured.modulate = _rarity_color("SSR")
@@ -569,7 +570,7 @@ func _show_reveal(id: int, results: Array[String]) -> void:
 	var art := VBoxContainer.new()
 	art.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	line.add_child(art)
-	var picture := _feature(art,Roster.HEROES[id][0],tint,150)
+	var picture := _feature(art,Roster.HEROES[id][0],tint,150,true)
 	var name_label := _label(art,str(Roster.HEROES[id][1]),27)
 	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	name_label.modulate = tint
@@ -745,6 +746,12 @@ func _start() -> void:
 		holder.add_child(picture)
 		picture.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		portraits[id] = picture
+		if battle.units[id]["id"] == "astra" and AstraRig.available():
+			picture.texture = null
+			var rig := AstraRig.new()
+			rig.name = "AstraRig"
+			picture.add_child(rig)
+			rig.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		var visual := CombatFX.new()
 		holder.add_child(visual)
 		visual.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -862,6 +869,9 @@ func _refresh() -> void:
 		portraits[i].modulate = Color("#586372") if hp == 0 else Color.WHITE
 		if hp == 0:
 			(portraits[i].material as ShaderMaterial).set_shader_parameter("motion",0.0)
+			var rig = portraits[i].get_node_or_null("AstraRig")
+			if rig != null:
+				rig.rest()
 		bars[i].max_value = u["max_hp"]
 		bars[i].value = hp
 		energy_bars[i].value = u["energy"]
@@ -894,7 +904,7 @@ func _refresh() -> void:
 		var tint: Color = Color("#F4C66B") if actor_unit["faction"] == "Solar" else Color("#B39AF3")
 		if not reduce_motion:
 			fx_slots[battle.last_actor].play("ultimate",tint,0.42/speed)
-		_cue("ultimate_solar" if actor_unit["faction"] == "Solar" else "ultimate_lunar")
+		_cue(_ultimate_cue(actor_unit))
 		if not reduce_motion and speed == 1 and active >= 0:
 			_show_ultimate(actor_unit)
 	elif is_critical:
@@ -907,6 +917,12 @@ func _refresh() -> void:
 		_cue("shield")
 	else:
 		_cue(_role_cue(str(actor_unit["role"])))
+
+func _ultimate_cue(unit: Dictionary) -> String:
+	for hero in Roster.HEROES:
+		if hero[0] == unit["id"]:
+			return "ultimate_" + str(unit["id"])
+	return "ultimate_solar" if unit["faction"] == "Solar" else "ultimate_lunar"
 
 func _role_cue(role: String) -> String:
 	match role:
@@ -930,8 +946,12 @@ func _process(delta: float) -> void:
 			continue
 		var material := p.material as ShaderMaterial
 		material.set_shader_parameter("phase",idle_phase*2.4+float(i)*0.8)
-		material.set_shader_parameter("motion",0.012)
-		if sprite_motion[i] != null and sprite_motion[i].is_running():
+		var rig = p.get_node_or_null("AstraRig")
+		var attacking: bool = sprite_motion[i] != null and sprite_motion[i].is_running()
+		material.set_shader_parameter("motion",0.0 if rig != null else 0.012)
+		if rig != null:
+			rig.pose(1.5*sin(idle_phase*2.8),2.0 if attacking else 0.6*sin(idle_phase*2.0))
+		if attacking:
 			continue
 		p.pivot_offset = p.size * Vector2(0.5,0.88)
 		p.scale = Vector2(1.0,1.0 + 0.016*sin(idle_phase*2.4+float(i)*0.8))
@@ -986,6 +1006,9 @@ func _reset_motion() -> void:
 			var material := portraits[i].material as ShaderMaterial
 			if material != null:
 				material.set_shader_parameter("motion",0.0)
+			var rig = portraits[i].get_node_or_null("AstraRig")
+			if rig != null:
+				rig.rest()
 			for child in portraits[i].get_children():
 				if child is Label:
 					child.queue_free()
@@ -1077,6 +1100,7 @@ func _show_cinematic(unit: Dictionary, eyebrow: String, detail: String, duration
 	line.add_theme_constant_override("separation",18)
 	cutin.add_child(line)
 	var p := _portrait(line,unit["id"],152)
+	p.texture = Art.splash(str(unit["id"]))
 	var col := VBoxContainer.new()
 	col.alignment = BoxContainer.ALIGNMENT_CENTER
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL

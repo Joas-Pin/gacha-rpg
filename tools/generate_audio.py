@@ -104,4 +104,21 @@ effect("cast",[60,72,79],.055,.24,amp=.25)
 effect("guard",[36,43],.035,.20,"drum",.30)
 effect("support",[69,76,81],.055,.26,amp=.22)
 effect("boss_intro",[36,43,48,55],.095,.50,"bass",.30)
+# A short original leitmotif for every hero, matched to the visual signature.
+MOTIFS = {
+    "astra": ([60,67,79,84], "bell", .075),
+    "kael": ([43,55,60,67], "bass", .09),
+    "lyra": ([69,74,78,81], "bell", .09),
+    "rune": ([50,57,62,69,73], "pad", .075),
+    "nyx": ([83,76,64,52], "bell", .055),
+    "sol": ([60,64,67,76], "bell", .10),
+    "iris": ([72,79,84,88,91], "bell", .065),
+    "orion": ([38,50,57,62], "bass", .085),
+    "vesta": ([53,60,65,77,89], "bell", .055),
+    "selene": ([62,69,74,78,81], "pad", .08),
+    "helios": ([48,55,60,64,79,84], "bell", .075),
+    "umbra": ([45,52,57,63,69,72], "pad", .07),
+}
+for hero, (notes, voice, step) in MOTIFS.items():
+    effect("ultimate_"+hero,notes,step,.28,voice,.26)
 print("Generated",len(list(OUT.glob("*.wav"))),"original WAV files")

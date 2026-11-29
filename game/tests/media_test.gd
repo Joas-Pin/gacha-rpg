@@ -3,6 +3,7 @@ const Sound = preload("res://sound.gd")
 const Art = preload("res://art.gd")
 const Roster = preload("res://roster.gd")
 const Battle = preload("res://battle.gd")
+const Rig = preload("res://astra_rig.gd")
 var failures: int = 0
 
 func _initialize() -> void:
@@ -16,12 +17,16 @@ func check(value: bool, message: String) -> void:
 func _run() -> void:
 	var hd: bool = OS.get_environment("ASTRAL_HD_ART") == "1"
 	var enemy_hd: bool = OS.get_environment("ASTRAL_ENEMY_ART") == "1"
+	var splash_hd: bool = OS.get_environment("ASTRAL_SPLASH_ART") == "1"
 	for id in ["astra", "nyx", "helios"]:
 		var tex := load("res://assets/sprites/%s.webp" % id) as Texture2D
 		check(tex != null and tex.get_width() >= 80 and tex.get_height() >= 100, "Anime sprite " + id)
 	for row in Roster.HEROES:
 		var hero_texture: Texture2D = Art.texture(row[0])
 		check(hero_texture != null and hero_texture.get_width() >= 72 and hero_texture.get_height() >= 72, "Hero texture " + str(row[0]))
+		if splash_hd:
+			var splash: Texture2D = Art.splash(row[0])
+			check(Art.has_splash(row[0]) and splash != null and splash.get_width() >= 350 and splash.get_height() >= 350, "New splash " + str(row[0]))
 		if hd:
 			check(ResourceLoader.exists("res://assets/sprites/%s.webp" % row[0]), "Individual hero art " + str(row[0]))
 			check(hero_texture != null and hero_texture.get_width() >= 330 and hero_texture.get_height() >= 390, "Higher-resolution hero " + str(row[0]))
@@ -42,6 +47,11 @@ func _run() -> void:
 			var bg: Texture2D = Art.background(stages[i])
 			check(ResourceLoader.exists("res://assets/scenes/%d.webp" % i), "Illustrated stage asset")
 			check(bg != null and bg.get_width() >= 780 and bg.get_height() >= 440, "Illustrated stage resolution")
+	if splash_hd:
+		check(Rig.available(), "Astra rig layers available")
+		for part in Rig.PARTS:
+			var layer := load("res://assets/rig/astra_%s.webp" % part) as Texture2D
+			check(layer != null and layer.get_size() == Vector2(512,623), "Aligned rig layer " + part)
 	var s = Sound.new()
 	root.add_child(s)
 	await process_frame
@@ -51,6 +61,9 @@ func _run() -> void:
 	for cue in ["click","hit","critical","upgrade","summon_r","summon_sr","summon_ssr","ultimate_solar","ultimate_lunar","victory","defeat","heal","shield","burn","dash","cast","guard","support","boss_intro"]:
 		var stream: AudioStreamWAV = s._load_audio("sfx_" + cue)
 		check(stream != null and stream.get_length() > 0.05, "Cue " + cue)
+	for hero in Roster.HEROES:
+		var cue: AudioStreamWAV = s._load_audio("sfx_ultimate_" + str(hero[0]))
+		check(cue != null and cue.get_length() > 0.2,"Individual ultimate cue " + str(hero[0]))
 	s.select_music("battle")
 	s.unlock()
 	check(s.playing_theme == "battle", "Battle music selected")
