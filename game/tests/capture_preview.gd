@@ -154,6 +154,27 @@ func _run() -> void:
 	if not await _capture(folder + "/11-abismo-eclipse.png"):
 		quit(1)
 		return
+	scene._missions()
+	if not await _capture(folder + "/28-missoes.png"):
+		quit(1)
+		return
+	scene.collection_id = 0
+	scene._relics()
+	if not await _capture(folder + "/29-reliquias.png"):
+		quit(1)
+		return
+	scene._history_page()
+	if not await _capture(folder + "/30-historico.png"):
+		quit(1)
+		return
+	scene._tutorial()
+	if not await _capture(folder + "/31-guia.png"):
+		quit(1)
+		return
+	scene._backup_page()
+	if not await _capture(folder + "/32-backup.png"):
+		quit(1)
+		return
 	scene._settings()
 	if not await _capture(folder + "/08-ajustes.png"):
 		quit(1)
@@ -185,5 +206,5 @@ func _run() -> void:
 			return
 	for suffix in ["",".bak",".tmp"]:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(scene.save_path+suffix))
-	print("Screenshot capture completed: 28 screens")
+	print("Screenshot capture completed: 33 screens")
 	quit(0)

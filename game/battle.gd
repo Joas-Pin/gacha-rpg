@@ -4,8 +4,8 @@ const Roster = preload("res://roster.gd")
 const ENERGY_MAX = 2
 const ROUND_LIMIT = 50
 # Stage 1 is onboarding. Region boundaries introduce deliberate difficulty steps.
-const ENEMY_HP = [1.0,1.03,1.06,1.12,1.10,1.13,1.16,1.23,1.20,1.24,1.28,1.35]
-const ENEMY_ATK = [1.0,1.02,1.05,1.10,1.09,1.12,1.16,1.21,1.20,1.24,1.28,1.34]
+const ENEMY_HP = [1.0,1.03,1.06,1.12,1.10,1.13,1.16,1.23,1.20,1.24,1.28,1.30]
+const ENEMY_ATK = [1.0,1.02,1.05,1.10,1.09,1.12,1.16,1.21,1.20,1.24,1.28,1.29]
 
 static func faction_bonus(count: int) -> int:
 	return 20 if count == 4 else (15 if count == 3 else (10 if count == 2 else 0))
@@ -29,7 +29,7 @@ func valid_team(ids: Array[int], levels: Array[int]) -> bool:
 		seen[ids[i]] = true
 	return true
 
-func reset(ids: Array[int] = [0, 1, 2, 3], levels: Array[int] = [1, 1, 1, 1], stage: int = 1, gear: Array[int] = [0, 0, 0, 0], ranks: Array[int] = [0, 0, 0, 0], seed_value: int = 42) -> bool:
+func reset(ids: Array[int] = [0, 1, 2, 3], levels: Array[int] = [1, 1, 1, 1], stage: int = 1, gear: Array[int] = [0, 0, 0, 0], ranks: Array[int] = [0, 0, 0, 0], seed_value: int = 42, relics: Array[Dictionary] = []) -> bool:
 	if not valid_team(ids, levels) or gear.size() != 4 or ranks.size() != 4 or stage < 1 or stage > 12:
 		return false
 	units.clear()
@@ -44,6 +44,10 @@ func reset(ids: Array[int] = [0, 1, 2, 3], levels: Array[int] = [1, 1, 1, 1], st
 		hero["atk"] += clampi(gear[i], 0, 5) * 3 + clampi(ranks[i], 0, 3) * 2
 		hero["def"] += clampi(gear[i], 0, 5)
 		hero["max_hp"] += clampi(ranks[i], 0, 3) * 12
+		if relics.size() == 4:
+			hero["max_hp"] += clampi(int(relics[i].get("hp",0)),0,45)
+			hero["atk"] += clampi(int(relics[i].get("atk",0)),0,8)
+			hero["def"] += clampi(int(relics[i].get("def",0)),0,4)
 		hero["hp"] = hero["max_hp"]
 		units.append(hero)
 	for i in range(4):
