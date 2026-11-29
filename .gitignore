@@ -4,3 +4,4 @@
 *.aab
 *.keystore
 .env
+/server-data/

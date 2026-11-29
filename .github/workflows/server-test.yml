@@ -1,0 +1,27 @@
+name: Backend prototype CI
+on:
+  push:
+    branches: [main]
+    paths: ['server/**','game/**','.github/workflows/server-test.yml']
+  pull_request:
+    paths: ['server/**','game/**','.github/workflows/server-test.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  server:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Godot
+        run: |
+          curl -fsSL --retry 3 https://github.com/godotengine/godot-builds/releases/download/4.4.1-stable/Godot_v4.4.1-stable_linux.x86_64.zip -o /tmp/godot.zip
+          unzip -q /tmp/godot.zip -d /tmp/godot
+          sudo install -m 755 /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 /usr/local/bin/godot
+          godot --headless --path game --editor --import
+      - name: Exercise real HTTP API and Godot rules
+        run: node --test server/server.test.mjs
