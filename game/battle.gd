@@ -29,8 +29,10 @@ func valid_team(ids: Array[int], levels: Array[int]) -> bool:
 		seen[ids[i]] = true
 	return true
 
-func reset(ids: Array[int] = [0, 1, 2, 3], levels: Array[int] = [1, 1, 1, 1], stage: int = 1, gear: Array[int] = [0, 0, 0, 0], ranks: Array[int] = [0, 0, 0, 0], seed_value: int = 42, relics: Array[Dictionary] = []) -> bool:
+func reset(ids: Array[int] = [0, 1, 2, 3], levels: Array[int] = [1, 1, 1, 1], stage: int = 1, gear: Array[int] = [0, 0, 0, 0], ranks: Array[int] = [0, 0, 0, 0], seed_value: int = 42, relics: Array[Dictionary] = [], modifiers: Dictionary = {}, carry: Array[int] = [], bonds: Array[int] = []) -> bool:
 	if not valid_team(ids, levels) or gear.size() != 4 or ranks.size() != 4 or stage < 1 or stage > 12:
+		return false
+	if not carry.is_empty() and (carry.size() != 4 or carry.max() <= 0):
 		return false
 	units.clear()
 	history.clear()
@@ -82,6 +84,15 @@ func reset(ids: Array[int] = [0, 1, 2, 3], levels: Array[int] = [1, 1, 1, 1], st
 		elif unit["role"] in ["Mago","Suporte"] and unit["slot"] >= 2:
 			unit["atk"] = ceili(int(unit["atk"])*1.05)
 	_apply_pairs()
+	for i in range(4):
+		if bonds.size() == 4:
+			units[i]["shield"] += clampi(bonds[i],0,12)
+		if carry.size() == 4:
+			units[i]["hp"] = clampi(carry[i],0,units[i]["max_hp"])
+	for i in range(4,8):
+		units[i]["max_hp"] = roundi(int(units[i]["max_hp"])*clampf(float(modifiers.get("hp",1.0)),0.5,2.0))
+		units[i]["hp"] = units[i]["max_hp"]
+		units[i]["atk"] = roundi(int(units[i]["atk"])*clampf(float(modifiers.get("atk",1.0)),0.5,2.0))
 	_prepare_round()
 	return true
 

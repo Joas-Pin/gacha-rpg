@@ -84,6 +84,34 @@ func _initialize() -> void:
 	check(imported.import_code(code) and imported.equipped == expanded.equipped and imported.records == expanded.records and imported.gold == expanded.gold,"Portable backup roundtrip")
 	var saved_gold: int = imported.gold
 	check(not imported.import_code(code+"x") and imported.gold == saved_gold,"Corrupt backup rejected without mutation")
+	var late = Profile.new()
+	check(not late.can_challenge("tower",1) and not late.can_challenge("survival",1),"Endgame locks")
+	late.cleared = 12
+	late.stage = 12
+	var base_gold: int = late.gold
+	check(late.reward_endgame("tower",2,true) == "Sem recompensa.","Cannot skip tower floors")
+	late.reward_endgame("tower",1,true)
+	late.reward_endgame("tower",1,true)
+	check(late.tower_best == 1 and late.gold == base_gold+75 and late.cleared == 12,"Tower first reward once")
+	late.reward_endgame("survival",2,true)
+	check(late.survival_best == 0,"Cannot skip survival records")
+	late.reward_endgame("survival",1,true)
+	late.reward_endgame("survival",1,true)
+	check(late.survival_best == 1,"Survival record")
+	late.reward_endgame("boss",1,true)
+	var boss_gold: int = late.gold
+	late.reward_endgame("boss",1,true)
+	check(late.gold == boss_gold and late.boss_claims == [1],"Boss reward once")
+	check(late.save_preset(0) and late.set_team([0,1,2,3]) and late.load_preset(0) and late.team == [1,0,2,3],"Preset roundtrip")
+	for i in range(12):
+		late.gain_affinity(late.team)
+	check(late.affinity_shield(0,late.team) == 12,"Affinity cap")
+	var restored_late = Profile.new()
+	check(restored_late.import_code(late.export_code()) and restored_late.tower_best == 1 and restored_late.survival_best == 1 and restored_late.presets == late.presets and restored_late.affinity == late.affinity,"Endgame portable save")
+	var legacy = late._config()
+	legacy.set_value("profile","version",2)
+	legacy.erase_section("endgame")
+	check(restored_late._load_config(legacy) and restored_late.tower_best == 0 and restored_late.affinity.is_empty(),"V2 migration")
 	var b = Battle.new()
 	check(b.reset([1, 0, 2, 3], [2, 2, 2, 2], 4, [1, 0, 0, 0], [0, 0, 0, 0]), "Campaign battle configured")
 	check(b.units[4]["level"] == 4 and str(b.units[4]["name"]).begins_with("Chefe"), "Boss scaling")
