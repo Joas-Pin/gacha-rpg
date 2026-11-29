@@ -10,3 +10,6 @@ The approved archive is still outside the repository at the time of this change.
 
 ## v0.0.8 interface refinement
 The approved 15-asset HD bundle has been imported and verified by CI on main. This sprint adds a celestial emblem, contrast scrim, opaque HUD and log, active navigation, regional campaign columns, rarity-bordered collection cards, a summon pity bar, a larger showcase, a reveal with opaque background and a more readable formation. All three illustrated battle environments are captured by CI. Economy and combat rules unchanged. Enemy illustrations, individual splash arts, skeletal animation and professional music are not included; visual review pending until screenshots are rendered.
+
+## v0.0.9 enemy artwork
+Seven original full-body anime enemy sprites were generated and alpha-cleaned, with 393–431px widths and 419–438px heights. The pinned package astral_enemies_v009.zip must be uploaded unchanged at repository root before anime enemy integration can be verified. CI imports both bundles, checks enemy resolution and captures all three boss encounters (13 screenshots total). Boss HUD labels and HP bars distinguish boss encounters; combat rules unchanged. No claim of shipped enemy art until the package is present and tests pass. Some translucent edge glow remains in the art, pending visual playtest.

@@ -15,24 +15,24 @@ def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def install(root, required=False):
-    bundle = root / BUNDLE
+def install(root, required=False, *, bundle_name=BUNDLE, digest=DIGEST, expected=EXPECTED):
+    bundle = root / bundle_name
     if not bundle.is_file():
         if required:
             raise ValueError("Approved art bundle is missing")
         print("Art bundle absent; retaining preview assets.")
         return False
-    if bundle.stat().st_size > 3_000_000 or sha(bundle.read_bytes()) != DIGEST:
+    if bundle.stat().st_size > 3_000_000 or sha(bundle.read_bytes()) != digest:
         raise ValueError("Art bundle SHA-256 mismatch")
     with zipfile.ZipFile(bundle) as archive:
         names = archive.namelist()
-        if len(names) != len(set(names)) or set(names) != EXPECTED | {"ASSET_MANIFEST.json", "README.txt"}:
+        if len(names) != len(set(names)) or set(names) != expected | {"ASSET_MANIFEST.json", "README.txt"}:
             raise ValueError("Unexpected ZIP entries")
         manifest = json.loads(archive.read("ASSET_MANIFEST.json"))
-        if set(manifest) != EXPECTED:
+        if set(manifest) != expected:
             raise ValueError("Asset manifest mismatch")
         verified = {}
-        for name in sorted(EXPECTED):
+        for name in sorted(expected):
             entry = archive.getinfo(name)
             record = manifest[name]
             if entry.file_size != record["bytes"] or entry.file_size > 500_000:

@@ -540,7 +540,8 @@ func _start() -> void:
 		var col := _panel(arena)
 		var arena_panel := col.get_parent() as PanelContainer
 		arena_panel.add_theme_stylebox_override("panel",_style(Color("#0B1020BD"),Color("#B3955D99"),9))
-		var team_title := _label(col, "ALIANÇA" if team == 0 else "INIMIGOS", 17)
+		var team_title := _label(col, "ALIANÇA" if team == 0 else ("CHEFE • " + str(battle.units[4]["name"]).trim_prefix("Chefe: ") if battle_stage % 4 == 0 else "INIMIGOS"), 17)
+		team_title.clip_text = true
 		team_title.modulate = Color("#F4C66B") if team == 0 else Color("#B39AF3")
 		var grid := GridContainer.new()
 		grid.columns = 2
@@ -579,6 +580,8 @@ func _start() -> void:
 			var bar := ProgressBar.new()
 			bar.show_percentage = false
 			bar.custom_minimum_size.y = 7
+			if team == 1 and str(battle.units[id]["id"]).begins_with("boss_"):
+				bar.add_theme_stylebox_override("fill",_style(Color("#F2CB71"),Color("#F2CB71"),3))
 			card.add_child(bar)
 			bars[id] = bar
 			var energy := ProgressBar.new()

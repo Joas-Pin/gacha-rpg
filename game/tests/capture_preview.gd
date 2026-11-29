@@ -80,6 +80,12 @@ func _run() -> void:
 		return
 	scene.profile.cleared = 12
 	scene.profile.stage = 12
+	scene._choose_stage(4)
+	scene._start()
+	scene.timer.stop()
+	if not await _capture(folder + "/12-arconte-solar.png"):
+		quit(1)
+		return
 	scene._choose_stage(8)
 	scene._start()
 	scene.timer.stop()
@@ -97,5 +103,5 @@ func _run() -> void:
 		quit(1)
 		return
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(scene.save_path))
-	print("Screenshot capture completed: 12 screens")
+	print("Screenshot capture completed: 13 screens")
 	quit(0)
