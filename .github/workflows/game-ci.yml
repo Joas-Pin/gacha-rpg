@@ -84,6 +84,22 @@ jobs:
           else
             echo "EXPANSION ART PENDING: placeholder build, do not merge" >> "$GITHUB_STEP_SUMMARY"
           fi
+      - name: Import verified anime scenes and cutout rigs
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/test_import_visual_v020.py
+          if [ "${GITHUB_REF}" = "refs/heads/main" ]; then
+            python3 tools/import_visual_v020.py --required
+          else
+            python3 tools/import_visual_v020.py
+          fi
+          if [ -f astral_visual_v020.zip ]; then
+            echo "ASTRAL_VISUAL_ART=1" >> "$GITHUB_ENV"
+            echo "Visual overhaul: 9 verified assets" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "VISUAL ART PENDING: fallback, do not merge" >> "$GITHUB_STEP_SUMMARY"
+          fi
       - name: Generate original audio
         run: python3 tools/generate_audio.py
       - name: Import project
@@ -137,7 +153,7 @@ jobs:
           mkdir -p build/screenshots
           timeout --kill-after=10s 75s xvfb-run -a --server-args="-screen 0 1280x720x24" env LIBGL_ALWAYS_SOFTWARE=1 godot --path game --rendering-method gl_compatibility --audio-driver Dummy --resolution 960x540 --script res://tests/capture_preview.gd -- "$PWD/build/screenshots" 2>&1 | tee /tmp/capture.log
           if grep -E 'SCRIPT ERROR|Parse Error|ERROR:' /tmp/capture.log; then exit 1; fi
-          test "$(find build/screenshots -name '*.png' | wc -l)" -eq 46
+          test "$(find build/screenshots -name '*.png' | wc -l)" -eq 48
       - uses: actions/upload-artifact@v4
         with:
           name: game-screenshots

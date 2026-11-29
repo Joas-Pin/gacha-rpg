@@ -88,6 +88,8 @@ track("campaign",84,[(48,55,64),(45,52,60),(41,48,57),(43,50,59)],[72,76,79,0,69
 
 track("chronicle",68,[(50,57,65),(46,53,62),(53,60,69),(48,55,64)],[69,74,77,0,70,74,77,0,72,76,81,0,67,72,76,0])
 
+track("endgame",112,[(45,52,60),(48,55,63),(43,50,58),(46,53,61)],[69,72,79,76,75,79,82,79,67,70,77,74,73,77,82,0],True,True)
+
 def effect(name, notes, step, duration, voice="bell", amp=.35):
     buf=[0.0]*round((step*(len(notes)-1)+duration)*RATE)
     for i,n in enumerate(notes):

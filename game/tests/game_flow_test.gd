@@ -72,6 +72,12 @@ func _run() -> void:
 	scene.profile.gems = 1500
 	scene._summon(10)
 	check(scene.profile.gems == 500 and scene.reveal_cards.size() == 10, "Ten-pull shows every result and charges once")
+	check(scene.reveal_finish_button.disabled and not scene.reveal_skip_button.disabled,"Progressive reveal")
+	scene._skip_reveal()
+	check(not scene.reveal_finish_button.disabled and scene.reveal_skip_button.disabled,"Skip completes animation")
+	for card in scene.reveal_cards:
+		check(is_equal_approx(card.get_parent().modulate.a,1.0),"Skip reveals all cards")
+	check(scene.profile.gems == 500,"Skip never charges")
 	scene._close_reveal()
 	scene._choose_stage(1)
 	check(scene.page == "formation" and scene.picks.size() == 4, "Formation screen")
@@ -84,6 +90,7 @@ func _run() -> void:
 	check(scene.fx_slots.size() == 8 and scene.energy_bars.size() == 8, "Eight visual combat slots")
 	await process_frame
 	check(scene.stage_slots.size() == 8 and scene.battle_arena.size.y >= 292, "Immersive arena")
+	check(scene.turn_ribbon.visible_ids == scene.battle.order and scene.turn_ribbon.visible_ids[0] == scene.battle.actor(),"Turn ribbon reflects engine order")
 	for i in range(8):
 		check(scene.stage_slots[i].get_parent() == scene.battle_arena and scene.portraits[i].material is ShaderMaterial, "Shared stage and sprite shader")
 		check(Rect2(Vector2.ZERO,Vector2.ONE).encloses(Arena.slot_rect(i)), "Normalized arena slot")
@@ -102,6 +109,7 @@ func _run() -> void:
 	check(scene._ultimate_cue({"id":"astra","faction":"Solar"}) == "ultimate_astra", "Individual audio signature")
 	scene._tick()
 	check(scene.battle.history.size() == 1, "Visual effects do not add turns")
+	check(scene.turn_ribbon.visible_ids[0] == scene.battle.actor(),"Turn ribbon updates after action")
 	scene._show_ultimate(scene.battle.units[0])
 	check(is_instance_valid(scene.cutin) and is_instance_valid(scene.cinematic_layer), "Cinematic overlay created")
 	check(scene._role_cue("Assassino") == "dash" and scene._role_cue("Mago") == "cast", "Class sound mapping")
@@ -169,6 +177,25 @@ func _run() -> void:
 	check(scene.profile.gold == previous_gold,"Starting next wave does not grant rewards")
 	scene._leave_battle()
 	check(scene.profile.survival_best == 1 and scene.profile.cleared == 12,"Abandon preserves completed wave only")
+	if OS.get_environment("ASTRAL_VISUAL_ART") == "1":
+		for id in [12,13]:
+			scene.profile.heroes[id] = {"level":15,"gear":2,"rank":0,"shards":0}
+		var team: Array[int] = [1,0,12,13]
+		scene.profile.set_team(team)
+		scene._choose_stage(1)
+		scene._start()
+		scene.timer.stop()
+		for i in [2,3]:
+			var cutout = scene.portraits[i].get_node_or_null("HeroCutoutRig")
+			check(is_instance_valid(cutout),"New cutout mounted in battle")
+			if is_instance_valid(cutout):
+				cutout.pose(1.0,1.0)
+		scene._set_motion(true)
+		for i in [2,3]:
+			var cutout = scene.portraits[i].get_node_or_null("HeroCutoutRig")
+			if is_instance_valid(cutout):
+				check(is_zero_approx(cutout.cloth_angle) and is_zero_approx(cutout.blade_angle),"Reduced motion resets new cutouts")
+		scene._leave_battle()
 	scene._missions()
 	check(scene.page == "missions","Mission UI opens")
 	scene._history_page()

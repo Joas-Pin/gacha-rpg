@@ -15,6 +15,8 @@ const UltimateStyle = preload("res://ultimate_style.gd")
 const BreatheShader = preload("res://sprite_breathe.gdshader")
 const Showcase = preload("res://showcase.gd")
 const AstraRig = preload("res://astra_rig.gd")
+const HeroCutoutRig = preload("res://hero_cutout_rig.gd")
+const TurnRibbon = preload("res://turn_ribbon.gd")
 const ConstellationRig = preload("res://constellation_rig.gd")
 var battle = Battle.new()
 var profile = Profile.new()
@@ -84,12 +86,22 @@ var power_label: Label
 var lore_stage: int = 1
 var lore_line: int = 0
 var lore_text: Label
+var turn_ribbon: HBoxContainer
+var heading_font: FontVariation
+var reveal_tween: Tween
+var reveal_picture: TextureRect
+var reveal_status: Label
+var reveal_finish_button: Button
+var reveal_skip_button: Button
 
 func _ready() -> void:
 	profile.load_save(save_path)
 	selected_stage = profile.stage
 	theme = Theme.new()
 	theme.default_font_size = 16
+	heading_font = FontVariation.new()
+	heading_font.base_font = ThemeDB.fallback_font
+	heading_font.variation_embolden = 0.35
 	theme.set_constant("line_spacing","Label",1)
 	for state in ["normal", "hover", "pressed", "disabled", "focus"]:
 		var color: Color = Color("#172139")
@@ -201,6 +213,8 @@ func _label(parent: Container, value: String, size: int = 16) -> Label:
 	var l := Label.new()
 	l.text = value
 	l.add_theme_font_size_override("font_size", size)
+	if size >= 22 and heading_font != null:
+		l.add_theme_font_override("font",heading_font)
 	parent.add_child(l)
 	return l
 
@@ -249,7 +263,7 @@ func _screen(name: String, heading: String) -> void:
 	_close_reveal()
 	_clear_cutin()
 	page = name
-	scrim.color = Color("#0B102033") if page == "battle" else Color("#0B102077")
+	scrim.color = Color("#0B102026") if page == "battle" else Color("#0B102077")
 	nav.visible = page != "battle"
 	for key in nav_buttons:
 		var btn: Button = nav_buttons[key]
@@ -265,7 +279,7 @@ func _screen(name: String, heading: String) -> void:
 	title_label.text = "ASTRAL  •  " + heading
 	title_label.add_theme_color_override("font_color", Color("#F4C66B"))
 	if sound != null and not muted:
-		sound.select_music("chronicle" if name in ["chronicle","hero_story"] else ("boss" if name == "battle" and battle_stage % 4 == 0 else ("battle" if name == "battle" else ("summon" if name == "summon" else ("campaign" if name == "campaign" else "menu")))))
+		sound.select_music("chronicle" if name in ["chronicle","hero_story"] else ("boss" if name == "battle" and battle_stage % 4 == 0 else (("endgame" if mode != "campaign" else "battle") if name == "battle" else ("summon" if name == "summon" else ("campaign" if name == "campaign" else "menu")))))
 	note.text = "Astral: Crônicas  |  Auto-battle RPG"
 	_wallet()
 
@@ -568,7 +582,13 @@ func _summon_page() -> void:
 	featured.modulate = _rarity_color("SSR")
 	var panel := _panel(showcase)
 	_label(panel, "Portal das constelações", 26)
-	_label(panel,"R 70%  •  SR 25%  •  SSR 5%",16)
+	var odds := HBoxContainer.new()
+	panel.add_child(odds)
+	for entry in [["R","70%"],["SR","25%"],["SSR","5%"]]:
+		var rarity_label := _label(odds,"%s %s" % entry,18)
+		rarity_label.modulate = _rarity_color(entry[0])
+		rarity_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		rarity_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_label(panel,"Destaque sem taxa aumentada. Divisão uniforme por raridade.",13)
 	_label(panel,"Por herói: R %.2f%% | SR %.2f%% | SSR %.2f%% (fora da garantia)" % [70.0/Roster.pool_for("R").size(),25.0/Roster.pool_for("SR").size(),5.0/Roster.pool_for("SSR").size()],13)
 	_label(panel, "Garantia SSR na 30ª tentativa.", 15)
@@ -627,6 +647,7 @@ func _show_reveal(id: int, results: Array[String]) -> void:
 	art.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	line.add_child(art)
 	var picture := _feature(art,Roster.HEROES[id][0],tint,150,true)
+	reveal_picture = picture
 	var name_label := _label(art,str(Roster.HEROES[id][1]),27)
 	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	name_label.modulate = tint
@@ -652,12 +673,48 @@ func _show_reveal(id: int, results: Array[String]) -> void:
 		n.modulate = _rarity_color(drop_rarity)
 		_label(card,drop_rarity+(" +frag." if results[i].contains("frag.") else " Novo"),11)
 		reveal_cards.append(card)
-	_accent(_button(column,"Continuar",_close_reveal),tint)
-	if not reduce_motion:
-		picture.modulate.a = 0.45
-		picture.create_tween().tween_property(picture,"modulate:a",1.0,0.55 if rarity == "SSR" else 0.25)
+	reveal_status = _label(column,"",14)
+	reveal_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var actions := HBoxContainer.new()
+	column.add_child(actions)
+	reveal_skip_button = _button(actions,"Pular animação",_skip_reveal)
+	reveal_finish_button = _button(actions,"Continuar",_close_reveal)
+	_accent(reveal_finish_button,tint)
+	if reduce_motion:
+		_complete_reveal()
+		return
+	reveal_status.text = "Revelando constelações..."
+	reveal_finish_button.disabled = true
+	picture.modulate.a = 0.45
+	reveal_tween = reveal.create_tween()
+	reveal_tween.tween_property(picture,"modulate:a",1.0,0.40 if rarity == "SSR" else 0.22)
+	for card in reveal_cards:
+		var panel: Control = card.get_parent()
+		panel.modulate.a = 0.12
+		reveal_tween.tween_property(panel,"modulate:a",1.0,0.065)
+	reveal_tween.tween_callback(_complete_reveal)
+
+func _complete_reveal() -> void:
+	if not is_instance_valid(reveal):
+		return
+	if is_instance_valid(reveal_picture):
+		reveal_picture.modulate.a = 1.0
+	for card in reveal_cards:
+		if is_instance_valid(card):
+			card.get_parent().modulate.a = 1.0
+	reveal_status.text = "Resultados registrados. Confira sua coleção."
+	reveal_finish_button.disabled = false
+	reveal_skip_button.disabled = true
+
+func _skip_reveal() -> void:
+	if reveal_tween != null and reveal_tween.is_valid():
+		reveal_tween.kill()
+	_complete_reveal()
 
 func _close_reveal() -> void:
+	if reveal_tween != null and reveal_tween.is_valid():
+		reveal_tween.kill()
+	reveal_tween = null
 	if is_instance_valid(reveal):
 		remove_child(reveal)
 		reveal.queue_free()
@@ -775,6 +832,8 @@ func _launch(ids: Array[int]) -> void:
 	bars.clear()
 	portraits.clear()
 	reward_text = ""
+	turn_ribbon = TurnRibbon.new()
+	body.add_child(turn_ribbon)
 	battle_arena = ArenaStage.new()
 	battle_arena.custom_minimum_size.y = 292
 	battle_arena.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -833,6 +892,13 @@ func _launch(ids: Array[int]) -> void:
 			rig.name = "AstraRig"
 			picture.add_child(rig)
 			rig.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		elif HeroCutoutRig.available(str(battle.units[id]["id"])):
+			picture.texture = null
+			var cutout := HeroCutoutRig.new()
+			cutout.hero_id = str(battle.units[id]["id"])
+			cutout.name = "HeroCutoutRig"
+			picture.add_child(cutout)
+			cutout.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		var accessory := ConstellationRig.new()
 		accessory.name = "ConstellationRig"
 		accessory.tint = Color("#F4C66B") if battle.units[id]["faction"] == "Solar" else Color("#B39AF3")
@@ -845,27 +911,30 @@ func _launch(ids: Array[int]) -> void:
 		fx_slots[id] = visual
 		var hud := PanelContainer.new()
 		hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		hud.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		hud.custom_minimum_size.x = 164
-		var style := _style(Color("#0B1020E6"),Color("#F4C66B88") if id<4 else Color("#B39AF388"),5)
+		var style := _style(Color("#0B1020CE"),Color("#F4C66B88") if id<4 else Color("#B39AF388"),4)
 		style.content_margin_left = 5
 		style.content_margin_right = 5
 		style.content_margin_top = 2
 		style.content_margin_bottom = 2
 		hud.add_theme_stylebox_override("panel",style)
-		card.add_child(hud)
+		holder.add_child(hud)
+		hud.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+		hud.offset_left = 9
+		hud.offset_right = -9
+		hud.offset_top = -40
+		hud.offset_bottom = 0
 		var info := VBoxContainer.new()
 		info.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		info.add_theme_constant_override("separation",1)
 		hud.add_child(info)
-		var label := _label(info,"",12)
+		var label := _label(info,"",11)
 		label.add_theme_constant_override("line_spacing",0)
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		label.clip_text = true
 		labels[id] = label
 		var bar := ProgressBar.new()
 		bar.show_percentage = false
-		_thin_bar(bar,Color("#F2CB71") if str(battle.units[id]["id"]).begins_with("boss_") else Color("#52D4A5"),5)
+		_thin_bar(bar,Color("#F2CB71") if str(battle.units[id]["id"]).begins_with("boss_") else (Color("#52D4A5") if id < 4 else Color("#D96C82")),5)
 		info.add_child(bar)
 		bars[id] = bar
 		var energy := ProgressBar.new()
@@ -875,17 +944,22 @@ func _launch(ids: Array[int]) -> void:
 		info.add_child(energy)
 		energy_bars[id] = energy
 	battle_log = RichTextLabel.new()
-	battle_log.custom_minimum_size.y = 26
+	battle_log.custom_minimum_size = Vector2(310,30)
+	battle_log.scroll_active = false
 	battle_log.fit_content = false
 	var log_panel := PanelContainer.new()
 	log_panel.add_theme_stylebox_override("panel",_style(Color("#0B1020F5"),Color("#43536C"),6))
-	body.add_child(log_panel)
-	log_panel.add_child(battle_log)
 	var controls := HBoxContainer.new()
+	controls.add_theme_constant_override("separation",4)
 	body.add_child(controls)
+	log_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	controls.add_child(log_panel)
+	log_panel.add_child(battle_log)
 	pause_btn = _button(controls, "Pausar", _pause)
+	pause_btn.custom_minimum_size.x = 86
 	speed_btn = _button(controls, "1x", _speed)
-	_button(controls, "Movimento", _toggle_motion)
+	speed_btn.custom_minimum_size.x = 48
+	_button(controls, "Movimento", _toggle_motion).custom_minimum_size.x = 94
 	next_wave_btn = _button(controls,"Próxima onda",_next_wave)
 	next_wave_btn.hide()
 	_button(controls, "Sair", _leave_battle)
@@ -946,6 +1020,8 @@ func _speed() -> void:
 
 func _refresh() -> void:
 	var active: int = battle.actor()
+	if is_instance_valid(turn_ribbon):
+		turn_ribbon.update_turns(battle.units,battle.order,battle.cursor,active)
 	var last: String = "" if battle.history.is_empty() else battle.history[-1]
 	var is_ultimate: bool = last.contains("ULTIMATE")
 	var is_critical: bool = last.contains("CRÍTICO")
@@ -972,6 +1048,9 @@ func _refresh() -> void:
 			var rig = portraits[i].get_node_or_null("AstraRig")
 			if rig != null:
 				rig.rest()
+			var cutout = portraits[i].get_node_or_null("HeroCutoutRig")
+			if cutout != null:
+				cutout.rest()
 		bars[i].max_value = u["max_hp"]
 		bars[i].value = hp
 		energy_bars[i].value = u["energy"]
@@ -1048,10 +1127,13 @@ func _process(delta: float) -> void:
 		var material := p.material as ShaderMaterial
 		material.set_shader_parameter("phase",idle_phase*2.4+float(i)*0.8)
 		var rig = p.get_node_or_null("AstraRig")
+		var cutout = p.get_node_or_null("HeroCutoutRig")
 		var attacking: bool = sprite_motion[i] != null and sprite_motion[i].is_running()
-		material.set_shader_parameter("motion",0.0 if rig != null else 0.012)
+		material.set_shader_parameter("motion",0.0 if rig != null or cutout != null else 0.012)
 		if rig != null:
 			rig.pose(1.5*sin(idle_phase*2.8),2.0 if attacking else 0.6*sin(idle_phase*2.0))
+		if cutout != null:
+			cutout.pose(1.0*sin(idle_phase*2.6),1.3 if attacking else 0.4*sin(idle_phase*2.0))
 		var accessory = p.get_node_or_null("ConstellationRig")
 		if accessory != null:
 			accessory.pose(idle_phase+float(i)*0.7,attacking)
@@ -1068,17 +1150,18 @@ func _animate_actor(id: int, lunge: bool) -> void:
 		prior.kill()
 	picture.position = Vector2.ZERO
 	picture.scale = Vector2.ONE
+	picture.rotation_degrees = 0.0
 	picture.pivot_offset = picture.size * 0.5
 	var tween := picture.create_tween()
 	sprite_motion[id] = tween
 	var direction: float = 1.0 if battle.units[id]["team"] == 0 else -1.0
 	var role: String = str(battle.units[id]["role"])
-	var distance: float = 20.0 if lunge else 0.0
+	var distance: float = 30.0 if lunge else 0.0
 	var lift: float = 0.0
 	var zoom: Vector2 = Vector2(1.09,1.09)
 	match role:
 		"Assassino":
-			distance = 30.0 if lunge else 8.0
+			distance = 44.0 if lunge else 8.0
 			lift = -8.0
 		"Guardião":
 			distance = 11.0 if lunge else 0.0
@@ -1094,9 +1177,11 @@ func _animate_actor(id: int, lunge: bool) -> void:
 	tween.set_parallel(true)
 	tween.tween_property(picture,"position",Vector2(direction*distance,lift),0.075/speed).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tween.tween_property(picture,"scale",zoom,0.075/speed)
+	tween.tween_property(picture,"rotation_degrees",direction*3.0 if lunge else 0.0,0.075/speed)
 	tween.chain().set_parallel(true)
 	tween.tween_property(picture,"position",Vector2.ZERO,0.12/speed)
 	tween.tween_property(picture,"scale",Vector2.ONE,0.12/speed)
+	tween.tween_property(picture,"rotation_degrees",0.0,0.12/speed)
 
 func _reset_motion() -> void:
 	for i in range(fx_slots.size()):
@@ -1107,12 +1192,16 @@ func _reset_motion() -> void:
 		if i < portraits.size() and is_instance_valid(portraits[i]):
 			portraits[i].position = Vector2.ZERO
 			portraits[i].scale = Vector2.ONE
+			portraits[i].rotation_degrees = 0.0
 			var material := portraits[i].material as ShaderMaterial
 			if material != null:
 				material.set_shader_parameter("motion",0.0)
 			var rig = portraits[i].get_node_or_null("AstraRig")
 			if rig != null:
 				rig.rest()
+			var cutout = portraits[i].get_node_or_null("HeroCutoutRig")
+			if cutout != null:
+				cutout.rest()
 			var accessory = portraits[i].get_node_or_null("ConstellationRig")
 			if accessory != null:
 				accessory.rest()
@@ -1199,14 +1288,14 @@ func _show_cinematic(unit: Dictionary, eyebrow: String, detail: String, duration
 	cutin = PanelContainer.new()
 	cutin.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(cutin)
-	cutin.position = Vector2(size.x*0.13,size.y*0.13)
-	cutin.size = Vector2(size.x*0.74,168)
-	cutin.add_theme_stylebox_override("panel",_style(Color("#0B1020F5"),tint,12))
+	cutin.position = Vector2(size.x*0.045,size.y*0.23)
+	cutin.size = Vector2(size.x*0.91,224)
+	cutin.add_theme_stylebox_override("panel",_style(Color("#0B1020E8"),tint,10))
 	var line := HBoxContainer.new()
 	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	line.add_theme_constant_override("separation",18)
 	cutin.add_child(line)
-	var p := _portrait(line,unit["id"],152)
+	var p := _portrait(line,unit["id"],214)
 	p.texture = Art.splash(str(unit["id"]))
 	var col := VBoxContainer.new()
 	col.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -1216,20 +1305,21 @@ func _show_cinematic(unit: Dictionary, eyebrow: String, detail: String, duration
 	var l := _label(col,eyebrow,16)
 	l.modulate = tint
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var hero := _label(col,str(unit["name"]).trim_prefix("Chefe: "),28)
+	var hero := _label(col,str(unit["name"]).trim_prefix("Chefe: "),32)
 	hero.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var skill := _label(col,detail,20)
+	var skill := _label(col,detail,23)
+	skill.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	skill.modulate = tint
 	skill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	p.modulate.a = 0.60
-	p.pivot_offset = Vector2(76,76)
+	p.pivot_offset = Vector2(107,107)
 	p.scale = Vector2(0.94,0.94)
 	var art_tween := p.create_tween().set_parallel(true)
 	art_tween.tween_property(p,"modulate:a",1.0,0.12)
 	art_tween.tween_property(p,"scale",Vector2.ONE,0.17).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	var node := cutin
 	var tween := node.create_tween()
-	tween.tween_property(node,"position:x",size.x*0.15,0.10).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.tween_property(node,"position:x",size.x*0.065,0.10).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tween.tween_interval(duration-0.24)
 	tween.tween_property(node,"modulate:a",0.0,0.14)
 	tween.tween_callback(func() -> void:
@@ -1273,6 +1363,7 @@ func _set_motion(value: bool) -> void:
 	reduce_motion = value
 	if reduce_motion:
 		_reset_motion()
+		_skip_reveal()
 		if page_transition != null and page_transition.is_valid():
 			page_transition.kill()
 		body.modulate.a = 1.0

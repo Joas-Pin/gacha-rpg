@@ -112,6 +112,22 @@ jobs:
           else
             echo "EXPANSION ART PENDING: placeholder build, do not merge" >> "$GITHUB_STEP_SUMMARY"
           fi
+      - name: Import verified anime scenes and cutout rigs
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/test_import_visual_v020.py
+          if [ "${GITHUB_REF}" = "refs/heads/main" ]; then
+            python3 tools/import_visual_v020.py --required
+          else
+            python3 tools/import_visual_v020.py
+          fi
+          if [ -f astral_visual_v020.zip ]; then
+            echo "ASTRAL_VISUAL_ART=1" >> "$GITHUB_ENV"
+            echo "Visual overhaul: 9 verified assets" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "VISUAL ART PENDING: fallback, do not merge" >> "$GITHUB_STEP_SUMMARY"
+          fi
       - name: Generate original audio
         run: python3 tools/generate_audio.py
       - name: Prepare persistent beta signing key

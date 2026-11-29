@@ -98,7 +98,10 @@ func _run() -> void:
 	scene._close_reveal()
 	scene.profile.gems = 1500
 	scene._summon(10)
-	await create_timer(0.6).timeout
+	if not await _capture(folder + "/46-revelacao-progressiva.png"):
+		quit(1)
+		return
+	scene._skip_reveal()
 	if not await _capture(folder + "/19-invocacao-dez.png"):
 		quit(1)
 		return
@@ -228,6 +231,12 @@ func _run() -> void:
 	if not await _capture(folder + "/45-ultimate-seraphine.png"):
 		quit(1)
 		return
+	scene._clear_cutin()
+	scene._set_motion(true)
+	if not await _capture(folder + "/47-movimento-reduzido.png"):
+		quit(1)
+		return
+	scene._set_motion(false)
 	scene._campaign()
 	scene._missions()
 	if not await _capture(folder + "/28-missoes.png"):
@@ -281,5 +290,5 @@ func _run() -> void:
 			return
 	for suffix in ["",".bak",".tmp"]:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(scene.save_path+suffix))
-	print("Screenshot capture completed: 46 screens")
+	print("Screenshot capture completed: 48 screens")
 	quit(0)

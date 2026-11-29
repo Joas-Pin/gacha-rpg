@@ -25,6 +25,13 @@ func _draw() -> void:
 	c.a = 0.20 + 0.30*envelope
 	if mode != "portal":
 		draw_rect(Rect2(Vector2.ZERO,size),Color(0.025,0.035,0.08,0.34*(1.0-t)),true)
+	if mode != "portal":
+		var streak: Color = tint
+		streak.a = 0.18 * envelope
+		for i in range(7):
+			var y: float = size.y*(0.06+float(i)*0.14)
+			var shift: float = size.x*t*0.14
+			draw_line(Vector2(-40+shift,y+80),Vector2(size.x+40+shift,y-80),streak,1.5 if i%2 == 0 else 3.0,true)
 	var halo: Color = tint
 	halo.a = 0.018 * envelope
 	for j in range(4):
