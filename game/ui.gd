@@ -516,6 +516,18 @@ func _formation_changed(_idx: int) -> void:
 	if valid:
 		_persist()
 
+func _thin_bar(bar: ProgressBar, tint: Color, thickness: int) -> void:
+	bar.custom_minimum_size.y = thickness
+	for state in ["background","fill"]:
+		var style := StyleBoxFlat.new()
+		style.bg_color = tint if state == "fill" else Color("#26354A")
+		style.set_corner_radius_all(2)
+		style.content_margin_top = 0
+		style.content_margin_bottom = 0
+		style.content_margin_left = 0
+		style.content_margin_right = 0
+		bar.add_theme_stylebox_override(state,style)
+
 func _start() -> void:
 	var ids: Array[int] = _ids()
 	if not profile.set_team(ids):
@@ -593,6 +605,8 @@ func _start() -> void:
 		fx_slots[id] = visual
 		var hud := PanelContainer.new()
 		hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		hud.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		hud.custom_minimum_size.x = 164
 		var style := _style(Color("#0B1020E6"),Color("#F4C66B88") if id<4 else Color("#B39AF388"),5)
 		style.content_margin_left = 5
 		style.content_margin_right = 5
@@ -605,21 +619,19 @@ func _start() -> void:
 		info.add_theme_constant_override("separation",1)
 		hud.add_child(info)
 		var label := _label(info,"",12)
+		label.add_theme_constant_override("line_spacing",0)
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		label.clip_text = true
 		labels[id] = label
 		var bar := ProgressBar.new()
 		bar.show_percentage = false
-		bar.custom_minimum_size.y = 5
-		if str(battle.units[id]["id"]).begins_with("boss_"):
-			bar.add_theme_stylebox_override("fill",_style(Color("#F2CB71"),Color("#F2CB71"),2))
+		_thin_bar(bar,Color("#F2CB71") if str(battle.units[id]["id"]).begins_with("boss_") else Color("#52D4A5"),5)
 		info.add_child(bar)
 		bars[id] = bar
 		var energy := ProgressBar.new()
 		energy.show_percentage = false
 		energy.max_value = 2
-		energy.custom_minimum_size.y = 3
-		energy.add_theme_stylebox_override("fill",_style(Color("#74B7FF"),Color("#74B7FF"),1))
+		_thin_bar(energy,Color("#74B7FF"),3)
 		info.add_child(energy)
 		energy_bars[id] = energy
 	battle_log = RichTextLabel.new()
