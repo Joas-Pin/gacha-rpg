@@ -1,0 +1,54 @@
+name: Game CI
+on:
+  push:
+    branches: [main, 'feat/**']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: game-ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test-and-export:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      GODOT_VERSION: 4.4.1
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Godot and web export templates
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}-stable"
+          curl --fail --location --retry 3 "$base/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip" -o /tmp/godot.zip
+          unzip -q /tmp/godot.zip -d /tmp/godot
+          sudo install -m 755 "/tmp/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64" /usr/local/bin/godot
+          curl --fail --location --retry 3 "$base/Godot_v${GODOT_VERSION}-stable_export_templates.tpz" -o /tmp/templates.zip
+          mkdir -p "$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
+          unzip -q /tmp/templates.zip -d /tmp/godot-templates
+          cp /tmp/godot-templates/templates/web*.zip "$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable/"
+          godot --version
+      - name: Import project
+        run: godot --headless --path game --editor --import
+      - name: Battle rules tests
+        run: godot --headless --path game --script res://tests/battle_test.gd
+      - name: Smoke test main scene
+        shell: bash
+        run: |
+          set -o pipefail
+          godot --headless --path game --quit-after 10 2>&1 | tee /tmp/smoke.log
+          if grep -E 'SCRIPT ERROR|Parse Error|ERROR:' /tmp/smoke.log; then exit 1; fi
+      - name: Export web
+        run: |
+          mkdir -p build/web
+          godot --headless --path game --export-release Web "$PWD/build/web/index.html"
+          test -s build/web/index.html
+          test -s build/web/index.wasm
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web-playtest
+          path: build/web/
+          if-no-files-found: error
+          retention-days: 7
