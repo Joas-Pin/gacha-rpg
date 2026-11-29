@@ -7,6 +7,9 @@ const Sound = preload("res://sound.gd")
 const Art = preload("res://art.gd")
 const CombatFX = preload("res://combat_fx.gd")
 const CinematicFX = preload("res://cinematic_fx.gd")
+const ArenaStage = preload("res://arena_stage.gd")
+const UltimateStyle = preload("res://ultimate_style.gd")
+const BreatheShader = preload("res://sprite_breathe.gdshader")
 var battle = Battle.new()
 var profile = Profile.new()
 var save_path: String = Profile.SAVE_PATH
@@ -37,6 +40,8 @@ var crystal_label: Label
 var reveal: PanelContainer
 var cutin: PanelContainer
 var cinematic_layer: Control
+var battle_arena: Control
+var stage_slots: Array[Control] = []
 var idle_phase: float = 0.0
 var last_visual_round: int = 0
 var formation_pictures: Array[TextureRect] = []
@@ -207,7 +212,7 @@ func _screen(name: String, heading: String) -> void:
 	_close_reveal()
 	_clear_cutin()
 	page = name
-	scrim.color = Color("#0B102058") if page == "battle" else Color("#0B102077")
+	scrim.color = Color("#0B102033") if page == "battle" else Color("#0B102077")
 	nav.visible = page != "battle"
 	for key in nav_buttons:
 		var btn: Button = nav_buttons[key]
@@ -511,6 +516,18 @@ func _formation_changed(_idx: int) -> void:
 	if valid:
 		_persist()
 
+func _thin_bar(bar: ProgressBar, tint: Color, thickness: int) -> void:
+	bar.custom_minimum_size.y = thickness
+	for state in ["background","fill"]:
+		var style := StyleBoxFlat.new()
+		style.bg_color = tint if state == "fill" else Color("#26354A")
+		style.set_corner_radius_all(2)
+		style.content_margin_top = 0
+		style.content_margin_bottom = 0
+		style.content_margin_left = 0
+		style.content_margin_right = 0
+		bar.add_theme_stylebox_override(state,style)
+
 func _start() -> void:
 	var ids: Array[int] = _ids()
 	if not profile.set_team(ids):
@@ -530,9 +547,12 @@ func _start() -> void:
 	bars.clear()
 	portraits.clear()
 	reward_text = ""
-	var arena := HBoxContainer.new()
-	arena.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	body.add_child(arena)
+	battle_arena = ArenaStage.new()
+	battle_arena.custom_minimum_size.y = 292
+	battle_arena.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	body.add_child(battle_arena)
+	stage_slots.clear()
+	stage_slots.resize(8)
 	labels.resize(8)
 	bars.resize(8)
 	portraits.resize(8)
@@ -547,61 +567,73 @@ func _start() -> void:
 	for u in battle.units:
 		previous_hp.append(int(u["hp"]))
 		previous_shield.append(int(u["shield"]))
-	for team in range(2):
-		var col := _panel(arena)
-		var arena_panel := col.get_parent() as PanelContainer
-		arena_panel.add_theme_stylebox_override("panel",_style(Color("#0B1020BD"),Color("#B3955D99"),9))
-		var team_title := _label(col, "ALIANÇA" if team == 0 else ("CHEFE • " + str(battle.units[4]["name"]).trim_prefix("Chefe: ") if battle_stage % 4 == 0 else "INIMIGOS"), 17)
-		team_title.clip_text = true
-		team_title.modulate = Color("#F4C66B") if team == 0 else Color("#B39AF3")
-		var grid := GridContainer.new()
-		grid.columns = 2
-		grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		col.add_child(grid)
-		var slots: Array = [2, 0, 3, 1] if team == 0 else [0, 2, 1, 3]
-		for slot in slots:
-			var id: int = team * 4 + slot
-			var card := VBoxContainer.new()
-			card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			card.size_flags_vertical = Control.SIZE_EXPAND_FILL
-			card.add_theme_constant_override("separation", 1)
-			grid.add_child(card)
-			var holder := Control.new()
-			holder.custom_minimum_size = Vector2(96,76)
-			holder.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			holder.size_flags_vertical = Control.SIZE_EXPAND_FILL
-			card.add_child(holder)
-			var picture := TextureRect.new()
-			picture.texture = Art.texture(battle.units[id]["id"])
-			picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-			picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-			picture.flip_h = team == 1
-			picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			holder.add_child(picture)
-			picture.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-			portraits[id] = picture
-			var visual := CombatFX.new()
-			holder.add_child(visual)
-			visual.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-			fx_slots[id] = visual
-			var label := _label(card, "", 14)
-			label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			label.clip_text = true
-			labels[id] = label
-			var bar := ProgressBar.new()
-			bar.show_percentage = false
-			bar.custom_minimum_size.y = 7
-			if team == 1 and str(battle.units[id]["id"]).begins_with("boss_"):
-				bar.add_theme_stylebox_override("fill",_style(Color("#F2CB71"),Color("#F2CB71"),3))
-			card.add_child(bar)
-			bars[id] = bar
-			var energy := ProgressBar.new()
-			energy.show_percentage = false
-			energy.max_value = 2
-			energy.custom_minimum_size.y = 4
-			energy.add_theme_stylebox_override("fill",_style(Color("#74B7FF"),Color("#74B7FF"),2))
-			card.add_child(energy)
-			energy_bars[id] = energy
+	for id in [2,0,6,4,3,1,7,5]:
+		var slot_rect: Rect2 = ArenaStage.slot_rect(id)
+		var card := VBoxContainer.new()
+		card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		card.add_theme_constant_override("separation",1)
+		battle_arena.add_child(card)
+		card.anchor_left = slot_rect.position.x
+		card.anchor_top = slot_rect.position.y
+		card.anchor_right = slot_rect.end.x
+		card.anchor_bottom = slot_rect.end.y
+		card.offset_left = 0
+		card.offset_top = 0
+		card.offset_right = 0
+		card.offset_bottom = 0
+		stage_slots[id] = card
+		var holder := Control.new()
+		holder.custom_minimum_size.y = 62
+		holder.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		card.add_child(holder)
+		var picture := TextureRect.new()
+		picture.texture = Art.texture(battle.units[id]["id"])
+		picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		picture.flip_h = id >= 4
+		picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var material := ShaderMaterial.new()
+		material.shader = BreatheShader
+		picture.material = material
+		holder.add_child(picture)
+		picture.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		portraits[id] = picture
+		var visual := CombatFX.new()
+		holder.add_child(visual)
+		visual.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		fx_slots[id] = visual
+		var hud := PanelContainer.new()
+		hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		hud.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		hud.custom_minimum_size.x = 164
+		var style := _style(Color("#0B1020E6"),Color("#F4C66B88") if id<4 else Color("#B39AF388"),5)
+		style.content_margin_left = 5
+		style.content_margin_right = 5
+		style.content_margin_top = 2
+		style.content_margin_bottom = 2
+		hud.add_theme_stylebox_override("panel",style)
+		card.add_child(hud)
+		var info := VBoxContainer.new()
+		info.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		info.add_theme_constant_override("separation",1)
+		hud.add_child(info)
+		var label := _label(info,"",12)
+		label.add_theme_constant_override("line_spacing",0)
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		label.clip_text = true
+		labels[id] = label
+		var bar := ProgressBar.new()
+		bar.show_percentage = false
+		_thin_bar(bar,Color("#F2CB71") if str(battle.units[id]["id"]).begins_with("boss_") else Color("#52D4A5"),5)
+		info.add_child(bar)
+		bars[id] = bar
+		var energy := ProgressBar.new()
+		energy.show_percentage = false
+		energy.max_value = 2
+		_thin_bar(energy,Color("#74B7FF"),3)
+		info.add_child(energy)
+		energy_bars[id] = energy
 	battle_log = RichTextLabel.new()
 	battle_log.custom_minimum_size.y = 26
 	battle_log.fit_content = false
@@ -678,9 +710,12 @@ func _refresh() -> void:
 		var delta: int = hp - previous_hp[i]
 		var shield_delta: int = shield - previous_shield[i]
 		var status: String = (" FOGO" if u["burn"] > 0 else "") + (" DEF↓" if u["exposed"] > 0 else "") + (" ATK↓" if u["weakened"] > 0 else "") + (" REGEN" if u["regen"] > 0 else "")
-		labels[i].text = "%s%s Nv.%d\nHP %d/%d | ULT %d/2 | Esc %d%s" % ["▶ " if active == i else "",u["name"],u["level"],hp,u["max_hp"],u["energy"],shield,status]
+		labels[i].text = "%s%s • Nv.%d\n%d/%d HP%s%s" % ["▶ " if active == i else "",str(u["name"]).trim_prefix("Chefe: "),u["level"],hp,u["max_hp"]," +%d ESC" % shield if shield > 0 else "",status]
+		labels[i].tooltip_text = "Energia %d/2 | Escudo %d%s" % [u["energy"],shield,status]
 		labels[i].modulate = Color("#738094") if hp == 0 else Color.WHITE
 		portraits[i].modulate = Color("#586372") if hp == 0 else Color.WHITE
+		if hp == 0:
+			(portraits[i].material as ShaderMaterial).set_shader_parameter("motion",0.0)
 		bars[i].max_value = u["max_hp"]
 		bars[i].value = hp
 		energy_bars[i].value = u["energy"]
@@ -743,6 +778,9 @@ func _process(delta: float) -> void:
 		var p: TextureRect = portraits[i]
 		if not is_instance_valid(p) or battle.units[i]["hp"] <= 0:
 			continue
+		var material := p.material as ShaderMaterial
+		material.set_shader_parameter("phase",idle_phase*2.4+float(i)*0.8)
+		material.set_shader_parameter("motion",0.012)
 		if sprite_motion[i] != null and sprite_motion[i].is_running():
 			continue
 		p.pivot_offset = p.size * Vector2(0.5,0.88)
@@ -795,6 +833,9 @@ func _reset_motion() -> void:
 		if i < portraits.size() and is_instance_valid(portraits[i]):
 			portraits[i].position = Vector2.ZERO
 			portraits[i].scale = Vector2.ONE
+			var material := portraits[i].material as ShaderMaterial
+			if material != null:
+				material.set_shader_parameter("motion",0.0)
 			for child in portraits[i].get_children():
 				if child is Label:
 					child.queue_free()
@@ -867,15 +908,19 @@ func _show_cinematic(unit: Dictionary, eyebrow: String, detail: String, duration
 	_clear_cutin()
 	var tint: Color = Color("#F4C66B") if unit["faction"] == "Solar" else Color("#B39AF3")
 	cinematic_layer = CinematicFX.new()
-	cinematic_layer.tint = tint
+	var signature: Array = UltimateStyle.for_id(str(unit["id"]))
+	cinematic_layer.tint = Color(signature[1])
+	cinematic_layer.mode = str(signature[0])
+	cinematic_layer.particle_count = int(signature[2])
+	cinematic_layer.spin = float(signature[3])
 	cinematic_layer.duration = duration
 	add_child(cinematic_layer)
 	cinematic_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	cutin = PanelContainer.new()
 	cutin.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(cutin)
-	cutin.position = Vector2(140, 64)
-	cutin.size = Vector2(680, 168)
+	cutin.position = Vector2(size.x*0.13,size.y*0.13)
+	cutin.size = Vector2(size.x*0.74,168)
 	cutin.add_theme_stylebox_override("panel",_style(Color("#0B1020F5"),tint,12))
 	var line := HBoxContainer.new()
 	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -899,7 +944,7 @@ func _show_cinematic(unit: Dictionary, eyebrow: String, detail: String, duration
 	p.create_tween().tween_property(p,"modulate:a",1.0,0.12)
 	var node := cutin
 	var tween := node.create_tween()
-	tween.tween_property(node,"position:x",160.0,0.10).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.tween_property(node,"position:x",size.x*0.15,0.10).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tween.tween_interval(duration-0.24)
 	tween.tween_property(node,"modulate:a",0.0,0.14)
 	tween.tween_callback(func() -> void:
@@ -908,9 +953,8 @@ func _show_cinematic(unit: Dictionary, eyebrow: String, detail: String, duration
 
 func _show_result() -> void:
 	_clear_cutin()
-	var result := _label(_panel(body),battle.outcome.to_upper() + "  •  " + reward_text,18)
-	result.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	result.modulate = Color("#F4C66B") if battle.outcome == "Vitória" else Color("#B39AF3")
+	_reset_motion()
+	note.text = battle.outcome.to_upper() + "  •  " + reward_text
 
 func _settings() -> void:
 	_screen("settings","Ajustes")

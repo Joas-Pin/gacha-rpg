@@ -1,4 +1,6 @@
 extends SceneTree
+const Style = preload("res://ultimate_style.gd")
+const Arena = preload("res://arena_stage.gd")
 var failures: int = 0
 
 func _initialize() -> void:
@@ -46,6 +48,12 @@ func _run() -> void:
 	check(scene.page == "battle" and scene.labels.size() == 8, "Battle screen")
 	scene.timer.stop()
 	check(scene.fx_slots.size() == 8 and scene.energy_bars.size() == 8, "Eight visual combat slots")
+	await process_frame
+	check(scene.stage_slots.size() == 8 and scene.battle_arena.size.y >= 292, "Immersive arena")
+	for i in range(8):
+		check(scene.stage_slots[i].get_parent() == scene.battle_arena and scene.portraits[i].material is ShaderMaterial, "Shared stage and sprite shader")
+		check(Rect2(Vector2.ZERO,Vector2.ONE).encloses(Arena.slot_rect(i)), "Normalized arena slot")
+	check(Style.SIGNATURES.size() == 19 and Style.for_id("astra")[0] != Style.for_id("nyx")[0], "Unique visual profiles")
 	scene._tick()
 	check(scene.battle.history.size() == 1, "Visual effects do not add turns")
 	scene._show_ultimate(scene.battle.units[0])
@@ -60,6 +68,8 @@ func _run() -> void:
 	scene.timer.stop()
 	scene._set_motion(true)
 	check(scene.reduce_motion and not is_instance_valid(scene.cinematic_layer), "Reduced motion in battle")
+	for p in scene.portraits:
+		check(is_zero_approx(float(p.material.get_shader_parameter("motion"))), "Warp disabled with reduced motion")
 	for fx in scene.fx_slots:
 		check(fx.kind.is_empty(), "Reduced motion clears effects")
 	var steps: int = 0

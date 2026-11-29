@@ -47,7 +47,7 @@ func _run() -> void:
 	await process_frame
 	for theme in ["menu","battle","boss","summon","campaign"]:
 		var stream: AudioStreamWAV = s._load_audio("music_" + theme)
-		check(stream != null and stream.get_length() > 5.0, "Music " + theme)
+		check(stream != null and stream.get_length() > 14.0 and stream.stereo, "Music " + theme)
 	for cue in ["click","hit","critical","upgrade","summon_r","summon_sr","summon_ssr","ultimate_solar","ultimate_lunar","victory","defeat","heal","shield","burn","dash","cast","guard","support","boss_intro"]:
 		var stream: AudioStreamWAV = s._load_audio("sfx_" + cue)
 		check(stream != null and stream.get_length() > 0.05, "Cue " + cue)

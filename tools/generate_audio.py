@@ -35,20 +35,28 @@ def mix_note(buf, start, duration, midi, amp, voice="bell"):
             env = edge * exp(-t*3.1)
         buf[start+j] += amp * env * sound
 
-def write(name, buf):
+def write(name, buf, stereo=False):
     peak=max(1e-9,max(abs(x) for x in buf))
     gain=min(1.0,.88/peak)
-    pcm=array("h",(round(max(-1,min(1,x*gain))*32767) for x in buf))
+    if stereo:
+        delay=round(RATE*.019)
+        pcm=array("h")
+        for i,x in enumerate(buf):
+            echo=buf[(i-delay)%len(buf)]
+            pcm.extend((round(max(-1,min(1,(x*.88+echo*.12)*gain))*32767),
+                        round(max(-1,min(1,(x*.76+echo*.24)*gain))*32767)))
+    else:
+        pcm=array("h",(round(max(-1,min(1,x*gain))*32767) for x in buf))
     if sys.byteorder!="little":
         pcm.byteswap()
     with wave.open(str(OUT/(name+".wav")),"wb") as f:
-        f.setparams((1,2,RATE,0,"NONE","not compressed"))
+        f.setparams((2 if stereo else 1,2,RATE,0,"NONE","not compressed"))
         f.writeframes(pcm.tobytes())
 
 def track(name, bpm, chords, melody, energetic=False, boss=False):
     beat=60/bpm
-    buf=[0.0]*round(16*beat*RATE)
-    for bar,chord in enumerate(chords):
+    buf=[0.0]*round(32*beat*RATE)
+    for bar,chord in enumerate(chords+chords):
         at=bar*4*beat
         for note in chord:
             mix_note(buf,at,4*beat,note,.10,"pad")
@@ -57,10 +65,12 @@ def track(name, bpm, chords, melody, energetic=False, boss=False):
             if energetic:
                 mix_note(buf,at+k*beat,beat*.65,35,.18 if boss else .13,"drum")
             mix_note(buf,at+k*beat+.5*beat,beat*.47,chord[k%len(chord)]+12,.08,"bell")
-        for k,note in enumerate(melody[bar*4:bar*4+4]):
+        for k,note in enumerate(melody[(bar%4)*4:(bar%4)*4+4]):
             if note:
                 mix_note(buf,at+k*beat,beat*.92,note,.13,"bell")
-    write("music_"+name,buf)
+                if bar>=4:
+                    mix_note(buf,at+k*beat+.25*beat,beat*.65,note-12,.065,"pad")
+    write("music_"+name,buf,stereo=True)
 
 track("menu",76,[(50,57,65),(46,53,62),(53,60,69),(48,55,64)],[74,69,65,0,70,65,62,0,72,69,65,67,64,67,72,0])
 track("battle",126,[(50,57,65),(48,55,64),(46,53,62),(45,52,61)],[74,77,81,77,76,72,79,76,74,70,77,74,73,76,81,0],True)
