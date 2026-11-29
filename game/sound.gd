@@ -8,6 +8,8 @@ var unlocked: bool = false
 var desired: String = "menu"
 var playing_theme: String = ""
 var cache: Dictionary = {}
+var music_level: float = 0.5
+var effects_level: float = 0.7
 
 func _ready() -> void:
 	music = AudioStreamPlayer.new()
@@ -16,6 +18,7 @@ func _ready() -> void:
 	effects.volume_db = -10
 	add_child(music)
 	add_child(effects)
+	set_levels(music_level,effects_level)
 
 func unlock() -> void:
 	unlocked = true
@@ -71,3 +74,11 @@ func toggle_effects() -> void:
 	effects_enabled = not effects_enabled
 	if not effects_enabled:
 		effects.stop()
+
+func set_levels(m: float, e: float) -> void:
+	music_level = clampf(m,0.0,1.0)
+	effects_level = clampf(e,0.0,1.0)
+	if music != null:
+		music.volume_db = -9.0 + linear_to_db(maxf(0.001,music_level))
+	if effects != null:
+		effects.volume_db = -7.0 + linear_to_db(maxf(0.001,effects_level))

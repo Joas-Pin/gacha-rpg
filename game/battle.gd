@@ -43,7 +43,10 @@ func reset(ids: Array[int] = [0, 1, 2, 3], levels: Array[int] = [1, 1, 1, 1], st
 	for i in range(4):
 		var enemy: Dictionary = Roster.make_unit(Roster.ENEMIES[i], 1, i, stage)
 		if stage % 4 == 0 and i == 0:
-			enemy["name"] = "Chefe: " + str(enemy["name"])
+			var boss_index: int = int(stage / 4) - 1
+			enemy["id"] = ["boss_solar","boss_lunar","boss_eclipse"][boss_index]
+			enemy["name"] = ["Chefe: Arconte Solar","Chefe: Guardião Lunar","Chefe: Senhor do Eclipse"][boss_index]
+			enemy["ultimate"] = ["Coroa do meio-dia","Muralha da lua","Eclipse final"][boss_index]
 			enemy["max_hp"] += 35
 			enemy["hp"] = enemy["max_hp"]
 		units.append(enemy)
@@ -143,6 +146,7 @@ func step() -> bool:
 	if a < 0:
 		return false
 	last_actor = a
+	last_target = -1
 	var source: Dictionary = units[a]
 	if source["burn"] > 0:
 		source["burn"] -= 1
@@ -189,6 +193,21 @@ func _status(target: int, key: String, duration: int) -> void:
 
 func _ultimate(source: Dictionary, power: int, target: int, heal_target: int, allies: Array[int], enemies: Array[int]) -> String:
 	match source["id"]:
+		"boss_solar":
+			var total: int = 0
+			for i in enemies:
+				total += _damage(i,power)
+			return "%d dano solar em área" % total
+		"boss_lunar":
+			for i in allies:
+				units[i]["shield"] = maxi(int(units[i]["shield"]),int(source["def"]) * 3)
+			return "barreira lunar"
+		"boss_eclipse":
+			var total: int = 0
+			for i in enemies:
+				total += _damage(i,power)
+				_status(i,"weakened",2)
+			return "%d dano e enfraquecimento possível" % total
 		"astra":
 			var hit: int = _damage(target, power * 2)
 			_status(target, "exposed", 2)
