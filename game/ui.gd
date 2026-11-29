@@ -3,6 +3,7 @@ extends Control
 const Battle = preload("res://battle.gd")
 const Roster = preload("res://roster.gd")
 const Profile = preload("res://profile.gd")
+const Sound = preload("res://sound.gd")
 var battle = Battle.new()
 var profile = Profile.new()
 var save_path: String = Profile.SAVE_PATH
@@ -24,7 +25,11 @@ var speed: int = 1
 var selected_stage: int = 1
 var battle_stage: int = 1
 var reward_text: String = ""
-var audio: AudioStreamPlayer
+var sound: Node
+var music_button: Button
+var effects_button: Button
+var previous_hp: Array[int] = []
+var reduce_motion: bool = false
 var muted: bool = false
 var page: String = "campaign"
 var collection_id: int = 0
@@ -37,19 +42,19 @@ func _ready() -> void:
 	theme = Theme.new()
 	theme.default_font_size = 16
 	for state in ["normal", "hover", "pressed", "disabled", "focus"]:
-		var color: Color = Color("#20334a")
+		var color: Color = Color("#172139")
 		if state == "hover":
-			color = Color("#36546c")
+			color = Color("#324461")
 		elif state == "pressed":
-			color = Color("#1e756c")
+			color = Color("#806139")
 		elif state == "disabled":
 			color = Color("#222939")
-		theme.set_stylebox(state, "Button", _style(color, Color("#57718b"), 8))
-	theme.set_color("font_color", "Label", Color("#eef4ff"))
+		theme.set_stylebox(state, "Button", _style(color, Color("#B3955D"), 8))
+	theme.set_color("font_color", "Label", Color("#F4F1E9"))
 	theme.set_stylebox("background", "ProgressBar", _style(Color("#172536"), Color("#263b4e"), 3))
 	theme.set_stylebox("fill", "ProgressBar", _style(Color("#51d3ac"), Color("#51d3ac"), 3))
 	var backdrop := TextureRect.new()
-	backdrop.texture = preload("res://assets/arena.svg")
+	backdrop.texture = preload("res://assets/celestial.svg")
 	backdrop.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	backdrop.stretch_mode = TextureRect.STRETCH_SCALE
 	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -74,7 +79,8 @@ func _ready() -> void:
 	_button(nav, "Heróis", _collection)
 	_button(nav, "Invocar", _summon_page)
 	_button(nav, "Formação", _formation)
-	_button(nav, "Som", _toggle_audio)
+	music_button = _button(nav, "Música", _toggle_music)
+	effects_button = _button(nav, "Efeitos", _toggle_audio)
 	body = VBoxContainer.new()
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	body.add_theme_constant_override("separation", 7)
@@ -84,8 +90,8 @@ func _ready() -> void:
 	timer = Timer.new()
 	timer.timeout.connect(_tick)
 	add_child(timer)
-	audio = AudioStreamPlayer.new()
-	add_child(audio)
+	sound = Sound.new()
+	add_child(sound)
 	_campaign()
 
 func _style(color: Color, border: Color, radius: int) -> StyleBoxFlat:
@@ -112,13 +118,14 @@ func _button(parent: Container, value: String, callback: Callable) -> Button:
 	b.text = value
 	b.custom_minimum_size.y = 40
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.pressed.connect(_interaction)
 	b.pressed.connect(callback)
 	parent.add_child(b)
 	return b
 
 func _panel(parent: Container) -> VBoxContainer:
 	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", _style(Color("#142437e8"), Color("#45617a"), 9))
+	panel.add_theme_stylebox_override("panel", _style(Color("#172139E8"), Color("#766546"), 9))
 	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	parent.add_child(panel)
@@ -135,7 +142,10 @@ func _screen(name: String, heading: String) -> void:
 	for child in body.get_children():
 		body.remove_child(child)
 		child.queue_free()
-	title_label.text = "ASTRAL | " + heading
+	title_label.text = "ASTRAL  •  " + heading
+	title_label.add_theme_color_override("font_color", Color("#F4C66B"))
+	if sound != null and not muted:
+		sound.select_music("boss" if name == "battle" and battle_stage % 4 == 0 else ("battle" if name == "battle" else ("summon" if name == "summon" else "menu")))
 	note.text = ""
 	_wallet()
 
@@ -171,7 +181,9 @@ func _choose_stage(stage_id: int) -> void:
 
 func _portrait(parent: Container, id: String, size: int) -> TextureRect:
 	var p := TextureRect.new()
-	var path: String = "res://assets/portraits/%s.svg" % id
+	var path: String = "res://assets/sprites/%s.webp" % id
+	if not ResourceLoader.exists(path):
+		path = "res://assets/portraits/%s.svg" % id
 	p.texture = load(path) as Texture2D
 	p.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	p.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -199,10 +211,11 @@ func _collection() -> void:
 	var hero: Array = Roster.HEROES[collection_id]
 	var info := HBoxContainer.new()
 	detail.add_child(info)
-	_portrait(info, hero[0], 96)
+	_portrait(info, hero[0], 136)
 	var text := VBoxContainer.new()
 	info.add_child(text)
-	_label(text, "%s  •  %s" % [hero[1], Roster.RARITY[collection_id]], 22)
+	var hero_title := _label(text, "%s  •  %s" % [hero[1], Roster.RARITY[collection_id]], 22)
+	hero_title.modulate = _rarity_color(Roster.RARITY[collection_id])
 	_label(text, "%s | %s" % [hero[2], hero[3]])
 	_label(detail, "Ultimate: " + str(hero[8]))
 	if not profile.owns(collection_id):
@@ -228,15 +241,24 @@ func _upgrade(kind: String) -> void:
 		_collection()
 		note.text = "Herói melhorado."
 		_persist()
-		_tone(650)
+		_cue("upgrade")
 
 func _summon_page() -> void:
 	_screen("summon", "Invocação")
-	var panel := _panel(body)
+	var showcase := HBoxContainer.new()
+	showcase.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	body.add_child(showcase)
+	var hero_panel := _panel(showcase)
+	_portrait(hero_panel, "helios", 176)
+	var featured := _label(hero_panel, "HELIOS • SSR", 21)
+	featured.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	featured.modulate = _rarity_color("SSR")
+	var panel := _panel(showcase)
 	_label(panel, "Portal das constelações", 26)
-	_label(panel, "R 70%   •   SR 25%   •   SSR 5%   |   Garantia SSR na 30ª tentativa", 18)
-	_label(panel, "Garantia: %d / 30. Duplicatas viram fragmentos de ascensão." % profile.pity)
-	_label(panel, "Cristais obtidos no jogo. Sem compras ou dinheiro real.")
+	_label(panel, "R 70%   •   SR 25%   •   SSR 5%", 18)
+	_label(panel, "Garantia SSR na 30ª tentativa.", 15)
+	_label(panel, "Garantia: %d / 30 • Duplicatas: fragmentos." % profile.pity, 15)
+	_label(panel, "Somente cristais obtidos no jogo.", 15)
 	var b := _button(panel, "Invocar 1 | 100 cristais", _summon.bind(1))
 	b.disabled = profile.gems < 100
 	var ten := _button(panel, "Invocar 10 | 1000 cristais", _summon.bind(10))
@@ -256,10 +278,11 @@ func _summon(count: int) -> void:
 	body.add_child(line)
 	_portrait(line, Roster.HEROES[last][0], 72)
 	var result := _label(line, "\n".join(results) if count == 1 else ", ".join(results), 15)
+	result.modulate = _rarity_color(Roster.RARITY[last])
 	result.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	result.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_persist()
-	_tone(850)
+	_cue("summon_" + Roster.RARITY[last].to_lower())
 
 func _formation() -> void:
 	_screen("formation", "Formação • fase %d" % selected_stage)
@@ -330,34 +353,50 @@ func _start() -> void:
 	var arena := HBoxContainer.new()
 	arena.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	body.add_child(arena)
+	labels.resize(8)
+	bars.resize(8)
+	portraits.resize(8)
+	previous_hp.clear()
+	for u in battle.units:
+		previous_hp.append(int(u["hp"]))
 	for team in range(2):
 		var col := _panel(arena)
-		_label(col, "ALIANÇA" if team == 0 else "INIMIGOS", 18)
-		for j in range(4):
-			var id: int = team * 4 + j
-			var line := HBoxContainer.new()
-			line.size_flags_vertical = Control.SIZE_EXPAND_FILL
-			col.add_child(line)
-			portraits.append(_portrait(line, battle.units[id]["id"], 59))
-			var stats := VBoxContainer.new()
-			stats.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			line.add_child(stats)
-			var label := _label(stats, "", 14)
+		var team_title := _label(col, "ALIANÇA" if team == 0 else "INIMIGOS", 17)
+		team_title.modulate = Color("#F4C66B") if team == 0 else Color("#B39AF3")
+		var grid := GridContainer.new()
+		grid.columns = 2
+		grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		col.add_child(grid)
+		var slots: Array = [2, 0, 3, 1] if team == 0 else [0, 2, 1, 3]
+		for slot in slots:
+			var id: int = team * 4 + slot
+			var card := VBoxContainer.new()
+			card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			card.size_flags_vertical = Control.SIZE_EXPAND_FILL
+			card.add_theme_constant_override("separation", 1)
+			grid.add_child(card)
+			var picture := _portrait(card, battle.units[id]["id"], 84)
+			picture.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			picture.size_flags_vertical = Control.SIZE_EXPAND_FILL
+			portraits[id] = picture
+			var label := _label(card, "", 13)
+			label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			label.clip_text = true
-			labels.append(label)
+			labels[id] = label
 			var bar := ProgressBar.new()
 			bar.show_percentage = false
-			bar.custom_minimum_size.y = 8
-			stats.add_child(bar)
-			bars.append(bar)
+			bar.custom_minimum_size.y = 7
+			card.add_child(bar)
+			bars[id] = bar
 	battle_log = RichTextLabel.new()
-	battle_log.custom_minimum_size.y = 48
+	battle_log.custom_minimum_size.y = 30
 	battle_log.fit_content = false
 	body.add_child(battle_log)
 	var controls := HBoxContainer.new()
 	body.add_child(controls)
 	pause_btn = _button(controls, "Pausar", _pause)
 	speed_btn = _button(controls, "1x", _speed)
+	_button(controls, "Movimento", _toggle_motion)
 	_button(controls, "Campanha / sair", _campaign)
 	speed = 1
 	running = true
@@ -376,6 +415,7 @@ func _tick() -> void:
 		reward_text = profile.reward(battle_stage, battle.outcome == "Vitória")
 		selected_stage = profile.stage
 		note.text = battle.outcome + " | " + reward_text
+		_cue("victory" if battle.outcome == "Vitória" else "defeat")
 		_persist()
 
 func _pause() -> void:
@@ -404,34 +444,64 @@ func _refresh() -> void:
 		portraits[i].modulate = Color("#586372") if u["hp"] == 0 else Color.WHITE
 		bars[i].max_value = u["max_hp"]
 		bars[i].value = u["hp"]
+		if previous_hp[i] != int(u["hp"]) and not reduce_motion:
+			_float_number(portraits[i], int(u["hp"]) - previous_hp[i])
+		previous_hp[i] = int(u["hp"])
 	if not battle.history.is_empty():
 		var last: String = battle.history[-1]
 		battle_log.text = last
-		if battle.last_actor >= 0:
+		if battle.last_actor >= 0 and not reduce_motion:
 			var portrait: TextureRect = portraits[battle.last_actor]
 			portrait.pivot_offset = portrait.size / 2
 			portrait.scale = Vector2(1.13,1.13)
 			create_tween().tween_property(portrait,"scale",Vector2.ONE,0.18)
-		_tone(710 if last.contains("ULTIMATE") else 270)
+		if last.contains("ULTIMATE"):
+			_cue("ultimate_solar" if battle.units[battle.last_actor]["faction"] == "Solar" else "ultimate_lunar")
+		elif last.contains("CRÍTICO"):
+			_cue("critical")
+		else:
+			_cue("hit")
 	else:
 		battle_log.text = "A batalha acontece automaticamente."
 
-func _toggle_audio() -> void:
-	muted = not muted
-	note.text = "Som desligado" if muted else "Som ligado"
+func _rarity_color(rarity: String) -> Color:
+	return Color("#F2CB71") if rarity == "SSR" else (Color("#B58CEB") if rarity == "SR" else Color("#809CBF"))
 
-func _tone(freq: float) -> void:
-	if muted:
-		return
-	var stream := AudioStreamWAV.new()
-	stream.format = AudioStreamWAV.FORMAT_16_BITS
-	stream.mix_rate = 22050
-	var data := PackedByteArray()
-	var count: int = 2000
-	data.resize(count * 2)
-	for i in range(count):
-		var sample: int = roundi(sin(TAU * freq * i / 22050.0) * 1800 * (1.0 - float(i)/count))
-		data.encode_s16(i*2,sample)
-	stream.data = data
-	audio.stream = stream
-	audio.play()
+func _float_number(parent: TextureRect, delta: int) -> void:
+	var number := Label.new()
+	number.text = "%+d" % delta
+	number.add_theme_font_size_override("font_size", 19)
+	number.add_theme_color_override("font_color", Color("#52D4A5") if delta > 0 else Color("#FF9A84"))
+	number.add_theme_color_override("font_outline_color", Color("#0B1020"))
+	number.add_theme_constant_override("outline_size", 5)
+	number.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(number)
+	number.position = Vector2(parent.size.x * 0.5 - 12, 8)
+	var tween := create_tween()
+	tween.set_parallel(true)
+	tween.tween_property(number, "position:y", -18.0, 0.36)
+	tween.tween_property(number, "modulate:a", 0.0, 0.36)
+	tween.chain().tween_callback(number.queue_free)
+
+func _interaction() -> void:
+	if not muted and sound != null:
+		sound.unlock()
+		sound.cue("click")
+
+func _toggle_music() -> void:
+	if sound != null:
+		sound.toggle_music()
+		music_button.text = "Música" if sound.music_enabled else "Música off"
+
+func _toggle_audio() -> void:
+	if sound != null:
+		sound.toggle_effects()
+		effects_button.text = "Efeitos" if sound.effects_enabled else "Efeitos off"
+
+func _toggle_motion() -> void:
+	reduce_motion = not reduce_motion
+	note.text = "Movimento reduzido" if reduce_motion else "Movimento normal"
+
+func _cue(key: String) -> void:
+	if not muted and sound != null:
+		sound.cue(key)

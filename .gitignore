@@ -5,3 +5,5 @@
 *.keystore
 .env
 /server-data/
+/game/assets/audio/*.wav
+/game/assets/audio/*.wav.import

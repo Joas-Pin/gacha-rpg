@@ -1,0 +1,6 @@
+# Art production v0.0.4
+The approved concept boards are design references, not screenshots of shipped gameplay. Three original full-body anime designs (Astra, Nyx, Helios) have been generated, cropped and alpha-cleaned. Current repository uses small WebP previews (~92–96 x 111–112); original high-resolution PNGs remain in the conversation working assets. Remaining nine heroes and four enemy portraits still use SVG placeholders. No full sprite animation rigs or final illustrations yet.
+- Updated celestial navy/gold theme, new original vector background, 2x2 formations on both sides, visible damage/heal numbers and reduced-motion control.
+- Summon showcase highlights Helios, rarity-tinted result. No change to summon probabilities; no rate-up or real-money purchases.
+- Four original synthesized music loops and eleven SFX generated in CI via Python; independent music and effects toggles. No licensed recordings or third-party samples. Synthesized demo audio, not orchestral production.
+- Next: higher resolution art transfer, nine remaining hero sprites, enemy/boss art, scenery illustrations, motion rig/poses, cinematic summon and Ultimate sequences, volume settings persistence, accessibility and visual device validation.
