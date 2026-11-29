@@ -30,6 +30,7 @@ func _run() -> void:
 	scene.save_path = "user://capture-preview.cfg"
 	scene.muted = true
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(scene.save_path))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(scene.save_path + ".settings"))
 	root.add_child(scene)
 	await process_frame
 	if not await _capture(folder + "/00-inicio.png"):
@@ -75,6 +76,7 @@ func _run() -> void:
 		quit(1)
 		return
 	scene._show_ultimate(scene.battle.units[1])
+	await create_timer(0.16).timeout
 	if not await _capture(folder + "/07-ultimate.png"):
 		quit(1)
 		return
@@ -83,18 +85,31 @@ func _run() -> void:
 	scene._choose_stage(4)
 	scene._start()
 	scene.timer.stop()
+	await create_timer(0.16).timeout
+	if not await _capture(folder + "/13-intro-chefe.png"):
+		quit(1)
+		return
+	scene._clear_cutin()
 	if not await _capture(folder + "/12-arconte-solar.png"):
 		quit(1)
 		return
 	scene._choose_stage(8)
 	scene._start()
 	scene.timer.stop()
+	scene._clear_cutin()
 	if not await _capture(folder + "/10-santuario-lunar.png"):
 		quit(1)
 		return
 	scene._choose_stage(12)
 	scene._start()
 	scene.timer.stop()
+	scene._clear_cutin()
+	scene._show_ultimate(scene.battle.units[4])
+	await create_timer(0.16).timeout
+	if not await _capture(folder + "/14-ultimate-eclipse.png"):
+		quit(1)
+		return
+	scene._clear_cutin()
 	if not await _capture(folder + "/11-abismo-eclipse.png"):
 		quit(1)
 		return
@@ -103,5 +118,5 @@ func _run() -> void:
 		quit(1)
 		return
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(scene.save_path))
-	print("Screenshot capture completed: 13 screens")
+	print("Screenshot capture completed: 15 screens")
 	quit(0)

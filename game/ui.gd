@@ -6,6 +6,7 @@ const Profile = preload("res://profile.gd")
 const Sound = preload("res://sound.gd")
 const Art = preload("res://art.gd")
 const CombatFX = preload("res://combat_fx.gd")
+const CinematicFX = preload("res://cinematic_fx.gd")
 var battle = Battle.new()
 var profile = Profile.new()
 var save_path: String = Profile.SAVE_PATH
@@ -35,6 +36,9 @@ var gold_label: Label
 var crystal_label: Label
 var reveal: PanelContainer
 var cutin: PanelContainer
+var cinematic_layer: Control
+var idle_phase: float = 0.0
+var last_visual_round: int = 0
 var formation_pictures: Array[TextureRect] = []
 var last_reveal_ids: Array[int] = []
 var music_button: Button
@@ -199,6 +203,7 @@ func _panel(parent: Container) -> VBoxContainer:
 func _screen(name: String, heading: String) -> void:
 	timer.stop()
 	running = false
+	_reset_motion()
 	_close_reveal()
 	_clear_cutin()
 	page = name
@@ -418,7 +423,7 @@ func _show_reveal(id: int, results: Array[String]) -> void:
 	column.alignment = BoxContainer.ALIGNMENT_CENTER
 	column.add_theme_constant_override("separation",8)
 	reveal.add_child(column)
-	var top := _label(column,"PORTAL  •  " + Roster.RARITY[id],22)
+	var top := _label(column,("CONSTELAÇÃO LENDÁRIA" if Roster.RARITY[id] == "SSR" else "PORTAL") + "  •  " + Roster.RARITY[id],22)
 	top.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	top.modulate = _rarity_color(Roster.RARITY[id])
 	var picture := _portrait(column,Roster.HEROES[id][0],210)
@@ -436,8 +441,14 @@ func _show_reveal(id: int, results: Array[String]) -> void:
 		line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_accent(_button(column,"Continuar",_close_reveal),_rarity_color(Roster.RARITY[id]))
 	if not reduce_motion:
+		var portal := CinematicFX.new()
+		portal.mode = "portal"
+		portal.tint = _rarity_color(Roster.RARITY[id])
+		portal.duration = 1.1 if Roster.RARITY[id] == "SSR" else 0.45
+		picture.add_child(portal)
+		portal.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		picture.modulate.a = 0.45
-		picture.create_tween().tween_property(picture,"modulate:a",1.0,0.35)
+		picture.create_tween().tween_property(picture,"modulate:a",1.0,0.55 if Roster.RARITY[id] == "SSR" else 0.25)
 
 func _close_reveal() -> void:
 	if is_instance_valid(reveal):
@@ -607,7 +618,13 @@ func _start() -> void:
 	speed = 1
 	running = true
 	timer.wait_time = 0.65
+	idle_phase = 0.0
+	last_visual_round = 1
 	_refresh()
+	if battle_stage % 4 == 0:
+		if not reduce_motion:
+			_show_boss_intro(battle.units[4])
+		_cue("boss_intro")
 	timer.start()
 
 func _tick() -> void:
@@ -632,10 +649,12 @@ func _pause() -> void:
 		timer.start()
 	else:
 		timer.stop()
+		_reset_motion()
 
 func _speed() -> void:
 	speed = 1 if speed == 4 else speed * 2
 	speed_btn.text = "%dx" % speed
+	_reset_motion()
 	timer.wait_time = 0.65 / speed
 	if running:
 		timer.start()
@@ -648,6 +667,9 @@ func _refresh() -> void:
 	var has_heal: bool = false
 	var has_shield: bool = false
 	var has_damage: bool = false
+	if battle.round_number != last_visual_round:
+		last_visual_round = battle.round_number
+		note.text = "Rodada %d • Nova sequência de turnos" % last_visual_round
 	title_label.text = "ASTRAL | " + (battle.outcome if active < 0 else "Fase %d • Rodada %d" % [battle_stage, battle.round_number])
 	for i in range(labels.size()):
 		var u: Dictionary = battle.units[i]
@@ -703,7 +725,29 @@ func _refresh() -> void:
 	elif has_shield and not has_damage:
 		_cue("shield")
 	else:
-		_cue("hit")
+		_cue(_role_cue(str(actor_unit["role"])))
+
+func _role_cue(role: String) -> String:
+	match role:
+		"Assassino": return "dash"
+		"Mago": return "cast"
+		"Guardião": return "guard"
+		"Suporte": return "support"
+		_: return "hit"
+
+func _process(delta: float) -> void:
+	if page != "battle" or not running or reduce_motion or speed > 2:
+		return
+	idle_phase += delta
+	for i in range(portraits.size()):
+		var p: TextureRect = portraits[i]
+		if not is_instance_valid(p) or battle.units[i]["hp"] <= 0:
+			continue
+		if sprite_motion[i] != null and sprite_motion[i].is_running():
+			continue
+		p.pivot_offset = p.size * Vector2(0.5,0.88)
+		p.scale = Vector2(1.0,1.0 + 0.016*sin(idle_phase*2.4+float(i)*0.8))
+		p.position = Vector2(0.0,-1.4*(1.0+sin(idle_phase*2.4+float(i)*0.8)))
 
 func _animate_actor(id: int, lunge: bool) -> void:
 	var picture: TextureRect = portraits[id]
@@ -716,10 +760,28 @@ func _animate_actor(id: int, lunge: bool) -> void:
 	var tween := picture.create_tween()
 	sprite_motion[id] = tween
 	var direction: float = 1.0 if battle.units[id]["team"] == 0 else -1.0
-	var distance: float = 16.0 if lunge else 0.0
+	var role: String = str(battle.units[id]["role"])
+	var distance: float = 20.0 if lunge else 0.0
+	var lift: float = 0.0
+	var zoom: Vector2 = Vector2(1.09,1.09)
+	match role:
+		"Assassino":
+			distance = 30.0 if lunge else 8.0
+			lift = -8.0
+		"Guardião":
+			distance = 11.0 if lunge else 0.0
+			zoom = Vector2(1.12,0.97)
+		"Mago":
+			distance = 3.0
+			lift = -10.0
+			zoom = Vector2(1.07,1.12)
+		"Suporte":
+			distance = 0.0
+			lift = -5.0
+			zoom = Vector2(1.04,1.1)
 	tween.set_parallel(true)
-	tween.tween_property(picture,"position:x",direction*distance,0.075/speed)
-	tween.tween_property(picture,"scale",Vector2(1.09,1.09),0.075/speed)
+	tween.tween_property(picture,"position",Vector2(direction*distance,lift),0.075/speed).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.tween_property(picture,"scale",zoom,0.075/speed)
 	tween.chain().set_parallel(true)
 	tween.tween_property(picture,"position",Vector2.ZERO,0.12/speed)
 	tween.tween_property(picture,"scale",Vector2.ONE,0.12/speed)
@@ -733,6 +795,9 @@ func _reset_motion() -> void:
 		if i < portraits.size() and is_instance_valid(portraits[i]):
 			portraits[i].position = Vector2.ZERO
 			portraits[i].scale = Vector2.ONE
+			for child in portraits[i].get_children():
+				if child is Label:
+					child.queue_free()
 	_clear_cutin()
 
 func _rarity_color(rarity: String) -> Color:
@@ -787,38 +852,59 @@ func _clear_cutin() -> void:
 		remove_child(cutin)
 		cutin.queue_free()
 	cutin = null
+	if is_instance_valid(cinematic_layer):
+		remove_child(cinematic_layer)
+		cinematic_layer.queue_free()
+	cinematic_layer = null
 
 func _show_ultimate(unit: Dictionary) -> void:
+	_show_cinematic(unit,"ULTIMATE",str(unit["ultimate"]),0.54)
+
+func _show_boss_intro(unit: Dictionary) -> void:
+	_show_cinematic(unit,"DESAFIO DE CHEFE",Art.LOCATIONS[Art.location(battle_stage)],0.60)
+
+func _show_cinematic(unit: Dictionary, eyebrow: String, detail: String, duration: float) -> void:
 	_clear_cutin()
+	var tint: Color = Color("#F4C66B") if unit["faction"] == "Solar" else Color("#B39AF3")
+	cinematic_layer = CinematicFX.new()
+	cinematic_layer.tint = tint
+	cinematic_layer.duration = duration
+	add_child(cinematic_layer)
+	cinematic_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	cutin = PanelContainer.new()
 	cutin.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(cutin)
-	cutin.position = Vector2(190, 50)
-	cutin.size = Vector2(580, 112)
-	var tint: Color = Color("#F4C66B") if unit["faction"] == "Solar" else Color("#B39AF3")
-	cutin.add_theme_stylebox_override("panel",_style(Color("#0B1020F2"),tint,10))
+	cutin.position = Vector2(140, 64)
+	cutin.size = Vector2(680, 168)
+	cutin.add_theme_stylebox_override("panel",_style(Color("#0B1020F5"),tint,12))
 	var line := HBoxContainer.new()
 	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	line.add_theme_constant_override("separation",18)
 	cutin.add_child(line)
-	_portrait(line,unit["id"],92)
+	var p := _portrait(line,unit["id"],152)
 	var col := VBoxContainer.new()
+	col.alignment = BoxContainer.ALIGNMENT_CENTER
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	line.add_child(col)
-	var l := _label(col,"ULTIMATE  •  " + str(unit["name"]),16)
+	var l := _label(col,eyebrow,16)
 	l.modulate = tint
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var skill := _label(col,str(unit["ultimate"]),22)
+	var hero := _label(col,str(unit["name"]).trim_prefix("Chefe: "),28)
+	hero.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var skill := _label(col,detail,20)
+	skill.modulate = tint
 	skill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	p.modulate.a = 0.60
+	p.create_tween().tween_property(p,"modulate:a",1.0,0.12)
 	var node := cutin
 	var tween := node.create_tween()
-	tween.tween_interval(0.38)
-	tween.tween_property(node,"modulate:a",0.0,0.15)
+	tween.tween_property(node,"position:x",160.0,0.10).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.tween_interval(duration-0.24)
+	tween.tween_property(node,"modulate:a",0.0,0.14)
 	tween.tween_callback(func() -> void:
-		if is_instance_valid(node):
-			if cutin == node:
-				_clear_cutin()
-			else:
-				node.queue_free())
+		if is_instance_valid(node) and cutin == node:
+			_clear_cutin())
 
 func _show_result() -> void:
 	_clear_cutin()
