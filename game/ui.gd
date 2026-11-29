@@ -167,6 +167,8 @@ func _ready() -> void:
 	add_child(sound)
 	_load_settings()
 	_home()
+	if profile.recovered:
+		note.text = "Progresso recuperado da cópia local de segurança."
 
 func _style(color: Color, border: Color, radius: int) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
@@ -654,14 +656,15 @@ func _formation_changed(_idx: int) -> void:
 		formation_pictures[i].texture = Art.texture(Roster.HEROES[id][0])
 	var valid: bool = profile.set_team(ids)
 	start_button.disabled = not valid
-	var solar: int = 20 if counts["Solar"] == 4 else (10 if counts["Solar"] >= 2 else 0)
-	var lunar: int = 20 if counts["Lunar"] == 4 else (10 if counts["Lunar"] >= 2 else 0)
+	var solar: int = Battle.faction_bonus(counts["Solar"])
+	var lunar: int = Battle.faction_bonus(counts["Lunar"])
 	var bonds: Array[String] = []
 	for pair in [[0,1,"Astra+Kael"],[2,3,"Lyra+Rune"],[4,11,"Nyx+Umbra"],[8,5,"Vesta+Sol"]]:
 		if ids.has(pair[0]) and ids.has(pair[1]):
 			bonds.append(pair[2])
 	synergy_label.text = "Solar +%d%% ATK | Lunar +%d%% DEF | Vínculos: %s" % [solar,lunar,", ".join(bonds)] if valid else "Escolha quatro heróis distintos."
 	if valid:
+		note.text = "Frente: guardiões +15% DEF | Retaguarda: magos/suportes +5% ATK | Assassinos visam retaguarda."
 		_persist()
 
 func _thin_bar(bar: ProgressBar, tint: Color, thickness: int) -> void:

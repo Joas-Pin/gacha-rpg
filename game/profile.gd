@@ -12,6 +12,7 @@ var cleared: int = 0
 var heroes: Dictionary = {}
 var team: Array[int] = [1, 0, 2, 3]
 var rng := RandomNumberGenerator.new()
+var recovered: bool = false
 
 func _init() -> void:
 	rng.randomize()
@@ -104,9 +105,43 @@ func save(path: String = SAVE_PATH) -> bool:
 	cfg.set_value("profile", "cleared", cleared)
 	cfg.set_value("profile", "heroes", heroes)
 	cfg.set_value("profile", "team", team)
-	return cfg.save(path) == OK
+	# Write and validate before replacing the primary. Keep the previous valid generation.
+	var temp: String = path + ".tmp"
+	var backup: String = path + ".bak"
+	if cfg.save(temp) != OK:
+		return false
+	var verifier = get_script().new()
+	if not verifier._load_one(temp):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(temp))
+		return false
+	var absolute: String = ProjectSettings.globalize_path(path)
+	var temporary: String = ProjectSettings.globalize_path(temp)
+	var previous: String = ProjectSettings.globalize_path(backup)
+	if FileAccess.file_exists(path) and verifier._load_one(path):
+		if DirAccess.copy_absolute(absolute,previous) != OK:
+			return false
+	elif not FileAccess.file_exists(backup):
+		# First generation also gets a recovery copy.
+		if DirAccess.copy_absolute(temporary,previous) != OK:
+			return false
+	# Godot rename replaces an existing target; if it fails, backup remains.
+	return DirAccess.rename_absolute(temporary,absolute) == OK
 
 func load_save(path: String = SAVE_PATH) -> bool:
+	recovered = false
+	if _load_one(path):
+		return true
+	if _load_one(path + ".bak"):
+		recovered = true
+		return true
+	if _load_one(path + ".tmp"):
+		recovered = true
+		return true
+	return false
+
+func _load_one(path: String) -> bool:
+	if not FileAccess.file_exists(path):
+		return false
 	var cfg := ConfigFile.new()
 	if cfg.load(path) != OK or cfg.get_value("profile", "version", 0) != 1:
 		return false

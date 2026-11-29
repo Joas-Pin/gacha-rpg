@@ -4,6 +4,12 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      persistent_beta:
+        description: "Sign with configured persistent beta key (main only)"
+        required: true
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -92,6 +98,19 @@ jobs:
         run: python3 tools/generate_brand.py
       - name: Generate original audio
         run: python3 tools/generate_audio.py
+      - name: Prepare persistent beta signing key
+        if: github.event_name == 'workflow_dispatch' && inputs.persistent_beta && github.ref == 'refs/heads/main'
+        shell: bash
+        env:
+          BETA_KEYSTORE_B64: ${{ secrets.ASTRAL_BETA_KEYSTORE_B64 }}
+          BETA_KEYSTORE_PASSWORD: ${{ secrets.ASTRAL_BETA_KEYSTORE_PASSWORD }}
+          BETA_KEY_ALIAS: ${{ secrets.ASTRAL_BETA_KEY_ALIAS }}
+        run: |
+          set -euo pipefail
+          test -n "$BETA_KEYSTORE_B64" && test -n "$BETA_KEYSTORE_PASSWORD" && test -n "$BETA_KEY_ALIAS"
+          umask 077
+          printf %s "$BETA_KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/astral-beta.keystore"
+          keytool -list -keystore "$RUNNER_TEMP/astral-beta.keystore" -storepass:env BETA_KEYSTORE_PASSWORD -alias "$BETA_KEY_ALIAS" > /dev/null
       - name: Test and export debug APK
         shell: bash
         run: |
@@ -110,7 +129,32 @@ jobs:
           "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify build/android/astral-debug.apk
           "$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging build/android/astral-debug.apk | tee /tmp/apk-badging.txt
           grep -q "application-icon-" /tmp/apk-badging.txt
+      - name: Re-sign explicitly requested beta APK
+        if: github.event_name == 'workflow_dispatch' && inputs.persistent_beta && github.ref == 'refs/heads/main'
+        shell: bash
+        env:
+          BETA_KEYSTORE_PASSWORD: ${{ secrets.ASTRAL_BETA_KEYSTORE_PASSWORD }}
+          BETA_KEY_ALIAS: ${{ secrets.ASTRAL_BETA_KEY_ALIAS }}
+        run: |
+          set -euo pipefail
+          signer="$ANDROID_HOME/build-tools/34.0.0/apksigner"
+          "$signer" sign --ks "$RUNNER_TEMP/astral-beta.keystore" --ks-key-alias "$BETA_KEY_ALIAS" --ks-pass env:BETA_KEYSTORE_PASSWORD --key-pass env:BETA_KEYSTORE_PASSWORD --out build/android/astral-beta.apk build/android/astral-debug.apk
+          "$signer" verify --print-certs build/android/astral-beta.apk
+      - name: Reject beta signing outside main
+        if: github.event_name == 'workflow_dispatch' && inputs.persistent_beta && github.ref != 'refs/heads/main'
+        run: exit 1
+      - name: Clean persistent signing material
+        if: always()
+        run: rm -f "$RUNNER_TEMP/astral-beta.keystore"
       - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch' && inputs.persistent_beta && github.ref == 'refs/heads/main'
+        with:
+          name: astral-android-beta-signed
+          path: build/android/astral-beta.apk
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: github.event_name != 'workflow_dispatch' || !inputs.persistent_beta
         with:
           name: astral-android-debug
           path: build/android/astral-debug.apk
