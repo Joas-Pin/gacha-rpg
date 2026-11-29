@@ -35,7 +35,7 @@ func _run() -> void:
 	for theme in ["menu","battle","boss","summon","campaign"]:
 		var stream: AudioStreamWAV = s._load_audio("music_" + theme)
 		check(stream != null and stream.get_length() > 5.0, "Music " + theme)
-	for cue in ["click","hit","critical","upgrade","summon_r","summon_sr","summon_ssr","ultimate_solar","ultimate_lunar","victory","defeat"]:
+	for cue in ["click","hit","critical","upgrade","summon_r","summon_sr","summon_ssr","ultimate_solar","ultimate_lunar","victory","defeat","heal","shield","burn"]:
 		var stream: AudioStreamWAV = s._load_audio("sfx_" + cue)
 		check(stream != null and stream.get_length() > 0.05, "Cue " + cue)
 	s.select_music("battle")
