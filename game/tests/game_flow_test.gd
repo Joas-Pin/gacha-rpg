@@ -41,6 +41,13 @@ func _run() -> void:
 	scene._start()
 	check(scene.page == "battle" and scene.labels.size() == 8, "Battle screen")
 	scene.timer.stop()
+	check(scene.fx_slots.size() == 8 and scene.energy_bars.size() == 8, "Eight visual combat slots")
+	scene._tick()
+	check(scene.battle.history.size() == 1, "Visual effects do not add turns")
+	scene._set_motion(true)
+	check(scene.reduce_motion, "Reduced motion in battle")
+	for fx in scene.fx_slots:
+		check(fx.kind.is_empty(), "Reduced motion clears effects")
 	var steps: int = 0
 	while scene.running and steps < 400:
 		scene._tick()

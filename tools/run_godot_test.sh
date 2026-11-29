@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+set -euo pipefail
+if [ "$#" -ne 1 ]; then
+  echo "Usage: run_godot_test.sh res://tests/FILE.gd" >&2
+  exit 2
+fi
+log=$(mktemp)
+trap 'rm -f "$log"' EXIT
+timeout --kill-after=10s 90s godot --headless --path game --script "$1" 2>&1 | tee "$log"
+if grep -E 'SCRIPT ERROR|Parse Error|ERROR:' "$log"; then
+  echo "Godot test reported errors" >&2
+  exit 1
+fi

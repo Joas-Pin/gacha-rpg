@@ -59,9 +59,9 @@ jobs:
         run: |
           set -euo pipefail
           godot --headless --path game --editor --import
-          godot --headless --path game --script res://tests/battle_test.gd
-          godot --headless --path game --script res://tests/profile_test.gd
-          godot --headless --path game --script res://tests/media_test.gd
+          bash tools/run_godot_test.sh res://tests/battle_test.gd
+          bash tools/run_godot_test.sh res://tests/profile_test.gd
+          bash tools/run_godot_test.sh res://tests/media_test.gd
           mkdir -p build/android
           export GODOT_ANDROID_KEYSTORE_DEBUG_PATH="$HOME/.android/astral-debug.keystore"
           export GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey

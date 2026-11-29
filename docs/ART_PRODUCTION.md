@@ -1,8 +1,6 @@
-# Art production v0.0.5 (preview)
-The approved anime concept boards are design references, not screenshots of shipped gameplay. All 12 hero IDs now map to original generated anime full-body preview textures: Astra/Nyx/Helios individual WebP (92–96x111–112) and nine others in a 216x216 atlas (72px cells), SHA 1ed03075692bd181b15acc4b8df775b9b9c8f5d5. These are intentionally low-resolution transfer previews, not final splash art. High-resolution individual PNG source crops are preserved separately; import with the script when binary transfer is available.
-- Home, campaign location names, collection card thumbnails, formation previews, rarity-focused summon reveal and skip/continue, short automatic Ultimate cut-in at 1x, result banner, and persistent music/effect volume and reduced-motion settings.
-- Three original vector scenery variants and seven original vector enemy/boss silhouettes. These are placeholders for illustrated anime environments and enemies, not final production art.
-- Unique boss IDs and Ultimate effects on stages 4, 8 and 12; economy/summon probability unchanged. Balancing requires playtesting.
-- Five procedural original music loops and eleven SFX. No external samples; not a professional orchestral recording.
-- Nine real screenshot captures in CI; do not claim a visual review before inspecting them.
-- Remaining: high-resolution transfer, individual splash art and detailed animated battle rigs, fully illustrated enemies and scenes, actual device visual/audio testing, balance and online production. No paid purchases.
+# Art production v0.0.6
+All 12 heroes have anime preview textures in the repository. An external prepared art bundle contains 12 higher-resolution WebP sprites and 3 illustrated 16:9 WebP environments, with SHA-256 manifest. It has not been imported into GitHub because the connector cannot directly upload the generated binary files. Art loader supports the higher-resolution paths when they become available and keeps the existing fallbacks.
+- Battle: translucent arena panels, separate energy bars, a local visual layer per combatant, attack lunge, impact/healing/shield/Ultimate effects, active-unit and shield markers. Reduced motion clears animations immediately. Effects do not alter the combat engine.
+- Audio: five original procedural music loops and fourteen sound effects, including new heal, shield and burn cues. Still synthesized prototype audio.
+- CI: stricter error detection and bounded execution of Godot test scripts; ten screenshot captures including an impact frame.
+- Remaining: import the prepared 15 assets, illustrated enemies and bosses, frame-by-frame or rigged motion, detailed individual splash art and Ultimate cinematics, audio refinement, visual/mobile validation.

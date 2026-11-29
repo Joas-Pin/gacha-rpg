@@ -69,6 +69,10 @@ func _run() -> void:
 	if not await _capture(folder + "/05-batalha.png"):
 		quit(1)
 		return
+	scene._tick()
+	if not await _capture(folder + "/09-impacto.png"):
+		quit(1)
+		return
 	scene._show_ultimate(scene.battle.units[1])
 	if not await _capture(folder + "/07-ultimate.png"):
 		quit(1)
@@ -78,5 +82,5 @@ func _run() -> void:
 		quit(1)
 		return
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(scene.save_path))
-	print("Screenshot capture completed: 9 screens")
+	print("Screenshot capture completed: 10 screens")
 	quit(0)

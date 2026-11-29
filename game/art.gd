@@ -14,6 +14,9 @@ static func texture(id: String) -> Texture2D:
 		atlas.region = Rect2((idx % 3) * 72, floori(float(idx) / 3.0) * 72, 72, 72)
 		atlas.filter_clip = true
 		return atlas
+	path = "res://assets/enemies/%s.webp" % id
+	if ResourceLoader.exists(path):
+		return load(path) as Texture2D
 	path = "res://assets/enemies/%s.svg" % id
 	if ResourceLoader.exists(path):
 		return load(path) as Texture2D
@@ -23,4 +26,7 @@ static func location(stage: int) -> int:
 	return clampi(floori(float(stage - 1) / 4.0), 0, 2)
 
 static func background(stage: int) -> Texture2D:
+	var path: String = "res://assets/scenes/%d.webp" % location(stage)
+	if ResourceLoader.exists(path):
+		return load(path) as Texture2D
 	return load("res://assets/scenes/%d.svg" % location(stage)) as Texture2D

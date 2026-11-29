@@ -35,7 +35,7 @@ func _run() -> void:
 	for theme in ["menu","battle","boss","summon","campaign"]:
 		var stream: AudioStreamWAV = s._load_audio("music_" + theme)
 		check(stream != null and stream.get_length() > 5.0, "Music " + theme)
-	for cue in ["click","hit","critical","upgrade","summon_r","summon_sr","summon_ssr","ultimate_solar","ultimate_lunar","victory","defeat"]:
+	for cue in ["click","hit","critical","upgrade","summon_r","summon_sr","summon_ssr","ultimate_solar","ultimate_lunar","victory","defeat","heal","shield","burn"]:
 		var stream: AudioStreamWAV = s._load_audio("sfx_" + cue)
 		check(stream != null and stream.get_length() > 0.05, "Cue " + cue)
 	s.select_music("battle")
@@ -45,7 +45,14 @@ func _run() -> void:
 	check(not s.music_enabled, "Independent music mute")
 	s.toggle_effects()
 	check(not s.effects_enabled, "Independent effects mute")
+	s.music.stop()
+	s.effects.stop()
+	s.music.stream = null
+	s.effects.stream = null
+	s.cache.clear()
+	await create_timer(0.25).timeout
 	s.queue_free()
+	await process_frame
 	await process_frame
 	print("Media test failures: ", failures)
 	quit(1 if failures else 0)

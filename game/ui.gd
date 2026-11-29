@@ -5,6 +5,7 @@ const Roster = preload("res://roster.gd")
 const Profile = preload("res://profile.gd")
 const Sound = preload("res://sound.gd")
 const Art = preload("res://art.gd")
+const CombatFX = preload("res://combat_fx.gd")
 var battle = Battle.new()
 var profile = Profile.new()
 var save_path: String = Profile.SAVE_PATH
@@ -35,6 +36,10 @@ var last_reveal_ids: Array[int] = []
 var music_button: Button
 var effects_button: Button
 var previous_hp: Array[int] = []
+var previous_shield: Array[int] = []
+var fx_slots: Array[Control] = []
+var energy_bars: Array[ProgressBar] = []
+var sprite_motion: Array[Tween] = []
 var reduce_motion: bool = false
 var muted: bool = false
 var page: String = "campaign"
@@ -436,11 +441,21 @@ func _start() -> void:
 	labels.resize(8)
 	bars.resize(8)
 	portraits.resize(8)
+	fx_slots.clear()
+	fx_slots.resize(8)
+	energy_bars.clear()
+	energy_bars.resize(8)
+	sprite_motion.clear()
+	sprite_motion.resize(8)
 	previous_hp.clear()
+	previous_shield.clear()
 	for u in battle.units:
 		previous_hp.append(int(u["hp"]))
+		previous_shield.append(int(u["shield"]))
 	for team in range(2):
 		var col := _panel(arena)
+		var arena_panel := col.get_parent() as PanelContainer
+		arena_panel.add_theme_stylebox_override("panel",_style(Color("#0B102080"),Color("#B3955D66"),9))
 		var team_title := _label(col, "ALIANÇA" if team == 0 else "INIMIGOS", 17)
 		team_title.modulate = Color("#F4C66B") if team == 0 else Color("#B39AF3")
 		var grid := GridContainer.new()
@@ -455,11 +470,24 @@ func _start() -> void:
 			card.size_flags_vertical = Control.SIZE_EXPAND_FILL
 			card.add_theme_constant_override("separation", 1)
 			grid.add_child(card)
-			var picture := _portrait(card, battle.units[id]["id"], 84)
+			var holder := Control.new()
+			holder.custom_minimum_size = Vector2(96,90)
+			holder.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			holder.size_flags_vertical = Control.SIZE_EXPAND_FILL
+			card.add_child(holder)
+			var picture := TextureRect.new()
+			picture.texture = Art.texture(battle.units[id]["id"])
+			picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 			picture.flip_h = team == 1
-			picture.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			picture.size_flags_vertical = Control.SIZE_EXPAND_FILL
+			picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			holder.add_child(picture)
+			picture.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 			portraits[id] = picture
+			var visual := CombatFX.new()
+			holder.add_child(visual)
+			visual.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+			fx_slots[id] = visual
 			var label := _label(card, "", 13)
 			label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			label.clip_text = true
@@ -469,6 +497,13 @@ func _start() -> void:
 			bar.custom_minimum_size.y = 7
 			card.add_child(bar)
 			bars[id] = bar
+			var energy := ProgressBar.new()
+			energy.show_percentage = false
+			energy.max_value = 2
+			energy.custom_minimum_size.y = 4
+			energy.add_theme_stylebox_override("fill",_style(Color("#74B7FF"),Color("#74B7FF"),2))
+			card.add_child(energy)
+			energy_bars[id] = energy
 	battle_log = RichTextLabel.new()
 	battle_log.custom_minimum_size.y = 30
 	battle_log.fit_content = false
@@ -517,37 +552,98 @@ func _speed() -> void:
 
 func _refresh() -> void:
 	var active: int = battle.actor()
+	var last: String = "" if battle.history.is_empty() else battle.history[-1]
+	var is_ultimate: bool = last.contains("ULTIMATE")
+	var is_critical: bool = last.contains("CRÍTICO")
+	var has_heal: bool = false
+	var has_shield: bool = false
+	var has_damage: bool = false
 	title_label.text = "ASTRAL | " + (battle.outcome if active < 0 else "Fase %d • Rodada %d" % [battle_stage, battle.round_number])
 	for i in range(labels.size()):
 		var u: Dictionary = battle.units[i]
+		var hp: int = int(u["hp"])
+		var shield: int = int(u["shield"])
+		var delta: int = hp - previous_hp[i]
+		var shield_delta: int = shield - previous_shield[i]
 		var status: String = (" FOGO" if u["burn"] > 0 else "") + (" DEF↓" if u["exposed"] > 0 else "") + (" ATK↓" if u["weakened"] > 0 else "") + (" REGEN" if u["regen"] > 0 else "")
-		labels[i].text = "%s%s Nv.%d\nHP %d/%d | ULT %d/2 | Esc %d%s" % ["▶ " if active == i else "",u["name"],u["level"],u["hp"],u["max_hp"],u["energy"],u["shield"],status]
-		labels[i].modulate = Color("#738094") if u["hp"] == 0 else Color.WHITE
-		portraits[i].modulate = Color("#586372") if u["hp"] == 0 else Color.WHITE
+		labels[i].text = "%s%s Nv.%d\nHP %d/%d | ULT %d/2 | Esc %d%s" % ["▶ " if active == i else "",u["name"],u["level"],hp,u["max_hp"],u["energy"],shield,status]
+		labels[i].modulate = Color("#738094") if hp == 0 else Color.WHITE
+		portraits[i].modulate = Color("#586372") if hp == 0 else Color.WHITE
 		bars[i].max_value = u["max_hp"]
-		bars[i].value = u["hp"]
-		if previous_hp[i] != int(u["hp"]) and not reduce_motion:
-			_float_number(portraits[i], int(u["hp"]) - previous_hp[i])
-		previous_hp[i] = int(u["hp"])
-	if not battle.history.is_empty():
-		var last: String = battle.history[-1]
-		battle_log.text = last
-		if battle.last_actor >= 0 and not reduce_motion:
-			var portrait: TextureRect = portraits[battle.last_actor]
-			portrait.pivot_offset = portrait.size / 2
-			portrait.scale = Vector2(1.12,1.12)
-			portrait.create_tween().tween_property(portrait,"scale",Vector2.ONE,0.16 / speed)
-		if last.contains("ULTIMATE"):
-			var actor_unit: Dictionary = battle.units[battle.last_actor]
-			_cue("ultimate_solar" if actor_unit["faction"] == "Solar" else "ultimate_lunar")
-			if not reduce_motion and speed == 1 and active >= 0:
-				_show_ultimate(actor_unit)
-		elif last.contains("CRÍTICO"):
-			_cue("critical")
-		else:
-			_cue("hit")
-	else:
+		bars[i].value = hp
+		energy_bars[i].value = u["energy"]
+		fx_slots[i].state(i == active,shield > 0,hp > 0)
+		if delta != 0:
+			has_heal = has_heal or delta > 0
+			has_damage = has_damage or delta < 0
+			if not reduce_motion:
+				_float_number(portraits[i],delta)
+				if delta > 0:
+					fx_slots[i].play("heal",Color("#52D4A5"),0.32/speed)
+				else:
+					fx_slots[i].play("critical" if is_critical else ("burn" if last.contains("queimadura") else "hit"),Color("#F2CB71") if is_critical else Color("#F18A55"),0.32/speed)
+		if shield_delta != 0:
+			has_shield = true
+			if not reduce_motion and delta == 0:
+				fx_slots[i].play("shield",Color("#A6C8F5"),0.32/speed)
+		previous_hp[i] = hp
+		previous_shield[i] = shield
+	if last.is_empty():
 		battle_log.text = "A batalha acontece automaticamente."
+		return
+	battle_log.text = last
+	if battle.last_actor < 0:
+		return
+	var actor_unit: Dictionary = battle.units[battle.last_actor]
+	if not reduce_motion and int(actor_unit["hp"]) > 0:
+		_animate_actor(battle.last_actor,has_damage and not is_ultimate)
+	if is_ultimate:
+		var tint: Color = Color("#F4C66B") if actor_unit["faction"] == "Solar" else Color("#B39AF3")
+		if not reduce_motion:
+			fx_slots[battle.last_actor].play("ultimate",tint,0.42/speed)
+		_cue("ultimate_solar" if actor_unit["faction"] == "Solar" else "ultimate_lunar")
+		if not reduce_motion and speed == 1 and active >= 0:
+			_show_ultimate(actor_unit)
+	elif is_critical:
+		_cue("critical")
+	elif last.contains("queimadura"):
+		_cue("burn")
+	elif has_heal:
+		_cue("heal")
+	elif has_shield and not has_damage:
+		_cue("shield")
+	else:
+		_cue("hit")
+
+func _animate_actor(id: int, lunge: bool) -> void:
+	var picture: TextureRect = portraits[id]
+	var prior: Tween = sprite_motion[id]
+	if prior != null and prior.is_valid():
+		prior.kill()
+	picture.position = Vector2.ZERO
+	picture.scale = Vector2.ONE
+	picture.pivot_offset = picture.size * 0.5
+	var tween := picture.create_tween()
+	sprite_motion[id] = tween
+	var direction: float = 1.0 if battle.units[id]["team"] == 0 else -1.0
+	var distance: float = 16.0 if lunge else 0.0
+	tween.set_parallel(true)
+	tween.tween_property(picture,"position:x",direction*distance,0.075/speed)
+	tween.tween_property(picture,"scale",Vector2(1.09,1.09),0.075/speed)
+	tween.chain().set_parallel(true)
+	tween.tween_property(picture,"position",Vector2.ZERO,0.12/speed)
+	tween.tween_property(picture,"scale",Vector2.ONE,0.12/speed)
+
+func _reset_motion() -> void:
+	for i in range(fx_slots.size()):
+		if is_instance_valid(fx_slots[i]):
+			fx_slots[i].clear()
+		if i < sprite_motion.size() and sprite_motion[i] != null and sprite_motion[i].is_valid():
+			sprite_motion[i].kill()
+		if i < portraits.size() and is_instance_valid(portraits[i]):
+			portraits[i].position = Vector2.ZERO
+			portraits[i].scale = Vector2.ONE
+	_clear_cutin()
 
 func _rarity_color(rarity: String) -> Color:
 	return Color("#F2CB71") if rarity == "SSR" else (Color("#B58CEB") if rarity == "SR" else Color("#809CBF"))
@@ -587,6 +683,8 @@ func _toggle_audio() -> void:
 
 func _toggle_motion() -> void:
 	reduce_motion = not reduce_motion
+	if reduce_motion:
+		_reset_motion()
 	note.text = "Movimento reduzido" if reduce_motion else "Movimento normal"
 	_save_settings()
 
@@ -665,6 +763,8 @@ func _settings() -> void:
 
 func _set_motion(value: bool) -> void:
 	reduce_motion = value
+	if reduce_motion:
+		_reset_motion()
 	_save_settings()
 
 func _music_volume(value: float) -> void:
