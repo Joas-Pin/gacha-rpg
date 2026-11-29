@@ -3,6 +3,7 @@ extends Control
 const Battle = preload("res://battle.gd")
 const Roster = preload("res://roster.gd")
 const Profile = preload("res://profile.gd")
+const Progression = preload("res://progression.gd")
 const Sound = preload("res://sound.gd")
 const Art = preload("res://art.gd")
 const CombatFX = preload("res://combat_fx.gd")
@@ -69,6 +70,8 @@ var reveal_cards: Array[Control] = []
 var home_feature: int = 0
 var synergy_label: Label
 var start_button: Button
+var backup_input: TextEdit
+var tutorial_step: int = 0
 
 func _ready() -> void:
 	profile.load_save(save_path)
@@ -323,7 +326,14 @@ func _home() -> void:
 	_accent(_button(menu,"Continuar jornada",_campaign),Color("#F4C66B"))
 	_button(menu,"Portal das constelações",_summon_page)
 	_button(menu,"Coleção de heróis",_collection)
-	_button(menu,"Organizar formação",_formation)
+	var actions := HBoxContainer.new()
+	menu.add_child(actions)
+	_button(actions,"Formação",_formation)
+	_button(actions,"Missões",_missions)
+	var extras := HBoxContainer.new()
+	menu.add_child(extras)
+	_button(extras,"Histórico",_history_page)
+	_button(extras,"Guia",_tutorial)
 
 func _progress(parent: Container, value: int, maximum: int) -> ProgressBar:
 	var bar := ProgressBar.new()
@@ -453,7 +463,8 @@ func _collection() -> void:
 	skill.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var owned: Dictionary = profile.heroes.get(collection_id,{"level":1,"gear":0,"rank":0,"shards":0})
 	var unit: Dictionary = Roster.make_unit(hero,0,0,owned["level"])
-	_label(text,"HP %d\nATK %d\nDEF %d" % [unit["hp"]+owned["rank"]*12,unit["atk"]+owned["gear"]*3+owned["rank"]*2,unit["def"]+owned["gear"]],14)
+	var bonus: Dictionary = profile.relic_bonus(collection_id)
+	_label(text,"HP %d\nATK %d\nDEF %d" % [unit["hp"]+owned["rank"]*12+bonus["hp"],unit["atk"]+owned["gear"]*3+owned["rank"]*2+bonus["atk"],unit["def"]+owned["gear"]+bonus["def"]],14)
 	if not profile.owns(collection_id):
 		_label(detail,"Não obtido • atributos base, nível 1.",14)
 		_accent(_button(detail,"Ir ao portal",_summon_page),tint)
@@ -465,6 +476,7 @@ func _collection() -> void:
 	detail.add_child(upgrades)
 	var e := _button(upgrades,"Equip. | %d ouro" % profile.gear_cost(collection_id),_upgrade.bind("gear"))
 	e.disabled = owned["gear"] >= 5 or profile.gold < profile.gear_cost(collection_id)
+	_button(upgrades,"Relíquias",_relics)
 	var r := _button(upgrades,"Ascender | 3 frag.",_upgrade.bind("rank"))
 	r.disabled = owned["rank"] >= 3 or owned["shards"] < 3
 
@@ -686,12 +698,14 @@ func _start() -> void:
 	var levels: Array[int] = []
 	var gear: Array[int] = []
 	var ranks: Array[int] = []
+	var relics: Array[Dictionary] = []
 	for id in ids:
 		levels.append(profile.heroes[id]["level"])
 		gear.append(profile.heroes[id]["gear"])
 		ranks.append(profile.heroes[id]["rank"])
+		relics.append(profile.relic_bonus(id))
 	battle_stage = selected_stage
-	if not battle.reset(ids, levels, battle_stage, gear, ranks, randi()):
+	if not battle.reset(ids, levels, battle_stage, gear, ranks, randi(),relics):
 		return
 	_screen("battle", "Fase %d" % battle_stage)
 	labels.clear()
@@ -831,6 +845,7 @@ func _tick() -> void:
 		running = false
 		pause_btn.disabled = true
 		reward_text = profile.reward(battle_stage, battle.outcome == "Vitória")
+		profile.record_battle(battle_stage,battle.outcome,battle.history.size())
 		selected_stage = profile.stage
 		note.text = battle.outcome + " | " + reward_text
 		_cue("victory" if battle.outcome == "Vitória" else "defeat")
@@ -1173,7 +1188,10 @@ func _settings() -> void:
 	check.button_pressed = reduce_motion
 	check.toggled.connect(_set_motion)
 	panel.add_child(check)
-	_button(panel,"Voltar",_home)
+	var actions := HBoxContainer.new()
+	panel.add_child(actions)
+	_button(actions,"Backup portátil",_backup_page)
+	_button(actions,"Voltar",_home)
 
 func _set_motion(value: bool) -> void:
 	reduce_motion = value
@@ -1211,3 +1229,152 @@ func _save_settings() -> void:
 	cfg.set_value("settings","effects_level",sound.effects_level)
 	if cfg.save(save_path + ".settings") != OK:
 		note.text = "Não foi possível salvar os ajustes."
+
+func _missions() -> void:
+	profile.sync_day()
+	_screen("missions","Missões e conquistas")
+	var line := HBoxContainer.new()
+	line.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	body.add_child(line)
+	var daily := _panel(line)
+	_label(daily,"Missões diárias • UTC",20)
+	for i in range(Progression.DAILY.size()):
+		var task: Array = Progression.DAILY[i]
+		var count: int = mini(profile.daily_counts[task[0]],task[2])
+		var btn := _button(daily,"%s | %d/%d | +%d ouro%s" % [task[1],count,task[2],task[3]," (resgatado)" if profile.daily_claimed.has(i) else ""],_claim_daily.bind(i))
+		btn.add_theme_font_size_override("font_size",13)
+		btn.disabled = count < task[2] or profile.daily_claimed.has(i)
+	var awards := _panel(line)
+	_label(awards,"Conquistas permanentes",20)
+	for i in range(Progression.ACHIEVEMENTS.size()):
+		var task: Array = Progression.ACHIEVEMENTS[i]
+		var btn := _button(awards,"%s | +%d ouro / %d cristais%s" % [task[1],task[3],task[4]," (OK)" if profile.achievements.has(i) else ""],_claim_award.bind(i))
+		btn.add_theme_font_size_override("font_size",13)
+		btn.disabled = profile.achievement_progress(i) < task[2] or profile.achievements.has(i)
+	note.text = "Complete objetivos e toque para resgatar. Renovação diária à meia-noite UTC."
+
+func _claim_daily(index: int) -> void:
+	if profile.claim_daily(index):
+		_missions()
+		_persist()
+
+func _claim_award(index: int) -> void:
+	if profile.claim_achievement(index):
+		_missions()
+		_persist()
+
+func _relics() -> void:
+	_screen("relics","Relíquias • "+str(Roster.HEROES[collection_id][1]))
+	var panel := _panel(body)
+	_label(panel,"Uma relíquia por herói. Cada peça é única.",16)
+	var grid := GridContainer.new()
+	grid.columns = 2
+	panel.add_child(grid)
+	for i in range(Progression.RELICS.size()):
+		var item: Array = Progression.RELICS[i]
+		var owner: String = ""
+		for id in profile.equipped:
+			if profile.equipped[id] == i:
+				owner = " | "+str(Roster.HEROES[id][1])
+		var btn := _button(grid,"%s [%s]\nHP +%d / ATK +%d / DEF +%d%s" % [item[0],item[1],item[2],item[3],item[4],owner if profile.cleared >= item[5] else " | Fase %d" % item[5]],_equip_relic.bind(i))
+		btn.custom_minimum_size.y = 64
+		btn.add_theme_font_size_override("font_size",14)
+		btn.disabled = profile.cleared < item[5]
+		_accent(btn,_rarity_color(item[1]))
+	var actions := HBoxContainer.new()
+	panel.add_child(actions)
+	_button(actions,"Remover relíquia",_equip_relic.bind(-1))
+	_button(actions,"Voltar",_collection)
+	note.text = "Equipar uma peça em outro herói transfere a relíquia. Sem custo."
+
+func _equip_relic(index: int) -> void:
+	if profile.equip(collection_id,index):
+		_relics()
+		_persist()
+
+func _history_page() -> void:
+	_screen("history","Histórico de combate")
+	var panel := _panel(body)
+	_label(panel,"Vitórias %d  |  Derrotas %d  |  Empates %d" % [profile.totals["Vitória"],profile.totals["Derrota"],profile.totals["Empate"]],20)
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	panel.add_child(scroll)
+	var entries := VBoxContainer.new()
+	entries.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(entries)
+	for record in profile.records:
+		_label(entries,"Fase %02d  •  %s  •  %d turnos" % [record["stage"],record["result"],record["turns"]],16)
+	if profile.records.is_empty():
+		_label(entries,"Nenhuma batalha registrada nesta versão.",16)
+	_button(panel,"Voltar",_home)
+
+func _tutorial() -> void:
+	_screen("tutorial","Guia do viajante")
+	var panel := _panel(body)
+	var topics := ["Formação","Combate automático","Evolução","Portal e objetivos"]
+	var content := ["Posicione guardiões na frente; magos e suportes na retaguarda. Assassinos miram a retaguarda inimiga.","Cada herói age por velocidade. Energia cheia ativa Ultimate automaticamente. Pause ou acelere sem alterar as regras.","Use ouro para treinar e melhorar equipamento. Relíquias únicas são liberadas ao concluir fases.","Cristais obtidos na campanha permitem invocar. Missões e conquistas oferecem recompensas gratuitas."]
+	_label(panel,"%d/4  •  %s" % [tutorial_step+1,topics[tutorial_step]],25)
+	var message := _label(panel,content[tutorial_step],20)
+	message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	message.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var row := HBoxContainer.new()
+	panel.add_child(row)
+	_button(row,"Anterior",_tutorial_move.bind(-1)).disabled = tutorial_step == 0
+	_button(row,"Concluir" if tutorial_step == 3 else "Próximo",_tutorial_move.bind(1))
+	_button(row,"Sair",_home)
+
+func _tutorial_move(direction: int) -> void:
+	if tutorial_step == 3 and direction == 1:
+		profile.tutorial_seen = true
+		tutorial_step = 0
+		_home()
+		_persist()
+	else:
+		tutorial_step = clampi(tutorial_step+direction,0,3)
+		_tutorial()
+
+func _backup_page() -> void:
+	_screen("backup","Backup portátil")
+	var panel := _panel(body)
+	var label := _label(panel,"Guarde o código fora do aplicativo antes de desinstalar. A restauração substitui o progresso local; não é sincronização online.",16)
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	backup_input = TextEdit.new()
+	backup_input.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	backup_input.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
+	backup_input.placeholder_text = "Cole aqui o código de backup..."
+	panel.add_child(backup_input)
+	var row := HBoxContainer.new()
+	panel.add_child(row)
+	_button(row,"Gerar código",_export_backup)
+	_button(row,"Copiar",_copy_backup)
+	_button(row,"Restaurar...",_confirm_backup)
+	_button(row,"Voltar",_settings)
+
+func _export_backup() -> void:
+	backup_input.text = profile.export_code()
+	note.text = "Código gerado. Guarde uma cópia fora do jogo."
+
+func _copy_backup() -> void:
+	DisplayServer.clipboard_set(backup_input.text)
+	note.text = "Código enviado à área de transferência, se permitido pelo dispositivo."
+
+func _confirm_backup() -> void:
+	var candidate = Profile.new()
+	if not candidate.import_code(backup_input.text):
+		note.text = "Código inválido. O progresso atual não foi alterado."
+		return
+	var dialog := ConfirmationDialog.new()
+	dialog.title = "Substituir progresso?"
+	dialog.dialog_text = "Restaurar fase %d e %d heróis? O progresso atual será substituído." % [candidate.stage,candidate.heroes.size()]
+	add_child(dialog)
+	dialog.confirmed.connect(func():
+		if candidate.save(save_path):
+			profile = candidate
+			selected_stage = profile.stage
+			_home()
+			note.text = "Backup restaurado."
+		else:
+			note.text = "Falha ao gravar backup; perfil em memória preservado."
+		dialog.queue_free())
+	dialog.canceled.connect(dialog.queue_free)
+	dialog.popup_centered()
