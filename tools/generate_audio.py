@@ -97,7 +97,17 @@ def effect(name, notes, step, duration, voice="bell", amp=.35):
     write("sfx_"+name,buf)
 
 effect("click",[81],.05,.12,amp=.20)
-effect("hit",[42,34],.035,.17,"drum",.40)
+def impact(name, low, high, duration, gain):
+    buf=[0.0]*round(duration*RATE)
+    # Deterministic broadband transient plus tonal body.
+    rng=random.Random(name)
+    for i in range(len(buf)):
+        t=i/RATE
+        env=min(1,t/.004)*exp(-t*30)*max(0,1-t/duration)
+        buf[i]=gain*env*(.45*rng.uniform(-1,1)+.55*sin(TAU*(low*t+(high-low)*(1-exp(-18*t))/18)))
+    mix_note(buf,0,duration,low,.18,"bass")
+    write("sfx_"+name,buf)
+impact("hit",38,120,.22,.55)
 effect("critical",[48,76,83],.045,.20,amp=.30)
 effect("upgrade",[65,69,72],.07,.27)
 effect("summon_r",[65,69,72],.12,.35)
@@ -110,9 +120,9 @@ effect("defeat",[69,65,62,57],.17,.48)
 effect("heal",[72,76,79,84],.055,.31,amp=.23)
 effect("shield",[43,55,67,74],.045,.38,amp=.23)
 effect("burn",[43,48],.035,.22,"drum",.25)
-effect("dash",[83,69,52],.025,.16,amp=.26)
+impact("dash",55,420,.19,.38)
 effect("cast",[60,72,79],.055,.24,amp=.25)
-effect("guard",[36,43],.035,.20,"drum",.30)
+impact("guard",32,180,.27,.48)
 effect("support",[69,76,81],.055,.26,amp=.22)
 effect("boss_intro",[36,43,48,55],.095,.50,"bass",.30)
 # A short original leitmotif for every hero, matched to the visual signature.

@@ -1,6 +1,7 @@
 extends SceneTree
 const Style = preload("res://ultimate_style.gd")
 const Arena = preload("res://arena_stage.gd")
+const Direction = preload("res://combat_direction.gd")
 var failures: int = 0
 
 func _initialize() -> void:
@@ -99,6 +100,17 @@ func _run() -> void:
 		if is_instance_valid(accessory):
 			accessory.pose(1.0,true)
 			check(is_equal_approx(accessory.emphasis,1.0), "Accessory attack pose")
+	for i in range(8):
+		check(scene.unit_huds[i].get_parent() == scene.stage_slots[i],"HUD separate from sprite")
+		check(not scene.unit_huds[i].get_global_rect().intersects(scene.portraits[i].get_parent().get_global_rect()),"HUD and sprite regions do not overlap")
+	check(Direction.MOTION.size() == 5 and Direction.for_role("Assassino")[0] > Direction.for_role("Guardião")[0],"Class motion profiles")
+	var feedback = scene.fx_slots[0].feedback
+	scene.fx_slots[0].show_delta(-12,-4,true,0.4)
+	check(feedback.visible and feedback.text == "-12 HP! / -4 ESC","Damage and shield feedback")
+	scene.fx_slots[0].show_delta(15,0,false,0.4)
+	check(scene.fx_slots[0].feedback == feedback and feedback.text == "+15 HP","Reuse feedback for healing")
+	scene._camera_focus(0,true,false)
+	check(scene.camera_tween != null,"Camera focus initiated")
 	check(Style.SIGNATURES.size() == 21 and Style.for_id("astra")[0] != Style.for_id("nyx")[0], "Unique visual profiles")
 	var rig = scene.portraits[1].get_node_or_null("AstraRig")
 	if OS.get_environment("ASTRAL_SPLASH_ART") == "1":
@@ -115,6 +127,7 @@ func _run() -> void:
 	check(scene._role_cue("Assassino") == "dash" and scene._role_cue("Mago") == "cast", "Class sound mapping")
 	scene._pause()
 	check(not scene.running and not is_instance_valid(scene.cutin) and not is_instance_valid(scene.cinematic_layer), "Pause clears cinematic")
+	check(scene.camera_tween == null and scene.backdrop.scale == Vector2.ONE and not feedback.visible,"Pause resets camera and feedback")
 	scene._pause()
 	scene.timer.stop()
 	scene._speed()
@@ -122,6 +135,8 @@ func _run() -> void:
 	scene.timer.stop()
 	scene._set_motion(true)
 	check(scene.reduce_motion and not is_instance_valid(scene.cinematic_layer), "Reduced motion in battle")
+	scene._camera_focus(0,true,true)
+	check(scene.camera_tween == null and scene.backdrop.scale == Vector2.ONE,"Reduced motion disables camera")
 	if is_instance_valid(rig):
 		check(is_zero_approx(rig.hair_angle) and is_zero_approx(rig.lance_angle), "Reduced motion resets pilot rig")
 	for p in scene.portraits:

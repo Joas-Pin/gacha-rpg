@@ -9,6 +9,7 @@ const Lore = preload("res://lore.gd")
 const Sound = preload("res://sound.gd")
 const Art = preload("res://art.gd")
 const CombatFX = preload("res://combat_fx.gd")
+const CombatDirection = preload("res://combat_direction.gd")
 const CinematicFX = preload("res://cinematic_fx.gd")
 const ArenaStage = preload("res://arena_stage.gd")
 const UltimateStyle = preload("res://ultimate_style.gd")
@@ -49,6 +50,8 @@ var reveal: PanelContainer
 var cutin: PanelContainer
 var cinematic_layer: Control
 var battle_arena: Control
+var camera_tween: Tween
+var unit_huds: Array[Control] = []
 var stage_slots: Array[Control] = []
 var idle_phase: float = 0.0
 var last_visual_round: int = 0
@@ -840,6 +843,8 @@ func _launch(ids: Array[int]) -> void:
 	body.add_child(battle_arena)
 	stage_slots.clear()
 	stage_slots.resize(8)
+	unit_huds.clear()
+	unit_huds.resize(8)
 	labels.resize(8)
 	bars.resize(8)
 	portraits.resize(8)
@@ -917,18 +922,16 @@ func _launch(ids: Array[int]) -> void:
 		style.content_margin_top = 2
 		style.content_margin_bottom = 2
 		hud.add_theme_stylebox_override("panel",style)
-		holder.add_child(hud)
-		hud.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-		hud.offset_left = 9
-		hud.offset_right = -9
-		hud.offset_top = -40
-		hud.offset_bottom = 0
+		card.add_child(hud)
+		hud.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		unit_huds[id] = hud
 		var info := VBoxContainer.new()
 		info.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		info.add_theme_constant_override("separation",1)
 		hud.add_child(info)
 		var label := _label(info,"",11)
 		label.add_theme_constant_override("line_spacing",0)
+		label.add_theme_font_size_override("font_size",10)
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		label.clip_text = true
 		labels[id] = label
@@ -1059,7 +1062,6 @@ func _refresh() -> void:
 			has_heal = has_heal or delta > 0
 			has_damage = has_damage or delta < 0
 			if not reduce_motion:
-				_float_number(portraits[i],delta)
 				if delta > 0:
 					fx_slots[i].play("heal",Color("#52D4A5"),0.32/speed)
 				else:
@@ -1068,6 +1070,8 @@ func _refresh() -> void:
 			has_shield = true
 			if not reduce_motion and delta == 0:
 				fx_slots[i].play("shield",Color("#A6C8F5"),0.32/speed)
+		if not reduce_motion and (delta != 0 or shield_delta != 0):
+			fx_slots[i].show_delta(delta,shield_delta,is_critical,0.40/speed)
 		previous_hp[i] = hp
 		previous_shield[i] = shield
 	if last.is_empty():
@@ -1080,6 +1084,8 @@ func _refresh() -> void:
 	var actor_unit: Dictionary = battle.units[battle.last_actor]
 	if not reduce_motion and int(actor_unit["hp"]) > 0:
 		_animate_actor(battle.last_actor,has_damage and not is_ultimate)
+		if speed == 1:
+			_camera_focus(battle.last_actor,is_ultimate,is_critical)
 	if is_ultimate:
 		var tint: Color = Color("#F4C66B") if actor_unit["faction"] == "Solar" else Color("#B39AF3")
 		if not reduce_motion:
@@ -1156,34 +1162,42 @@ func _animate_actor(id: int, lunge: bool) -> void:
 	sprite_motion[id] = tween
 	var direction: float = 1.0 if battle.units[id]["team"] == 0 else -1.0
 	var role: String = str(battle.units[id]["role"])
-	var distance: float = 30.0 if lunge else 0.0
-	var lift: float = 0.0
-	var zoom: Vector2 = Vector2(1.09,1.09)
-	match role:
-		"Assassino":
-			distance = 44.0 if lunge else 8.0
-			lift = -8.0
-		"Guardião":
-			distance = 11.0 if lunge else 0.0
-			zoom = Vector2(1.12,0.97)
-		"Mago":
-			distance = 3.0
-			lift = -10.0
-			zoom = Vector2(1.07,1.12)
-		"Suporte":
-			distance = 0.0
-			lift = -5.0
-			zoom = Vector2(1.04,1.1)
+	var motion: Array = CombatDirection.for_role(role)
+	var distance: float = float(motion[0]) if lunge else 0.0
+	var lift: float = float(motion[1])
+	var zoom: Vector2 = motion[2]
+	var tint: Color = Color("#F4C66B") if battle.units[id]["faction"] == "Solar" else Color("#B39AF3")
+	fx_slots[id].strike(str(motion[4]),direction,tint,0.30/speed)
 	tween.set_parallel(true)
 	tween.tween_property(picture,"position",Vector2(direction*distance,lift),0.075/speed).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tween.tween_property(picture,"scale",zoom,0.075/speed)
-	tween.tween_property(picture,"rotation_degrees",direction*3.0 if lunge else 0.0,0.075/speed)
+	tween.tween_property(picture,"rotation_degrees",direction*float(motion[3]) if lunge else 0.0,0.075/speed)
 	tween.chain().set_parallel(true)
 	tween.tween_property(picture,"position",Vector2.ZERO,0.12/speed)
 	tween.tween_property(picture,"scale",Vector2.ONE,0.12/speed)
 	tween.tween_property(picture,"rotation_degrees",0.0,0.12/speed)
 
+func _camera_focus(id: int,ultimate: bool,critical: bool) -> void:
+	if reduce_motion or speed != 1 or not is_instance_valid(backdrop) or id < 0 or id >= 8:
+		return
+	_reset_camera()
+	var focus: Rect2 = ArenaStage.slot_rect(id)
+	backdrop.pivot_offset = backdrop.size * (focus.position+focus.size*0.5)
+	var zoom: float = CombatDirection.camera_zoom(ultimate,critical)
+	camera_tween = backdrop.create_tween()
+	camera_tween.tween_property(backdrop,"scale",Vector2(zoom,zoom),0.10).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	camera_tween.tween_property(backdrop,"scale",Vector2.ONE,0.27).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+
+func _reset_camera() -> void:
+	if camera_tween != null and camera_tween.is_valid():
+		camera_tween.kill()
+	camera_tween = null
+	if is_instance_valid(backdrop):
+		backdrop.scale = Vector2.ONE
+		backdrop.pivot_offset = Vector2.ZERO
+
 func _reset_motion() -> void:
+	_reset_camera()
 	for i in range(fx_slots.size()):
 		if is_instance_valid(fx_slots[i]):
 			fx_slots[i].clear()
@@ -1212,22 +1226,6 @@ func _reset_motion() -> void:
 
 func _rarity_color(rarity: String) -> Color:
 	return Color("#F2CB71") if rarity == "SSR" else (Color("#B58CEB") if rarity == "SR" else Color("#809CBF"))
-
-func _float_number(parent: TextureRect, delta: int) -> void:
-	var number := Label.new()
-	number.text = "%+d" % delta
-	number.add_theme_font_size_override("font_size", 19)
-	number.add_theme_color_override("font_color", Color("#52D4A5") if delta > 0 else Color("#FF9A84"))
-	number.add_theme_color_override("font_outline_color", Color("#0B1020"))
-	number.add_theme_constant_override("outline_size", 5)
-	number.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	parent.add_child(number)
-	number.position = Vector2(parent.size.x * 0.5 - 12, 8)
-	var tween := number.create_tween()
-	tween.set_parallel(true)
-	tween.tween_property(number, "position:y", -18.0, 0.36)
-	tween.tween_property(number, "modulate:a", 0.0, 0.36)
-	tween.chain().tween_callback(number.queue_free)
 
 func _interaction() -> void:
 	if not muted and sound != null:
@@ -1271,7 +1269,8 @@ func _show_ultimate(unit: Dictionary) -> void:
 	_show_cinematic(unit,"ULTIMATE",str(unit["ultimate"]),0.54)
 
 func _show_boss_intro(unit: Dictionary) -> void:
-	_show_cinematic(unit,"DESAFIO DE CHEFE",Art.LOCATIONS[Art.location(battle_stage)],0.60)
+	_camera_focus(4,true,false)
+	_show_cinematic(unit,"DESAFIO DE CHEFE","PROVAÇÃO • "+str(Art.LOCATIONS[Art.location(battle_stage)]),0.60)
 
 func _show_cinematic(unit: Dictionary, eyebrow: String, detail: String, duration: float) -> void:
 	_clear_cutin()
@@ -1280,6 +1279,7 @@ func _show_cinematic(unit: Dictionary, eyebrow: String, detail: String, duration
 	var signature: Array = UltimateStyle.for_id(str(unit["id"]))
 	cinematic_layer.tint = Color(signature[1])
 	cinematic_layer.mode = str(signature[0])
+	cinematic_layer.boss_intro = eyebrow == "DESAFIO DE CHEFE"
 	cinematic_layer.particle_count = int(signature[2])
 	cinematic_layer.spin = float(signature[3])
 	cinematic_layer.duration = duration

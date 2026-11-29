@@ -6,6 +6,7 @@ var particle_count: int = 12
 var spin: float = 0.8
 var elapsed: float = 0.0
 var duration: float = 0.55
+var boss_intro: bool = false
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -38,6 +39,13 @@ func _draw() -> void:
 		draw_circle(center,radius*(0.78+float(j)*0.12),halo)
 	for ring in range(3):
 		draw_arc(center,radius*(0.70+ring*0.16+t*0.10),0.0,TAU,64,c,1.5,true)
+	if boss_intro:
+		var edge: Color = Color(tint,0.55*envelope)
+		var bar_height: float = 16.0+12.0*envelope
+		draw_rect(Rect2(0,0,size.x,bar_height),Color("#080C18D9"))
+		draw_rect(Rect2(0,size.y-bar_height,size.x,bar_height),Color("#080C18D9"))
+		draw_line(Vector2(0,bar_height),Vector2(size.x,bar_height),edge,2.0,true)
+		draw_line(Vector2(0,size.y-bar_height),Vector2(size.x,size.y-bar_height),edge,2.0,true)
 	var count: int = 20 if mode == "portal" else particle_count
 	for i in range(count):
 		var angle: float = TAU*float(i)/count+t*spin
@@ -47,7 +55,15 @@ func _draw() -> void:
 		draw_circle(p,2.0,c)
 
 	match mode:
-		"lance","slash":
+		"lance":
+			var origin := center-Vector2(radius*1.5,radius*0.25)
+			var finish := center+Vector2(radius*(0.5+t),radius*0.25)
+			draw_line(origin,finish,c,7.0,true)
+			draw_line(origin,finish,Color(1.0,0.94,0.82,c.a),2.0,true)
+			for i in range(4):
+				var pos: Vector2 = origin.lerp(finish,float(i+1)/5.0)
+				draw_arc(pos,14.0+t*12.0,0,TAU,24,c,1.5,true)
+		"slash":
 			for i in range(3):
 				var offset := Vector2(0,float(i-1)*38)
 				draw_line(center+offset+Vector2(-radius,-radius*0.4),center+offset+Vector2(radius,radius*0.4),c,3.0,true)
