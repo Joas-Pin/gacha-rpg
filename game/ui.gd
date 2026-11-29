@@ -5,6 +5,7 @@ const Roster = preload("res://roster.gd")
 const Profile = preload("res://profile.gd")
 const Progression = preload("res://progression.gd")
 const Endgame = preload("res://endgame.gd")
+const Lore = preload("res://lore.gd")
 const Sound = preload("res://sound.gd")
 const Art = preload("res://art.gd")
 const CombatFX = preload("res://combat_fx.gd")
@@ -78,6 +79,9 @@ var challenge_index: int = 1
 var next_wave_btn: Button
 var survival_carry: Array[int] = []
 var power_label: Label
+var lore_stage: int = 1
+var lore_line: int = 0
+var lore_text: Label
 
 func _ready() -> void:
 	profile.load_save(save_path)
@@ -252,14 +256,14 @@ func _screen(name: String, heading: String) -> void:
 		else:
 			for state in ["normal","hover","pressed"]:
 				btn.remove_theme_stylebox_override(state)
-	backdrop.texture = Art.background(battle_stage if page == "battle" else selected_stage) if page in ["battle","campaign","formation","home"] else preload("res://assets/celestial.svg")
+	backdrop.texture = Art.challenge_background(mode,battle_stage) if page == "battle" else (Art.background(selected_stage) if page in ["campaign","formation","home"] else preload("res://assets/celestial.svg"))
 	for child in body.get_children():
 		body.remove_child(child)
 		child.queue_free()
 	title_label.text = "ASTRAL  •  " + heading
 	title_label.add_theme_color_override("font_color", Color("#F4C66B"))
 	if sound != null and not muted:
-		sound.select_music("boss" if name == "battle" and battle_stage % 4 == 0 else ("battle" if name == "battle" else ("summon" if name == "summon" else ("campaign" if name == "campaign" else "menu"))))
+		sound.select_music("chronicle" if name in ["chronicle","hero_story"] else ("boss" if name == "battle" and battle_stage % 4 == 0 else ("battle" if name == "battle" else ("summon" if name == "summon" else ("campaign" if name == "campaign" else "menu")))))
 	note.text = "Astral: Crônicas  |  Auto-battle RPG"
 	_wallet()
 
@@ -378,7 +382,10 @@ func _campaign() -> void:
 			b.disabled = i > profile.stage
 			if not b.disabled:
 				_accent(b,tint)
-	_accent(_button(body,"Formação para fase %d" % selected_stage,_formation),Color("#F4C66B"))
+	var actions := HBoxContainer.new()
+	body.add_child(actions)
+	_accent(_button(actions,"Formação para fase %d" % selected_stage,_formation),Color("#F4C66B"))
+	_button(actions,"Crônicas da jornada",_open_chronicle)
 	note.text = "Vitória: ouro. Primeira vitória: +100 cristais e próxima fase."
 	if profile.cleared == 12:
 		note.text = "Campanha concluída! Repita fases para melhorar seus heróis."
@@ -507,7 +514,10 @@ func _open_gallery() -> void:
 	_feature(col,hero[0],tint,220,true)
 	var skill := _label(col,str(hero[3])+"  |  "+str(hero[8]),18)
 	skill.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_button(col,"Voltar à coleção",_close_gallery)
+	var actions := HBoxContainer.new()
+	col.add_child(actions)
+	_button(actions,"História e habilidade",_hero_story)
+	_button(actions,"Voltar à coleção",_close_gallery)
 
 func _close_gallery() -> void:
 	if is_instance_valid(hero_gallery):
@@ -1323,7 +1333,10 @@ func _relics() -> void:
 				owner = " | "+str(Roster.HEROES[id][1])
 		var btn := _button(grid,"%s [%s]\nHP +%d / ATK +%d / DEF +%d%s" % [item[0],item[1],item[2],item[3],item[4],owner if profile.cleared >= item[5] else " | Fase %d" % item[5]],_equip_relic.bind(i))
 		btn.custom_minimum_size.y = 64
-		btn.add_theme_font_size_override("font_size",14)
+		btn.icon = Art.relic(i)
+		btn.expand_icon = true
+		btn.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		btn.add_theme_font_size_override("font_size",13)
 		btn.disabled = profile.cleared < item[5]
 		_accent(btn,_rarity_color(item[1]))
 	var actions := HBoxContainer.new()
@@ -1536,3 +1549,78 @@ func _load_preset(slot: int) -> void:
 	if profile.load_preset(slot):
 		_formation()
 		_persist()
+
+func _open_chronicle() -> void:
+	lore_stage = clampi(selected_stage,1,profile.stage)
+	lore_line = 0
+	_chronicle()
+
+func _chronicle() -> void:
+	if not Lore.unlocked(lore_stage,profile.stage):
+		return
+	_screen("chronicle","Crônicas da jornada")
+	backdrop.texture = Art.background(lore_stage)
+	var entry: Array = Lore.STAGES[lore_stage-1]
+	var line := HBoxContainer.new()
+	line.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	body.add_child(line)
+	var portrait := _panel(line)
+	var speaker: String = str(entry[1+2*lore_line])
+	var row: Array = []
+	for hero in Roster.HEROES:
+		if hero[0] == speaker:
+			row = hero
+			break
+	_feature(portrait,speaker,Color("#F4C66B") if row[2] == "Solar" else Color("#B39AF3"),140,true)
+	var name_label := _label(portrait,str(row[1]),22)
+	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var panel := _panel(line)
+	panel.get_parent().size_flags_stretch_ratio = 1.6
+	_label(panel,Lore.CHAPTERS[Lore.chapter(lore_stage)],16).modulate = Color("#F4C66B")
+	var title := _label(panel,"%02d • %s" % [lore_stage,entry[0]],23)
+	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	lore_text = _label(panel,str(entry[2+2*lore_line]),20)
+	lore_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	lore_text.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_label(panel,"Diálogo %d/2" % (lore_line+1),14)
+	var choices := HBoxContainer.new()
+	panel.add_child(choices)
+	_button(choices,"Anterior",_lore_move.bind(-1)).disabled = lore_line == 0 and lore_stage == 1
+	_button(choices,"Próximo",_lore_move.bind(1)).disabled = lore_line == 1 and lore_stage >= profile.stage
+	var actions := HBoxContainer.new()
+	body.add_child(actions)
+	_button(actions,"Voltar à campanha",_campaign)
+	_accent(_button(actions,"Preparar batalha",_choose_stage.bind(lore_stage)),Color("#F4C66B"))
+	note.text = "A narrativa é opcional e pode ser relida. A batalha continua automática."
+
+func _lore_move(direction: int) -> void:
+	var next: int = (lore_stage-1)*2+lore_line+direction
+	if next < 0 or next >= profile.stage*2:
+		return
+	lore_stage = floori(float(next)/2.0)+1
+	lore_line = next%2
+	_chronicle()
+
+func _hero_story() -> void:
+	var hero: Array = Roster.HEROES[collection_id]
+	var data: Array = Lore.HEROES[hero[0]]
+	_screen("hero_story","Arquivo dos heróis")
+	var line := HBoxContainer.new()
+	line.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	body.add_child(line)
+	var portrait := _panel(line)
+	var tint: Color = _rarity_color(Roster.RARITY[collection_id])
+	_feature(portrait,hero[0],tint,170,true)
+	_label(portrait,"%s • %s" % [hero[1],Roster.RARITY[collection_id]],20)
+	var panel := _panel(line)
+	panel.get_parent().size_flags_stretch_ratio = 1.5
+	var heading := _label(panel,str(data[0]),24)
+	heading.modulate = tint
+	heading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var story := _label(panel,str(data[1]),19)
+	story.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	story.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_label(panel,"ULTIMATE • "+str(hero[8]),16).modulate = tint
+	var skill := _label(panel,str(data[2]),17)
+	skill.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_button(body,"Voltar à coleção",_collection)

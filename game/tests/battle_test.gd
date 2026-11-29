@@ -67,5 +67,20 @@ func _initialize() -> void:
 	check(battle.reset([1,0,2,3],[12,12,12,12],8,[0,0,0,0],[0,0,0,0],42,[],{"hp":1.2,"atk":1.1},carry,bonds),"Endgame combat configured")
 	check(battle.units[0]["hp"] == 0 and battle.units[1]["hp"] == 30 and not battle.order.has(0),"Survival carries HP and fallen heroes")
 	check(battle.units[1]["shield"] >= 4,"Affinity shield applied")
+	var Endgame = preload("res://endgame.gd")
+	check(Endgame.stage_for("tower",6) == 11 and Endgame.stage_for("tower",12) == 12,"Tower no repeated final boss")
+	check(battle.reset([1,0,2,3],[20,20,20,20],11,[5,5,5,5],[0,0,0,0],42,[],Endgame.modifiers("tower",7)),"Keeper encounter")
+	check(battle.units[6].get("variant","") == "astral_keeper","Keeper variant")
+	battle.units[4]["hp"] = 50
+	var allies: Array[int] = [4,5,6,7]
+	var enemies: Array[int] = [0,1,2,3]
+	battle._ultimate(battle.units[6],40,0,4,allies,enemies)
+	check(battle.units[4]["hp"] == 72,"Keeper group heal")
+	battle.reset([1,0,2,3],[20,20,20,20],11,[5,5,5,5],[0,0,0,0],42,[],Endgame.modifiers("tower",10))
+	check(battle.units[7].get("variant","") == "eclipse_echo","Echo variant")
+	var hp_before: int = battle.units[0]["hp"]
+	battle.units[0]["shield"] = 0
+	battle._ultimate(battle.units[7],80,0,0,allies,enemies)
+	check(battle.units[0]["hp"] < hp_before,"Echo concentrated strike")
 	print("Battle test failures: ", failures)
 	quit(1 if failures else 0)

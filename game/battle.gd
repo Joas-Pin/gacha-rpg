@@ -66,6 +66,15 @@ func reset(ids: Array[int] = [0, 1, 2, 3], levels: Array[int] = [1, 1, 1, 1], st
 			if stage >= 8:
 				enemy["energy"] = 1
 			enemy["hp"] = enemy["max_hp"]
+		var variant: String = str(modifiers.get("variant",""))
+		if i == 2 and variant == "astral_keeper":
+			enemy["variant"] = variant
+			enemy["name"] = "Custódio Astral"
+			enemy["ultimate"] = "Voto das estrelas"
+		elif i == 3 and variant == "eclipse_echo":
+			enemy["variant"] = variant
+			enemy["name"] = "Eco do Eclipse"
+			enemy["ultimate"] = "Ruptura estelar"
 		units.append(enemy)
 	for team in range(2):
 		var counts: Dictionary = faction_counts(team)
@@ -231,6 +240,18 @@ func _status(target: int, key: String, duration: int) -> void:
 		units[target][key] = maxi(int(units[target][key]), duration)
 
 func _ultimate(source: Dictionary, power: int, target: int, heal_target: int, allies: Array[int], enemies: Array[int]) -> String:
+	match str(source.get("variant","")):
+		"astral_keeper":
+			var total: int = 0
+			for i in allies:
+				var heal: int = mini(int(units[i]["max_hp"])-int(units[i]["hp"]),roundi(power*0.55))
+				units[i]["hp"] += heal
+				total += heal
+			return "%d HP restaurados pela constelação" % total
+		"eclipse_echo":
+			var hit: int = _damage(target,roundi(power*1.75))
+			_status(target,"exposed",2)
+			return "%d dano; exposição possível" % hit
 	match source["id"]:
 		"boss_solar":
 			var total: int = 0

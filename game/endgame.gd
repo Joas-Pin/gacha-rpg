@@ -14,14 +14,14 @@ static func unlocked(mode: String, cleared: int) -> bool:
 
 static func stage_for(mode: String, index: int) -> int:
 	match mode:
-		"tower": return mini(12,6+index)
+		"tower": return [7,8,9,10,11,11,11,11,11,11,11,12][clampi(index-1,0,11)]
 		"survival": return [5,7,8,11,12][clampi(index-1,0,4)]
 		"boss": return BOSS_STAGES[clampi(index-1,0,2)]
 	return clampi(index,1,12)
 
 static func modifiers(mode: String, index: int) -> Dictionary:
 	match mode:
-		"tower": return {"hp":1.0+0.045*index,"atk":1.0+0.035*index}
+		"tower": return {"hp":1.0+0.026*index,"atk":1.0+0.018*index,"variant":"eclipse_echo" if index >= 10 else ("astral_keeper" if index >= 7 else "")}
 		"survival": return {"hp":0.82+0.035*index,"atk":0.80+0.035*index}
 		"boss": return {"hp":1.20,"atk":1.12}
 	return {"hp":1.0,"atk":1.0}
