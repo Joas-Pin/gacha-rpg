@@ -4,3 +4,6 @@ All 12 heroes have anime preview textures in the repository. An external prepare
 - Audio: five original procedural music loops and fourteen sound effects, including new heal, shield and burn cues. Still synthesized prototype audio.
 - CI: stricter error detection and bounded execution of Godot test scripts; ten screenshot captures including an impact frame.
 - Remaining: import the prepared 15 assets, illustrated enemies and bosses, frame-by-frame or rigged motion, detailed individual splash art and Ultimate cinematics, audio refinement, visual/mobile validation.
+
+## v0.0.7 art import bridge
+The approved archive is still outside the repository at the time of this change. CI now supports its exact verified ZIP as documented in ART_IMPORT.md. No high-resolution deployment is claimed until the archive has been uploaded and the build succeeds.

@@ -52,6 +52,18 @@ jobs:
           mkdir -p "$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
           cp /tmp/godot-templates/templates/android_debug.apk "$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable/"
           cp /tmp/godot-templates/templates/android_release.apk "$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable/"
+      - name: Import verified art bundle
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/test_import_media_bundle.py
+          python3 tools/import_media_bundle.py
+          if [ -f astral_media_v006.zip ]; then
+            echo "ASTRAL_HD_ART=1" >> "$GITHUB_ENV"
+            echo "Art: 15 verified high-resolution assets" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Art: compact preview assets; approved bundle not uploaded" >> "$GITHUB_STEP_SUMMARY"
+          fi
       - name: Generate original audio
         run: python3 tools/generate_audio.py
       - name: Test and export debug APK

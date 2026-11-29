@@ -14,12 +14,16 @@ func check(value: bool, message: String) -> void:
 		push_error(message)
 
 func _run() -> void:
+	var hd: bool = OS.get_environment("ASTRAL_HD_ART") == "1"
 	for id in ["astra", "nyx", "helios"]:
 		var tex := load("res://assets/sprites/%s.webp" % id) as Texture2D
 		check(tex != null and tex.get_width() >= 80 and tex.get_height() >= 100, "Anime sprite " + id)
 	for row in Roster.HEROES:
 		var hero_texture: Texture2D = Art.texture(row[0])
 		check(hero_texture != null and hero_texture.get_width() >= 72 and hero_texture.get_height() >= 72, "Hero texture " + str(row[0]))
+		if hd:
+			check(ResourceLoader.exists("res://assets/sprites/%s.webp" % row[0]), "Individual hero art " + str(row[0]))
+			check(hero_texture != null and hero_texture.get_width() >= 330 and hero_texture.get_height() >= 390, "Higher-resolution hero " + str(row[0]))
 	for id in ["sentinel","specter","watcher","herald","boss_solar","boss_lunar","boss_eclipse"]:
 		check(Art.texture(id) != null, "Enemy texture " + id)
 	var battle = Battle.new()
@@ -29,6 +33,10 @@ func _run() -> void:
 		check(battle.reset([0,1,2,3],[2,2,2,2],stages[i]), "Boss encounter")
 		check(battle.units[4]["id"] == ids[i], "Distinct boss ID")
 		check(Art.background(stages[i]) != null and Art.location(stages[i]) == i, "Stage background")
+		if hd:
+			var bg: Texture2D = Art.background(stages[i])
+			check(ResourceLoader.exists("res://assets/scenes/%d.webp" % i), "Illustrated stage asset")
+			check(bg != null and bg.get_width() >= 780 and bg.get_height() >= 440, "Illustrated stage resolution")
 	var s = Sound.new()
 	root.add_child(s)
 	await process_frame
