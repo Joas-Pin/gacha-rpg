@@ -117,6 +117,10 @@ func _apply_pairs() -> void:
 		units[present["nyx"]]["energy"] = 1
 	if present.has("vesta") and present.has("sol"):
 		units[present["vesta"]]["regen"] = 2
+	if present.has("astra") and present.has("aurel"):
+		units[present["aurel"]]["energy"] = 1
+	if present.has("orion") and present.has("seraphine"):
+		units[present["seraphine"]]["shield"] += 12
 
 func faction_counts(team: int) -> Dictionary:
 	var counts: Dictionary = {"Solar": 0, "Lunar": 0}
@@ -274,6 +278,16 @@ func _ultimate(source: Dictionary, power: int, target: int, heal_target: int, al
 			return "%d dano; exposição possível" % hit
 		"nyx":
 			return "%d dano de execução" % _damage(target, roundi(power * (2.5 if units[target]["hp"] * 2 < units[target]["max_hp"] else 1.8)))
+		"aurel":
+			var hit: int = _damage(target,roundi(power*1.9))
+			_status(target,"weakened",2)
+			return "%d dano de emboscada; enfraquecimento possível" % hit
+		"seraphine":
+			var total: int = _damage(target,roundi(power*1.65))
+			for i in enemies:
+				if i != target:
+					total += _damage(i,roundi(power*0.45))
+			return "%d dano de crescente" % total
 		"vesta":
 			var hit: int = _damage(target, roundi(power * 1.7))
 			_status(target, "burn", 3)

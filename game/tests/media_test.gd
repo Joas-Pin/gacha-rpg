@@ -18,16 +18,18 @@ func _run() -> void:
 	var hd: bool = OS.get_environment("ASTRAL_HD_ART") == "1"
 	var enemy_hd: bool = OS.get_environment("ASTRAL_ENEMY_ART") == "1"
 	var splash_hd: bool = OS.get_environment("ASTRAL_SPLASH_ART") == "1"
+	var expansion: bool = OS.get_environment("ASTRAL_HERO_EXPANSION") == "1"
 	for id in ["astra", "nyx", "helios"]:
 		var tex := load("res://assets/sprites/%s.webp" % id) as Texture2D
 		check(tex != null and tex.get_width() >= 80 and tex.get_height() >= 100, "Anime sprite " + id)
 	for row in Roster.HEROES:
 		var hero_texture: Texture2D = Art.texture(row[0])
 		check(hero_texture != null and hero_texture.get_width() >= 72 and hero_texture.get_height() >= 72, "Hero texture " + str(row[0]))
-		if splash_hd:
+		var new_hero: bool = row[0] in ["aurel","seraphine"]
+		if (expansion if new_hero else splash_hd):
 			var splash: Texture2D = Art.splash(row[0])
 			check(Art.has_splash(row[0]) and splash != null and splash.get_width() >= 350 and splash.get_height() >= 350, "New splash " + str(row[0]))
-		if hd:
+		if (expansion if new_hero else hd):
 			check(ResourceLoader.exists("res://assets/sprites/%s.webp" % row[0]), "Individual hero art " + str(row[0]))
 			check(hero_texture != null and hero_texture.get_width() >= 330 and hero_texture.get_height() >= 390, "Higher-resolution hero " + str(row[0]))
 	for id in ["sentinel","specter","watcher","herald","boss_solar","boss_lunar","boss_eclipse"]:

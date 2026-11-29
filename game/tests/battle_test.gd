@@ -82,5 +82,17 @@ func _initialize() -> void:
 	battle.units[0]["shield"] = 0
 	battle._ultimate(battle.units[7],80,0,0,allies,enemies)
 	check(battle.units[0]["hp"] < hp_before,"Echo concentrated strike")
+	check(battle.reset([7,0,12,13],[10,10,10,10],1),"Expanded battle")
+	check(battle.units[2]["energy"] == 1 and battle.units[3]["shield"] == 12,"New pair bonuses")
+	var targets: Array[int] = [4,5,6,7]
+	var friends: Array[int] = [0,1,2,3]
+	var before_hp: int = battle.units[4]["hp"]
+	battle._ultimate(battle.units[2],50,4,0,friends,targets)
+	check(battle.units[4]["hp"] < before_hp,"Aurel ultimate damage")
+	var splash_hp: int = battle.units[7]["hp"]
+	battle._ultimate(battle.units[3],50,4,0,friends,targets)
+	check(battle.units[7]["hp"] < splash_hp,"Seraphine secondary damage")
+	battle.reset([7,0,12,13],[10,10,10,10],1)
+	simulate(battle)
 	print("Battle test failures: ", failures)
 	quit(1 if failures else 0)

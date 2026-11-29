@@ -14,8 +14,23 @@ const HEROES = [
 	["selene", "Selene", "Lunar", "Suporte", 100, 24, 6, 16, "Maré prateada"],
 	["helios", "Helios", "Solar", "Guardião", 165, 20, 14, 8, "Aurora invicta"],
 	["umbra", "Umbra", "Lunar", "Mago", 98, 31, 5, 19, "Noite eterna"],
+	["aurel","Aurel","Solar","Assassino",92,27,5,20,"Alvorada cortante"],
+	["seraphine","Seraphine","Lunar","Atacante",120,29,8,15,"Crescente absoluto"],
 ]
-const RARITY = ["R", "R", "R", "R", "SR", "SR", "SR", "SR", "SR", "SR", "SSR", "SSR"]
+const RARITY = ["R", "R", "R", "R", "SR", "SR", "SR", "SR", "SR", "SR", "SSR", "SSR","SR","SSR"]
+const FEATURED = [0,4,10,11,12,13]
+const PAIRS = [[0,1,"Astra+Kael"],[2,3,"Lyra+Rune"],[4,11,"Nyx+Umbra"],[8,5,"Vesta+Sol"],[0,12,"Astra+Aurel"],[7,13,"Orion+Seraphine"]]
+
+static func pool_for(rarity: String) -> Array[int]:
+	var pool: Array[int] = []
+	for id in range(HEROES.size()):
+		if RARITY[id] == rarity:
+			pool.append(id)
+	return pool
+
+static func pair_capacity() -> int:
+	return floori(float(HEROES.size()*(HEROES.size()-1))/2.0)
+
 const ENEMIES = [
 	["sentinel", "Sentinela", "Solar", "Guardião", 125, 21, 9, 11, "Fortaleza"],
 	["specter", "Espectro", "Lunar", "Assassino", 85, 24, 4, 18, "Emboscada"],

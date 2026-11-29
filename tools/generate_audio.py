@@ -127,6 +127,8 @@ MOTIFS = {
     "selene": ([62,69,74,78,81], "pad", .08),
     "helios": ([48,55,60,64,79,84], "bell", .075),
     "umbra": ([45,52,57,63,69,72], "pad", .07),
+    "aurel": ([81,88,76,69], "bell", .045),
+    "seraphine": ([50,62,69,74,81], "strings", .09),
 }
 for hero, (notes, voice, step) in MOTIFS.items():
     effect("ultimate_"+hero,notes,step,.28,voice,.26)

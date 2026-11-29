@@ -65,6 +65,8 @@ var page: String = "campaign"
 var collection_id: int = 0
 var collection_filter: int = 0
 var visible_heroes: Array[int] = []
+var collection_page: int = 0
+const COLLECTION_PAGE_SIZE = 12
 var hero_gallery: PanelContainer
 var page_transition: Tween
 var idle_accumulator: float = 0.0
@@ -314,8 +316,7 @@ func _home() -> void:
 	logo.modulate = Color("#F4C66B")
 	var subtitle := _label(art,"C R Ô N I C A S",15)
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var featured: Array[int] = [0,4,10,11]
-	var id: int = featured[home_feature]
+	var id: int = Roster.FEATURED[home_feature]
 	var hero: Array = Roster.HEROES[id]
 	_feature(art,hero[0],_rarity_color(Roster.RARITY[id]),140,true)
 	var selector := HBoxContainer.new()
@@ -332,8 +333,8 @@ func _home() -> void:
 	heading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_label(menu,"JORNADA  •  %d/12 fases" % profile.cleared,15)
 	_thin_bar(_progress(menu,profile.cleared,12),Color("#F4C66B"),7)
-	_label(menu,"CONSTELAÇÃO  •  %d/12 heróis" % profile.heroes.size(),15)
-	_thin_bar(_progress(menu,profile.heroes.size(),12),Color("#B39AF3"),7)
+	_label(menu,"CONSTELAÇÃO  •  %d/%d heróis" % [profile.heroes.size(),Roster.HEROES.size()],15)
+	_thin_bar(_progress(menu,profile.heroes.size(),Roster.HEROES.size()),Color("#B39AF3"),7)
 	_accent(_button(menu,"Continuar jornada",_campaign),Color("#F4C66B"))
 	_button(menu,"Portal das constelações",_summon_page)
 	_button(menu,"Coleção de heróis",_collection)
@@ -356,7 +357,7 @@ func _progress(parent: Container, value: int, maximum: int) -> ProgressBar:
 	return bar
 
 func _cycle_feature(direction: int) -> void:
-	home_feature = posmod(home_feature+direction,4)
+	home_feature = posmod(home_feature+direction,Roster.FEATURED.size())
 	_home()
 
 func _campaign() -> void:
@@ -420,6 +421,7 @@ func _filtered_heroes() -> Array[int]:
 
 func _set_filter(index: int) -> void:
 	collection_filter = clampi(index,0,3)
+	collection_page = 0
 	_collection()
 
 func _collection() -> void:
@@ -440,13 +442,17 @@ func _collection() -> void:
 	list.add_child(filter)
 	filter.item_selected.connect(_set_filter)
 	visible_heroes = _filtered_heroes()
-	if not collection_id in visible_heroes and not visible_heroes.is_empty():
-		collection_id = visible_heroes[0]
+	var pages: int = maxi(1,ceili(float(visible_heroes.size())/COLLECTION_PAGE_SIZE))
+	collection_page = clampi(collection_page,0,pages-1)
+	var page_ids: Array[int] = []
+	page_ids.assign(visible_heroes.slice(collection_page*COLLECTION_PAGE_SIZE,(collection_page+1)*COLLECTION_PAGE_SIZE))
+	if not collection_id in page_ids and not page_ids.is_empty():
+		collection_id = page_ids[0]
 	var grid := GridContainer.new()
 	grid.columns = 4
 	grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	list.add_child(grid)
-	for id in visible_heroes:
+	for id in page_ids:
 		var h: Array = Roster.HEROES[id]
 		var b := _button(grid,"%s\n%s%s" % [h[1],Roster.RARITY[id],"" if profile.owns(id) else " • Bloq."],_select_hero.bind(id))
 		b.icon = Art.texture(h[0])
@@ -459,7 +465,13 @@ func _collection() -> void:
 		b.add_theme_font_size_override("font_size",12)
 		b.add_theme_color_override("font_color",_rarity_color(Roster.RARITY[id]))
 		_accent(b,_rarity_color(Roster.RARITY[id]) if id == collection_id else Color("#43536C"))
-	_label(list,"%d/12 obtidos  •  %d exibidos" % [profile.heroes.size(),visible_heroes.size()],13)
+	var pagination := HBoxContainer.new()
+	list.add_child(pagination)
+	_button(pagination,"‹",_collection_move.bind(-1)).disabled = collection_page == 0
+	var count := _label(pagination,"%d/%d obtidos • %d/%d" % [profile.heroes.size(),Roster.HEROES.size(),collection_page+1,pages],13)
+	count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	count.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_button(pagination,"›",_collection_move.bind(1)).disabled = collection_page >= pages-1
 	var hero: Array = Roster.HEROES[collection_id]
 	var tint: Color = _rarity_color(Roster.RARITY[collection_id])
 	var info := HBoxContainer.new()
@@ -525,8 +537,15 @@ func _close_gallery() -> void:
 		hero_gallery.queue_free()
 	hero_gallery = null
 
+func _collection_move(direction: int) -> void:
+	collection_page += direction
+	_collection()
+
 func _select_hero(id: int) -> void:
 	collection_id = id
+	var index: int = _filtered_heroes().find(id)
+	if index >= 0:
+		collection_page = floori(float(index)/COLLECTION_PAGE_SIZE)
 	_collection()
 
 func _upgrade(kind: String) -> void:
@@ -543,14 +562,15 @@ func _summon_page() -> void:
 	body.add_child(showcase)
 	var hero_panel := _panel(showcase)
 	hero_panel.get_parent().size_flags_stretch_ratio = 1.3
-	_feature(hero_panel,"helios",Color("#F4C66B"),170,true)
-	var featured := _label(hero_panel, "HELIOS • SSR", 21)
+	_feature(hero_panel,"seraphine",Color("#B39AF3"),170,true)
+	var featured := _label(hero_panel, "SERAPHINE • SSR", 21)
 	featured.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	featured.modulate = _rarity_color("SSR")
 	var panel := _panel(showcase)
 	_label(panel, "Portal das constelações", 26)
 	_label(panel,"R 70%  •  SR 25%  •  SSR 5%",16)
-	_label(panel,"Ilustração em destaque, sem taxa aumentada.",13)
+	_label(panel,"Destaque sem taxa aumentada. Divisão uniforme por raridade.",13)
+	_label(panel,"Por herói: R %.2f%% | SR %.2f%% | SSR %.2f%% (fora da garantia)" % [70.0/Roster.pool_for("R").size(),25.0/Roster.pool_for("SR").size(),5.0/Roster.pool_for("SSR").size()],13)
 	_label(panel, "Garantia SSR na 30ª tentativa.", 15)
 	_label(panel, "Garantia: %d / 30 • Duplicatas: fragmentos." % profile.pity, 15)
 	var pity_bar := ProgressBar.new()
@@ -702,7 +722,7 @@ func _formation_changed(_idx: int) -> void:
 	var solar: int = Battle.faction_bonus(counts["Solar"])
 	var lunar: int = Battle.faction_bonus(counts["Lunar"])
 	var bonds: Array[String] = []
-	for pair in [[0,1,"Astra+Kael"],[2,3,"Lyra+Rune"],[4,11,"Nyx+Umbra"],[8,5,"Vesta+Sol"]]:
+	for pair in Roster.PAIRS:
 		if ids.has(pair[0]) and ids.has(pair[1]):
 			bonds.append(pair[2])
 	synergy_label.text = "Solar +%d%% ATK | Lunar +%d%% DEF | Vínculos: %s" % [solar,lunar,", ".join(bonds)] if valid else "Escolha quatro heróis distintos."
@@ -945,7 +965,7 @@ func _refresh() -> void:
 		var status: String = (" FOGO" if u["burn"] > 0 else "") + (" DEF↓" if u["exposed"] > 0 else "") + (" ATK↓" if u["weakened"] > 0 else "") + (" REGEN" if u["regen"] > 0 else "")
 		labels[i].text = "%s%s • Nv.%d\n%d/%d HP%s%s" % ["▶ " if active == i else "",str(u["name"]).trim_prefix("Chefe: "),u["level"],hp,u["max_hp"]," +%d ESC" % shield if shield > 0 else "",status]
 		labels[i].tooltip_text = "Energia %d/2 | Escudo %d%s" % [u["energy"],shield,status]
-		labels[i].modulate = Color("#738094") if hp == 0 else Color.WHITE
+		labels[i].modulate = Color("#738094") if hp == 0 else (Color("#FFE2A1") if active == i else Color.WHITE)
 		portraits[i].modulate = Color("#586372") if hp == 0 else Color.WHITE
 		if hp == 0:
 			(portraits[i].material as ShaderMaterial).set_shader_parameter("motion",0.0)
@@ -975,6 +995,7 @@ func _refresh() -> void:
 		battle_log.text = "A batalha acontece automaticamente."
 		return
 	battle_log.text = last
+	battle_log.modulate = Color("#FFE2A1") if is_ultimate else (Color("#F2CB71") if is_critical else Color.WHITE)
 	if battle.last_actor < 0:
 		return
 	var actor_unit: Dictionary = battle.units[battle.last_actor]

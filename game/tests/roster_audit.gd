@@ -17,10 +17,11 @@ func _initialize() -> void:
 	var combinations: int = 0
 	var total: int = 0
 	var failures: int = 0
-	for a in range(9):
-		for b in range(a+1,10):
-			for c in range(b+1,11):
-				for d in range(c+1,12):
+	var n: int = Roster.HEROES.size()
+	for a in range(n-3):
+		for b in range(a+1,n-2):
+			for c in range(b+1,n-1):
+				for d in range(c+1,n):
 					var ids: Array[int] = [a,b,c,d]
 					# Canonical order: guard, attacker, assassin, mage, support; ID breaks ties.
 					var priority := {"Guardião":0,"Atacante":1,"Assassino":2,"Mago":3,"Suporte":4}
@@ -62,4 +63,5 @@ func _initialize() -> void:
 							file.store_csv_line(PackedStringArray(["+".join(names),str(stage),str(tier),str(wins),str(losses),str(draws),str(turns)]))
 	file.close()
 	print("Roster audit: ",combinations," combinations; ",total," battles; failures: ",failures)
-	quit(0 if combinations == 495 and total == 35640 and failures == 0 else 1)
+	var expected: int = floori(float(n*(n-1)*(n-2)*(n-3))/24.0)
+	quit(0 if combinations == expected and total == expected*12*2*SEEDS and failures == 0 else 1)

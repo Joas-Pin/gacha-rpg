@@ -28,7 +28,9 @@ const HEROES = {
 	"vesta":["O coração incandescente","Vesta herdou uma forja ancestral e a transformou em refúgio. A chama de sua arma carrega os nomes de quem defendeu.","Dano concentrado; chance de queimadura."],
 	"selene":["A guardiã das marés","Selene percorre as margens do santuário, recolhendo ecos de antigas batalhas. Ela procura uma forma de encerrar a guerra sem apagar a memória.","Cura coletiva e remove queimadura e enfraquecimento."],
 	"helios":["A aurora sem coroa","Helios foi preparado para governar, mas renunciou ao direito de exigir lealdade. Prefere conquistar confiança protegendo a aliança.","Escudo coletivo e regeneração."],
-	"umbra":["A noite que recorda","Umbra descobriu a verdadeira origem do eclipse nos arquivos proibidos. Sua magia nasceu do desejo de libertar o céu, não de dominá-lo.","Dano em área; chance de queimadura."]
+	"umbra":["A noite que recorda","Umbra descobriu a verdadeira origem do eclipse nos arquivos proibidos. Sua magia nasceu do desejo de libertar o céu, não de dominá-lo.","Dano em área; chance de queimadura."],
+	"aurel":["A lâmina do primeiro raio","Aurel patrulhava os caminhos esquecidos do templo. Após testemunhar a coragem de Astra, decidiu que sua lâmina serviria aos viajantes e não ao conselho.","Dano concentrado de 190% do poder; chance de enfraquecimento. Com Astra, começa com uma energia."],
+	"seraphine":["O crescente indomável","Seraphine guardava a ponte das marés até o eclipse despedaçar seus pilares. Orion a ajudou a reunir os sobreviventes. Ela agora ergue a espada em defesa da nova aliança.","Dano de 165% do poder ao alvo e 45% aos demais inimigos. Com Orion, recebe 12 de escudo inicial."]
 }
 
 static func chapter(stage: int) -> int:

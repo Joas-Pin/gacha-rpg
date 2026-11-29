@@ -13,6 +13,8 @@ const SIGNATURES = {
 	"selene":["wave", "#9FC9FF", 9, -0.9],
 	"helios":["corona", "#FFE7A3", 16, 0.8],
 	"umbra":["eclipse", "#DDA0FF", 14, -1.2],
+	"aurel":["slash","#FFB65E",11,1.4],
+	"seraphine":["wave","#C5B5FF",15,-1.2],
 	"sentinel":["barrier", "#D9B575", 5, 0.5],
 	"specter":["slash", "#BEA0FF", 7, -1.0],
 	"watcher":["bloom", "#9DDDDC", 6, 0.6],
