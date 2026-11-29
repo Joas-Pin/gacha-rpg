@@ -69,6 +69,11 @@ func _run() -> void:
 	for i in range(8):
 		check(scene.stage_slots[i].get_parent() == scene.battle_arena and scene.portraits[i].material is ShaderMaterial, "Shared stage and sprite shader")
 		check(Rect2(Vector2.ZERO,Vector2.ONE).encloses(Arena.slot_rect(i)), "Normalized arena slot")
+		var accessory = scene.portraits[i].get_node_or_null("ConstellationRig")
+		check(is_instance_valid(accessory), "Independent magical accessory")
+		if is_instance_valid(accessory):
+			accessory.pose(1.0,true)
+			check(is_equal_approx(accessory.emphasis,1.0), "Accessory attack pose")
 	check(Style.SIGNATURES.size() == 19 and Style.for_id("astra")[0] != Style.for_id("nyx")[0], "Unique visual profiles")
 	var rig = scene.portraits[1].get_node_or_null("AstraRig")
 	if OS.get_environment("ASTRAL_SPLASH_ART") == "1":
@@ -95,6 +100,9 @@ func _run() -> void:
 		check(is_zero_approx(rig.hair_angle) and is_zero_approx(rig.lance_angle), "Reduced motion resets pilot rig")
 	for p in scene.portraits:
 		check(is_zero_approx(float(p.material.get_shader_parameter("motion"))), "Warp disabled with reduced motion")
+		var accessory = p.get_node_or_null("ConstellationRig")
+		if is_instance_valid(accessory):
+			check(is_zero_approx(accessory.phase) and is_zero_approx(accessory.emphasis), "Accessory reset")
 	for fx in scene.fx_slots:
 		check(fx.kind.is_empty(), "Reduced motion clears effects")
 	var steps: int = 0

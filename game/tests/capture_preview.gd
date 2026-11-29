@@ -157,6 +157,31 @@ func _run() -> void:
 	if not await _capture(folder + "/08-ajustes.png"):
 		quit(1)
 		return
+	for dimensions in [Vector2i(1152,648),Vector2i(1080,540),Vector2i(800,450)]:
+		root.size = dimensions
+		scene._home()
+		await create_timer(0.2).timeout
+		var suffix: String = "%dx%d" % [dimensions.x,dimensions.y]
+		if root.size != dimensions:
+			push_error("Window size mismatch: " + suffix)
+			quit(1)
+			return
+		if not await _capture(folder + "/23-home-" + suffix + ".png"):
+			quit(1)
+			return
+		scene._choose_stage(1)
+		scene._start()
+		scene.timer.stop()
+		await process_frame
+		await process_frame
+		var bounds := Rect2(Vector2.ZERO,scene.size).grow(2.0)
+		if not bounds.encloses(scene.pause_btn.get_global_rect()) or not bounds.encloses(scene.note.get_global_rect()):
+			push_error("Battle controls outside logical viewport: " + suffix)
+			quit(1)
+			return
+		if not await _capture(folder + "/24-battle-" + suffix + ".png"):
+			quit(1)
+			return
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(scene.save_path))
-	print("Screenshot capture completed: 22 screens")
+	print("Screenshot capture completed: 28 screens")
 	quit(0)

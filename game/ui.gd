@@ -12,6 +12,7 @@ const UltimateStyle = preload("res://ultimate_style.gd")
 const BreatheShader = preload("res://sprite_breathe.gdshader")
 const Showcase = preload("res://showcase.gd")
 const AstraRig = preload("res://astra_rig.gd")
+const ConstellationRig = preload("res://constellation_rig.gd")
 var battle = Battle.new()
 var profile = Profile.new()
 var save_path: String = Profile.SAVE_PATH
@@ -752,6 +753,12 @@ func _start() -> void:
 			rig.name = "AstraRig"
 			picture.add_child(rig)
 			rig.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		var accessory := ConstellationRig.new()
+		accessory.name = "ConstellationRig"
+		accessory.tint = Color("#F4C66B") if battle.units[id]["faction"] == "Solar" else Color("#B39AF3")
+		accessory.role = str(battle.units[id]["role"])
+		picture.add_child(accessory)
+		accessory.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		var visual := CombatFX.new()
 		holder.add_child(visual)
 		visual.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -951,6 +958,9 @@ func _process(delta: float) -> void:
 		material.set_shader_parameter("motion",0.0 if rig != null else 0.012)
 		if rig != null:
 			rig.pose(1.5*sin(idle_phase*2.8),2.0 if attacking else 0.6*sin(idle_phase*2.0))
+		var accessory = p.get_node_or_null("ConstellationRig")
+		if accessory != null:
+			accessory.pose(idle_phase+float(i)*0.7,attacking)
 		if attacking:
 			continue
 		p.pivot_offset = p.size * Vector2(0.5,0.88)
@@ -1009,6 +1019,9 @@ func _reset_motion() -> void:
 			var rig = portraits[i].get_node_or_null("AstraRig")
 			if rig != null:
 				rig.rest()
+			var accessory = portraits[i].get_node_or_null("ConstellationRig")
+			if accessory != null:
+				accessory.rest()
 			for child in portraits[i].get_children():
 				if child is Label:
 					child.queue_free()
@@ -1115,7 +1128,11 @@ func _show_cinematic(unit: Dictionary, eyebrow: String, detail: String, duration
 	skill.modulate = tint
 	skill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	p.modulate.a = 0.60
-	p.create_tween().tween_property(p,"modulate:a",1.0,0.12)
+	p.pivot_offset = Vector2(76,76)
+	p.scale = Vector2(0.94,0.94)
+	var art_tween := p.create_tween().set_parallel(true)
+	art_tween.tween_property(p,"modulate:a",1.0,0.12)
+	art_tween.tween_property(p,"scale",Vector2.ONE,0.17).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	var node := cutin
 	var tween := node.create_tween()
 	tween.tween_property(node,"position:x",size.x*0.15,0.10).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)

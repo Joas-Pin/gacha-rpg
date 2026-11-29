@@ -7,3 +7,6 @@
 /server-data/
 /game/assets/audio/*.wav
 /game/assets/audio/*.wav.import
+/game/assets/brand/icon.png
+/game/assets/brand/loading.png
+/game/assets/brand/*.png.import
