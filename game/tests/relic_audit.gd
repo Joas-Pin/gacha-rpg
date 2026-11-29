@@ -24,7 +24,9 @@ func _initialize() -> void:
 				var losses: int = 0
 				var draws: int = 0
 				for seed in range(12):
-					var items: Array[Dictionary] = relics if equipped == 1 else []
+					var items: Array[Dictionary] = []
+					if equipped == 1:
+						items.assign(relics)
 					if not model.reset(team,[15,15,15,15],Endgame.stage_for(mode,index),[2,2,2,2],[0,0,0,0],1000+seed,items,Endgame.modifiers(mode,index)):
 						quit(1)
 						return
