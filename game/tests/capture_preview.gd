@@ -1,16 +1,23 @@
 extends SceneTree
 
 func _initialize() -> void:
+	create_timer(45.0, true, false, true).timeout.connect(_watchdog)
 	call_deferred("_run")
 
-func _capture(path: String) -> void:
+func _watchdog() -> void:
+	push_error("Screenshot watchdog: capture did not finish within 45 seconds")
+	quit(1)
+
+func _capture(path: String) -> bool:
 	await process_frame
 	await process_frame
 	await RenderingServer.frame_post_draw
 	var image: Image = root.get_texture().get_image()
 	if image == null or image.is_empty() or image.save_png(path) != OK:
 		push_error("Screenshot failed: " + path)
-		quit(1)
+		return false
+	print("Captured: " + path)
+	return true
 
 func _run() -> void:
 	var args: PackedStringArray = OS.get_cmdline_user_args()
@@ -25,18 +32,33 @@ func _run() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(scene.save_path))
 	root.add_child(scene)
 	await process_frame
-	await _capture(folder + "/01-campanha.png")
+	if not await _capture(folder + "/01-campanha.png"):
+		quit(1)
+		return
 	scene._collection()
-	await _capture(folder + "/02-colecao.png")
+	if not await _capture(folder + "/02-colecao.png"):
+		quit(1)
+		return
 	scene._summon_page()
-	await _capture(folder + "/03-invocacao.png")
+	if not await _capture(folder + "/03-invocacao.png"):
+		quit(1)
+		return
 	scene.profile.heroes[4] = {"level":2,"gear":0,"rank":0,"shards":0}
 	scene.profile.heroes[10] = {"level":2,"gear":0,"rank":0,"shards":0}
-	scene.profile.set_team([10,0,4,2])
+	var team: Array[int] = [10, 0, 4, 2]
+	if not scene.profile.set_team(team):
+		push_error("Screenshot fixture: invalid team")
+		quit(1)
+		return
 	scene._formation()
-	await _capture(folder + "/04-formacao.png")
+	if not await _capture(folder + "/04-formacao.png"):
+		quit(1)
+		return
 	scene._start()
 	scene.timer.stop()
-	await _capture(folder + "/05-batalha.png")
+	if not await _capture(folder + "/05-batalha.png"):
+		quit(1)
+		return
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(scene.save_path))
+	print("Screenshot capture completed: 5 screens")
 	quit(0)
