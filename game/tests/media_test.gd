@@ -15,6 +15,7 @@ func check(value: bool, message: String) -> void:
 
 func _run() -> void:
 	var hd: bool = OS.get_environment("ASTRAL_HD_ART") == "1"
+	var enemy_hd: bool = OS.get_environment("ASTRAL_ENEMY_ART") == "1"
 	for id in ["astra", "nyx", "helios"]:
 		var tex := load("res://assets/sprites/%s.webp" % id) as Texture2D
 		check(tex != null and tex.get_width() >= 80 and tex.get_height() >= 100, "Anime sprite " + id)
@@ -25,7 +26,11 @@ func _run() -> void:
 			check(ResourceLoader.exists("res://assets/sprites/%s.webp" % row[0]), "Individual hero art " + str(row[0]))
 			check(hero_texture != null and hero_texture.get_width() >= 330 and hero_texture.get_height() >= 390, "Higher-resolution hero " + str(row[0]))
 	for id in ["sentinel","specter","watcher","herald","boss_solar","boss_lunar","boss_eclipse"]:
-		check(Art.texture(id) != null, "Enemy texture " + id)
+		var texture: Texture2D = Art.texture(id)
+		check(texture != null, "Enemy texture " + id)
+		if enemy_hd:
+			check(ResourceLoader.exists("res://assets/enemies/%s.webp" % id), "Anime enemy " + id)
+			check(texture != null and texture.get_width() >= 380 and texture.get_height() >= 410, "Anime enemy resolution " + id)
 	var battle = Battle.new()
 	var stages: Array[int] = [4,8,12]
 	var ids: Array[String] = ["boss_solar","boss_lunar","boss_eclipse"]
