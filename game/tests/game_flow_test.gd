@@ -20,6 +20,9 @@ func _run() -> void:
 	check(scene.page == "home", "Home is initial screen")
 	scene._campaign()
 	check(scene.page == "campaign", "Campaign opens")
+	check(scene.nav_buttons["campaign"].has_theme_stylebox_override("normal"), "Active navigation highlighted")
+	check(scene.scrim.color.a > 0.4, "Illustrated campaign has dark overlay")
+	check(scene.gold_label.text.contains(str(scene.profile.gold)), "Wallet visible")
 	scene._collection()
 	check(scene.page == "collection", "Collection screen")
 	var old_level: int = scene.profile.heroes[0]["level"]
@@ -36,6 +39,7 @@ func _run() -> void:
 	check(not is_instance_valid(scene.reveal), "Reveal dismisses")
 	scene._choose_stage(1)
 	check(scene.page == "formation" and scene.picks.size() == 4, "Formation screen")
+	check(scene.formation_pictures.size() == 4, "Four visible formation portraits")
 	for i in range(4):
 		scene.profile.heroes[i]["level"] = 20
 	scene._start()

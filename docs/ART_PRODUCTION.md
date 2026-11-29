@@ -7,3 +7,6 @@ All 12 heroes have anime preview textures in the repository. An external prepare
 
 ## v0.0.7 art import bridge
 The approved archive is still outside the repository at the time of this change. CI now supports its exact verified ZIP as documented in ART_IMPORT.md. No high-resolution deployment is claimed until the archive has been uploaded and the build succeeds.
+
+## v0.0.8 interface refinement
+The approved 15-asset HD bundle has been imported and verified by CI on main. This sprint adds a celestial emblem, contrast scrim, opaque HUD and log, active navigation, regional campaign columns, rarity-bordered collection cards, a summon pity bar, a larger showcase, a reveal with opaque background and a more readable formation. All three illustrated battle environments are captured by CI. Economy and combat rules unchanged. Enemy illustrations, individual splash arts, skeletal animation and professional music are not included; visual review pending until screenshots are rendered.
