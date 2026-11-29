@@ -18,6 +18,7 @@ func _ready() -> void:
 	effects.volume_db = -10
 	add_child(music)
 	add_child(effects)
+	effects.max_polyphony = 3
 	set_levels(music_level,effects_level)
 
 func unlock() -> void:

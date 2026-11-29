@@ -80,6 +80,16 @@ func _run() -> void:
 	if not await _capture(folder + "/07-ultimate.png"):
 		quit(1)
 		return
+	scene._show_ultimate(scene.battle.units[2])
+	await create_timer(0.16).timeout
+	if not await _capture(folder + "/15-ultimate-nyx.png"):
+		quit(1)
+		return
+	scene._show_ultimate(scene.battle.units[0])
+	await create_timer(0.16).timeout
+	if not await _capture(folder + "/16-ultimate-helios.png"):
+		quit(1)
+		return
 	scene.profile.cleared = 12
 	scene.profile.stage = 12
 	scene._choose_stage(4)
@@ -118,5 +128,5 @@ func _run() -> void:
 		quit(1)
 		return
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(scene.save_path))
-	print("Screenshot capture completed: 15 screens")
+	print("Screenshot capture completed: 17 screens")
 	quit(0)
