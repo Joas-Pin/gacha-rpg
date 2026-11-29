@@ -48,6 +48,20 @@ jobs:
           set -o pipefail
           godot --headless --path game --quit-after 10 2>&1 | tee /tmp/smoke.log
           if grep -E 'SCRIPT ERROR|Parse Error|ERROR:' /tmp/smoke.log; then exit 1; fi
+      - name: Capture actual rendered game screens
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! command -v xvfb-run >/dev/null; then sudo apt-get update && sudo apt-get install -y xvfb; fi
+          mkdir -p build/screenshots
+          xvfb-run -a --server-args="-screen 0 1280x720x24" env LIBGL_ALWAYS_SOFTWARE=1 godot --path game --rendering-method gl_compatibility --audio-driver Dummy --resolution 960x540 --script res://tests/capture_preview.gd -- "$PWD/build/screenshots"
+          test "$(find build/screenshots -name '*.png' | wc -l)" -eq 5
+      - uses: actions/upload-artifact@v4
+        with:
+          name: game-screenshots
+          path: build/screenshots/
+          if-no-files-found: error
+          retention-days: 7
       - name: Export web
         run: |
           mkdir -p build/web
