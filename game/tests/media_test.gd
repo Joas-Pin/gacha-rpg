@@ -1,5 +1,8 @@
 extends SceneTree
 const Sound = preload("res://sound.gd")
+const Art = preload("res://art.gd")
+const Roster = preload("res://roster.gd")
+const Battle = preload("res://battle.gd")
 var failures: int = 0
 
 func _initialize() -> void:
@@ -14,10 +17,22 @@ func _run() -> void:
 	for id in ["astra", "nyx", "helios"]:
 		var tex := load("res://assets/sprites/%s.webp" % id) as Texture2D
 		check(tex != null and tex.get_width() >= 80 and tex.get_height() >= 100, "Anime sprite " + id)
+	for row in Roster.HEROES:
+		var hero_texture: Texture2D = Art.texture(row[0])
+		check(hero_texture != null and hero_texture.get_width() >= 72 and hero_texture.get_height() >= 72, "Hero texture " + str(row[0]))
+	for id in ["sentinel","specter","watcher","herald","boss_solar","boss_lunar","boss_eclipse"]:
+		check(Art.texture(id) != null, "Enemy texture " + id)
+	var battle = Battle.new()
+	var stages: Array[int] = [4,8,12]
+	var ids: Array[String] = ["boss_solar","boss_lunar","boss_eclipse"]
+	for i in range(stages.size()):
+		check(battle.reset([0,1,2,3],[2,2,2,2],stages[i]), "Boss encounter")
+		check(battle.units[4]["id"] == ids[i], "Distinct boss ID")
+		check(Art.background(stages[i]) != null and Art.location(stages[i]) == i, "Stage background")
 	var s = Sound.new()
 	root.add_child(s)
 	await process_frame
-	for theme in ["menu","battle","boss","summon"]:
+	for theme in ["menu","battle","boss","summon","campaign"]:
 		var stream: AudioStreamWAV = s._load_audio("music_" + theme)
 		check(stream != null and stream.get_length() > 5.0, "Music " + theme)
 	for cue in ["click","hit","critical","upgrade","summon_r","summon_sr","summon_ssr","ultimate_solar","ultimate_lunar","victory","defeat"]:
