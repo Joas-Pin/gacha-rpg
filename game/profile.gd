@@ -336,6 +336,13 @@ func _read_progression(cfg: ConfigFile, owned: Dictionary, progress: int) -> Dic
 	for row in logs:
 		if not row is Dictionary or not row.get("stage") is int or row["stage"] < 1 or row["stage"] > 12 or not row.get("turns") is int or row["turns"] < 1 or row["turns"] > 400 or not row.get("result") in ["Vitória","Derrota","Empate"]:
 			return {}
+		if row.has("mode"):
+			if not row["mode"] is String or not row["mode"] in Endgame.MODES or not row.get("index") is int:
+				return {}
+			var maximum: int = 5 if row["mode"] == "survival" else (3 if row["mode"] == "boss" else 12)
+			var minimum: int = 0 if row["mode"] == "campaign" else 1
+			if row["index"] < minimum or row["index"] > maximum:
+				return {}
 	return {"day":day,"counts":counts,"daily":claims,"achievements":awards,"equipped":items,"records":logs,"totals":stats,"tutorial":tutorial}
 
 func export_code() -> String:

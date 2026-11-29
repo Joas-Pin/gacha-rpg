@@ -724,6 +724,8 @@ func _launch(ids: Array[int]) -> void:
 	var index: int = selected_stage if mode == "campaign" else challenge_index
 	if not profile.can_challenge(mode,index):
 		return
+	if mode == "survival" and index > 1 and survival_carry.size() != 4:
+		return
 	var levels: Array[int] = []
 	var gear: Array[int] = []
 	var ranks: Array[int] = []
@@ -1458,6 +1460,8 @@ func _endgame_page() -> void:
 	note.text = "Desafios não alteram o progresso da campanha. Recompensas por novos marcos."
 
 func _choose_challenge(kind: String,index: int) -> void:
+	if kind == "survival" and index != 1:
+		return
 	if not profile.can_challenge(kind,index):
 		return
 	mode = kind

@@ -132,6 +132,26 @@ func _run() -> void:
 	check(scene.page == "battle" and scene.battle_stage == 7,"Tower stage")
 	scene._leave_battle()
 	check(scene.page == "endgame" and scene.profile.tower_best == 0,"Abandon grants nothing")
+	scene._choose_challenge("survival",1)
+	scene._start()
+	scene.timer.stop()
+	steps = 0
+	while scene.running and steps < 400:
+		scene._tick()
+		steps += 1
+	check(scene.battle.outcome == "Vitória" and scene.profile.survival_best == 1 and scene.next_wave_btn.visible,"Survival first wave completed")
+	var remaining: Array[int] = []
+	for i in range(4):
+		remaining.append(int(scene.battle.units[i]["hp"]))
+	var previous_gold: int = scene.profile.gold
+	scene._next_wave()
+	scene.timer.stop()
+	check(scene.challenge_index == 2 and scene.battle_stage == 7 and scene.running,"Survival advances to next wave")
+	for i in range(4):
+		check(scene.battle.units[i]["hp"] == remaining[i],"Remaining HP preserved")
+	check(scene.profile.gold == previous_gold,"Starting next wave does not grant rewards")
+	scene._leave_battle()
+	check(scene.profile.survival_best == 1 and scene.profile.cleared == 12,"Abandon preserves completed wave only")
 	scene._missions()
 	check(scene.page == "missions","Mission UI opens")
 	scene._history_page()
