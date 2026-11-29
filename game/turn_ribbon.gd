@@ -6,6 +6,7 @@ var icons: Array[TextureRect] = []
 var names: Array[Label] = []
 var visible_ids: Array[int] = []
 var caption: Label
+var styles: Dictionary = {}
 
 func _ready() -> void:
 	add_theme_constant_override("separation",4)
@@ -52,14 +53,19 @@ func update_turns(units: Array[Dictionary],order: Array[int],cursor: int,active:
 		var id: int = visible_ids[i]
 		var u: Dictionary = units[id]
 		var tint: Color = Color("#F4C66B") if u["team"] == 0 else Color("#B39AF3")
-		var style := StyleBoxFlat.new()
-		style.bg_color = Color("#2B3044F4") if id == active else Color("#0B1020CC")
-		style.border_color = tint if id == active else Color(tint,0.42)
-		style.set_border_width_all(2 if id == active else 1)
-		style.set_corner_radius_all(5)
-		style.content_margin_left = 3
-		style.content_margin_right = 3
-		chip.add_theme_stylebox_override("panel",style)
-		icons[i].texture = Art.texture(str(u["id"]))
+		var key: int = int(u["team"])*2+int(id == active)
+		if not styles.has(key):
+			var style := StyleBoxFlat.new()
+			style.bg_color = Color("#2B3044F4") if id == active else Color("#0B1020CC")
+			style.border_color = tint if id == active else Color(tint,0.42)
+			style.set_border_width_all(2 if id == active else 1)
+			style.set_corner_radius_all(5)
+			style.content_margin_left = 3
+			style.content_margin_right = 3
+			styles[key] = style
+		chip.add_theme_stylebox_override("panel",styles[key])
+		var texture: Texture2D = Art.texture(str(u["id"]))
+		if icons[i].texture != texture:
+			icons[i].texture = texture
 		names[i].text = str(u["name"]).trim_prefix("Chefe: ")
 		chip.tooltip_text = "%s • Vel. %d • %s" % [u["name"],u["speed"],"Aliança" if u["team"] == 0 else "Inimigo"]

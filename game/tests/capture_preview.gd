@@ -226,6 +226,18 @@ func _run() -> void:
 	if not await _capture(folder + "/44-equipe-expandida.png"):
 		quit(1)
 		return
+	scene.fx_slots[4].show_delta(-42,-8,true,0.65)
+	scene.fx_slots[2].strike("dash",1.0,Color("#F4C66B"),0.65)
+	scene._camera_focus(2,false,true)
+	if not await _capture(folder + "/48-impacto-critico.png"):
+		quit(1)
+		return
+	scene.fx_slots[0].show_delta(24,12,false,0.65)
+	scene.fx_slots[0].play("heal",Color("#52D4A5"),0.65)
+	if not await _capture(folder + "/49-cura-escudo.png"):
+		quit(1)
+		return
+	scene._reset_motion()
 	scene._show_ultimate(scene.battle.units[3])
 	await create_timer(0.16).timeout
 	if not await _capture(folder + "/45-ultimate-seraphine.png"):
@@ -290,5 +302,5 @@ func _run() -> void:
 			return
 	for suffix in ["",".bak",".tmp"]:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(scene.save_path+suffix))
-	print("Screenshot capture completed: 48 screens")
+	print("Screenshot capture completed: 50 screens")
 	quit(0)
