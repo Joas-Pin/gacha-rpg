@@ -68,6 +68,22 @@ jobs:
           fi
       - name: Generate application icon and splash
         run: python3 tools/generate_brand.py
+      - name: Import verified expansion heroes
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/test_import_heroes_v019.py
+          if [ "${GITHUB_REF}" = "refs/heads/main" ]; then
+            python3 tools/import_heroes_v019.py --required
+          else
+            python3 tools/import_heroes_v019.py
+          fi
+          if [ -f astral_heroes_v019.zip ]; then
+            echo "ASTRAL_HERO_EXPANSION=1" >> "$GITHUB_ENV"
+            echo "Expansion art verified: 4 assets" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "EXPANSION ART PENDING: placeholder build, do not merge" >> "$GITHUB_STEP_SUMMARY"
+          fi
       - name: Generate original audio
         run: python3 tools/generate_audio.py
       - name: Import project
@@ -84,11 +100,11 @@ jobs:
           python3 tools/summarize_balance.py build/balance/matrix.csv | tee build/balance/summary.md >> "$GITHUB_STEP_SUMMARY"
         shell: bash
       - name: Exhaustive roster combination audit
-        timeout-minutes: 4
+        timeout-minutes: 6
         shell: bash
         run: |
           set -euo pipefail
-          timeout --kill-after=10s 200s godot --headless --path game --script res://tests/roster_audit.gd -- "$PWD/build/balance/roster.csv" 2>&1 | tee /tmp/roster.log
+          timeout --kill-after=10s 300s godot --headless --path game --script res://tests/roster_audit.gd -- "$PWD/build/balance/roster.csv" 2>&1 | tee /tmp/roster.log
           if grep -E 'SCRIPT ERROR|Parse Error|ERROR:' /tmp/roster.log; then exit 1; fi
           python3 tools/summarize_roster.py build/balance/roster.csv | tee build/balance/roster-summary.md >> "$GITHUB_STEP_SUMMARY"
       - name: Relic and endgame audit
@@ -121,7 +137,7 @@ jobs:
           mkdir -p build/screenshots
           timeout --kill-after=10s 75s xvfb-run -a --server-args="-screen 0 1280x720x24" env LIBGL_ALWAYS_SOFTWARE=1 godot --path game --rendering-method gl_compatibility --audio-driver Dummy --resolution 960x540 --script res://tests/capture_preview.gd -- "$PWD/build/screenshots" 2>&1 | tee /tmp/capture.log
           if grep -E 'SCRIPT ERROR|Parse Error|ERROR:' /tmp/capture.log; then exit 1; fi
-          test "$(find build/screenshots -name '*.png' | wc -l)" -eq 42
+          test "$(find build/screenshots -name '*.png' | wc -l)" -eq 46
       - uses: actions/upload-artifact@v4
         with:
           name: game-screenshots

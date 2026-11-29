@@ -70,6 +70,17 @@ func _run() -> void:
 	if not await _capture(folder + "/40-historia-heroi.png"):
 		quit(1)
 		return
+	scene._set_filter(0)
+	scene._select_hero(12)
+	if not await _capture(folder + "/42-aurel.png"):
+		quit(1)
+		return
+	scene._select_hero(13)
+	scene._open_gallery()
+	if not await _capture(folder + "/43-seraphine.png"):
+		quit(1)
+		return
+	scene._close_gallery()
 	scene._set_filter(3)
 	if not await _capture(folder + "/18-filtro-lunar.png"):
 		quit(1)
@@ -201,6 +212,23 @@ func _run() -> void:
 		quit(1)
 		return
 	scene._leave_battle()
+	scene.profile.heroes[12] = {"level":15,"gear":2,"rank":0,"shards":0}
+	scene.profile.heroes[13] = {"level":15,"gear":2,"rank":0,"shards":0}
+	scene.profile.heroes[7] = {"level":15,"gear":2,"rank":0,"shards":0}
+	var expanded_team: Array[int] = [7,0,12,13]
+	scene.profile.set_team(expanded_team)
+	scene._choose_stage(1)
+	scene._start()
+	scene.timer.stop()
+	if not await _capture(folder + "/44-equipe-expandida.png"):
+		quit(1)
+		return
+	scene._show_ultimate(scene.battle.units[3])
+	await create_timer(0.16).timeout
+	if not await _capture(folder + "/45-ultimate-seraphine.png"):
+		quit(1)
+		return
+	scene._campaign()
 	scene._missions()
 	if not await _capture(folder + "/28-missoes.png"):
 		quit(1)
@@ -253,5 +281,5 @@ func _run() -> void:
 			return
 	for suffix in ["",".bak",".tmp"]:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(scene.save_path+suffix))
-	print("Screenshot capture completed: 42 screens")
+	print("Screenshot capture completed: 46 screens")
 	quit(0)

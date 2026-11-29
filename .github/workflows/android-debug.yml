@@ -96,6 +96,22 @@ jobs:
           fi
       - name: Generate application icon and splash
         run: python3 tools/generate_brand.py
+      - name: Import verified expansion heroes
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/test_import_heroes_v019.py
+          if [ "${GITHUB_REF}" = "refs/heads/main" ]; then
+            python3 tools/import_heroes_v019.py --required
+          else
+            python3 tools/import_heroes_v019.py
+          fi
+          if [ -f astral_heroes_v019.zip ]; then
+            echo "ASTRAL_HERO_EXPANSION=1" >> "$GITHUB_ENV"
+            echo "Expansion art verified: 4 assets" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "EXPANSION ART PENDING: placeholder build, do not merge" >> "$GITHUB_STEP_SUMMARY"
+          fi
       - name: Generate original audio
         run: python3 tools/generate_audio.py
       - name: Prepare persistent beta signing key

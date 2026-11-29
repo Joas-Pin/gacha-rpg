@@ -77,10 +77,7 @@ func summon() -> Dictionary:
 	var rarity: String = "SSR" if pity >= PITY or roll < 0.05 else ("SR" if roll < 0.30 else "R")
 	if rarity == "SSR":
 		pity = 0
-	var pool: Array[int] = []
-	for i in range(Roster.HEROES.size()):
-		if Roster.RARITY[i] == rarity:
-			pool.append(i)
+	var pool: Array[int] = Roster.pool_for(rarity)
 	var id: int = pool[rng.randi_range(0, pool.size() - 1)]
 	var duplicate: bool = owns(id)
 	if duplicate:
@@ -436,7 +433,7 @@ func _read_endgame(cfg: ConfigFile,owned: Dictionary,progress: int) -> Dictionar
 	var bonds: Variant = cfg.get_value("endgame","affinity",{})
 	if not tower is int or tower < 0 or tower > Endgame.TOWER_MAX or (tower > 0 and progress < 8) or not survival is int or survival < 0 or survival > Endgame.WAVES or (survival > 0 and progress < 12):
 		return {}
-	if not bosses is Array or not slots is Dictionary or not bonds is Dictionary or slots.size() > 3 or bonds.size() > 66:
+	if not bosses is Array or not slots is Dictionary or not bonds is Dictionary or slots.size() > 3 or bonds.size() > Roster.pair_capacity():
 		return {}
 	var seen: Array = []
 	for id in bosses:

@@ -1,6 +1,7 @@
 extends SceneTree
 const Profile = preload("res://profile.gd")
 const Battle = preload("res://battle.gd")
+const Roster = preload("res://roster.gd")
 var failures: int = 0
 
 func check(value: bool, msg: String) -> void:
@@ -112,6 +113,27 @@ func _initialize() -> void:
 	legacy.set_value("profile","version",2)
 	legacy.erase_section("endgame")
 	check(restored_late._load_config(legacy) and restored_late.tower_best == 0 and restored_late.affinity.is_empty(),"V2 migration")
+	check(Roster.HEROES.size() == 14 and Roster.RARITY.size() == Roster.HEROES.size(),"Expanded roster")
+	check(Roster.pool_for("R").size() == 4 and Roster.pool_for("SR").size() == 7 and Roster.pool_for("SSR").size() == 3,"Rarity pools")
+	check(Roster.HEROES[0][0] == "astra" and Roster.HEROES[11][0] == "umbra","Original IDs remain stable")
+	var expansion_profile = Profile.new()
+	for id in range(Roster.HEROES.size()):
+		expansion_profile.heroes[id] = {"level":2,"gear":0,"rank":0,"shards":0}
+	for i in range(Roster.HEROES.size()-1):
+		for j in range(i+1,Roster.HEROES.size()):
+			expansion_profile.affinity["%d:%d" % [i,j]] = 5
+	check(expansion_profile.set_team([0,12,7,13]) and expansion_profile.save_preset(1),"New heroes in preset")
+	var expansion_copy = Profile.new()
+	check(expansion_copy.import_code(expansion_profile.export_code()) and expansion_copy.affinity.size() == 91 and expansion_copy.team == [0,12,7,13] and expansion_copy.presets == expansion_profile.presets,"Expanded save and pair capacity")
+	var rolls = Profile.new()
+	rolls.gems = 100000
+	rolls.rng.seed = 123456
+	var seen_ids: Array[int] = []
+	for i in range(1000):
+		var drop: Dictionary = rolls.summon()
+		if not seen_ids.has(drop["id"]):
+			seen_ids.append(drop["id"])
+	check(seen_ids.size() == Roster.HEROES.size() and rolls.gems == 0,"All hero IDs reachable by seeded summons")
 	var b = Battle.new()
 	check(b.reset([1, 0, 2, 3], [2, 2, 2, 2], 4, [1, 0, 0, 0], [0, 0, 0, 0]), "Campaign battle configured")
 	check(b.units[4]["level"] == 4 and str(b.units[4]["name"]).begins_with("Chefe"), "Boss scaling")

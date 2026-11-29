@@ -1,11 +1,20 @@
 import csv
 import sys
 from collections import defaultdict
+from itertools import combinations
+from math import comb
+from pathlib import Path
+import re
 with open(sys.argv[1],newline="") as f:
     rows=list(csv.DictReader(f))
-assert len(rows)==11880
-assert len({r["composition"] for r in rows})==495
-assert len({(r["composition"],r["stage"],r["tier"]) for r in rows})==11880
+roster=Path(__file__).resolve().parents[1]/"game/roster.gd"
+hero_block=roster.read_text().split("const HEROES = [",1)[1].split("const RARITY",1)[0]
+names=re.findall(r'\["([a-z_]+)"\s*,',hero_block)
+expected=comb(len(names),4)
+assert len(names)==len(set(names)) and expected>0
+assert len(rows)==expected*24
+assert {frozenset(r["composition"].split("+")) for r in rows}=={frozenset(c) for c in combinations(names,4)}
+assert len({(r["composition"],r["stage"],r["tier"]) for r in rows})==expected*24
 stages=defaultdict(lambda:[0,0,0])
 for row in rows:
     v=[int(row[k]) for k in ("wins","losses","draws")]
@@ -13,7 +22,7 @@ for row in rows:
     key=(int(row["stage"]),int(row["tier"]))
     for i,n in enumerate(v):
         stages[key][i]+=n
-assert sum(sum(v) for v in stages.values())==35640
+assert sum(sum(v) for v in stages.values())==expected*72
 print("| Stage | Tier | Wins | Losses | Draws | Win rate |")
 print("|---|---|---:|---:|---:|---:|")
 for (stage,tier),(w,l,d) in sorted(stages.items()):
