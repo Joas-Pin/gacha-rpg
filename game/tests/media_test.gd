@@ -45,7 +45,14 @@ func _run() -> void:
 	check(not s.music_enabled, "Independent music mute")
 	s.toggle_effects()
 	check(not s.effects_enabled, "Independent effects mute")
+	s.music.stop()
+	s.effects.stop()
+	s.music.stream = null
+	s.effects.stream = null
+	s.cache.clear()
+	await create_timer(0.25).timeout
 	s.queue_free()
+	await process_frame
 	await process_frame
 	print("Media test failures: ", failures)
 	quit(1 if failures else 0)
