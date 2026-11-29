@@ -21,9 +21,14 @@ func _draw() -> void:
 	var radius: float = minf(size.x,size.y)*0.36
 	var t: float = clampf(elapsed/maxf(duration,0.01),0.0,1.0)
 	var c: Color = tint
-	c.a = 0.40 * (1.0-t*0.65)
+	var envelope: float = sin(PI*clampf(t,0.0,1.0))
+	c.a = 0.20 + 0.30*envelope
 	if mode != "portal":
 		draw_rect(Rect2(Vector2.ZERO,size),Color(0.025,0.035,0.08,0.34*(1.0-t)),true)
+	var halo: Color = tint
+	halo.a = 0.018 * envelope
+	for j in range(4):
+		draw_circle(center,radius*(0.78+float(j)*0.12),halo)
 	for ring in range(3):
 		draw_arc(center,radius*(0.70+ring*0.16+t*0.10),0.0,TAU,64,c,1.5,true)
 	var count: int = 20 if mode == "portal" else particle_count

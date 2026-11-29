@@ -43,7 +43,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 tools/test_import_splash_bundle.py
-          python3 tools/import_splash_bundle.py
+          python3 tools/import_splash_bundle.py --required
           if [ -f astral_splash_v013.zip ]; then
             echo "ASTRAL_SPLASH_ART=1" >> "$GITHUB_ENV"
             echo "Cinematic art: 12 splash arts and 3 rig layers" >> "$GITHUB_STEP_SUMMARY"
@@ -58,6 +58,7 @@ jobs:
           curl -fsSL --retry 3 https://github.com/godotengine/godot-builds/releases/download/4.4.1-stable/Godot_v4.4.1-stable_linux.x86_64.zip -o /tmp/godot.zip
           unzip -q /tmp/godot.zip -d /tmp/godot
           sudo install -m 755 /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 /usr/local/bin/godot
+          python3 tools/generate_brand.py
           python3 tools/generate_audio.py
           godot --headless --path game --editor --import
       - name: Exercise real HTTP API and Godot rules

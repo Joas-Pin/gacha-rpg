@@ -24,6 +24,9 @@ def mix_note(buf, start, duration, midi, amp, voice="bell"):
         if voice == "pad":
             sound = .6*sin(phase) + .24*sin(2*phase) + .13*sin(phase*1.003)
             env = edge * min(1,t/.16)
+        elif voice == "strings":
+            sound = .58*sin(phase)+.22*sin(phase*2.004)+.12*sin(phase*3)+.08*sin(phase*.996)
+            env = edge * min(1,t/.22) * (.88+.12*sin(TAU*4.2*t))
         elif voice == "bass":
             sound = .85*sin(phase)+.15*sin(2*phase)
             env = edge * exp(-t*2.0)
@@ -60,10 +63,14 @@ def track(name, bpm, chords, melody, energetic=False, boss=False):
         at=bar*4*beat
         for note in chord:
             mix_note(buf,at,4*beat,note,.10,"pad")
+            if bar>=4 or boss:
+                mix_note(buf,at,4*beat,note+12,.035,"strings")
         for k in range(4):
             mix_note(buf,at+k*beat,beat*.9,chord[0]-12,.13 if energetic else .07,"bass")
             if energetic:
                 mix_note(buf,at+k*beat,beat*.65,35,.18 if boss else .13,"drum")
+                if k in (1,3):
+                    mix_note(buf,at+k*beat+.5*beat,beat*.35,48,.045,"drum")
             mix_note(buf,at+k*beat+.5*beat,beat*.47,chord[k%len(chord)]+12,.08,"bell")
         for k,note in enumerate(melody[(bar%4)*4:(bar%4)*4+4]):
             if note:

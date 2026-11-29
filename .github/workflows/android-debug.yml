@@ -81,13 +81,15 @@ jobs:
         run: |
           set -euo pipefail
           python3 tools/test_import_splash_bundle.py
-          python3 tools/import_splash_bundle.py
+          python3 tools/import_splash_bundle.py --required
           if [ -f astral_splash_v013.zip ]; then
             echo "ASTRAL_SPLASH_ART=1" >> "$GITHUB_ENV"
             echo "Cinematic art: 12 splash arts and 3 rig layers" >> "$GITHUB_STEP_SUMMARY"
           else
             echo "Cinematic art: pending binary upload; existing art used" >> "$GITHUB_STEP_SUMMARY"
           fi
+      - name: Generate application icon and splash
+        run: python3 tools/generate_brand.py
       - name: Generate original audio
         run: python3 tools/generate_audio.py
       - name: Test and export debug APK
@@ -102,9 +104,12 @@ jobs:
           export GODOT_ANDROID_KEYSTORE_DEBUG_PATH="$HOME/.android/astral-debug.keystore"
           export GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey
           export GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android
-          godot --headless --path game --export-debug Android "$PWD/build/android/astral-debug.apk"
+          godot --headless --path game --export-debug Android "$PWD/build/android/astral-debug.apk" 2>&1 | tee /tmp/android-export.log
+          if grep -E "No project icon specified|SCRIPT ERROR|Parse Error" /tmp/android-export.log; then exit 1; fi
           test -s build/android/astral-debug.apk
           "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify build/android/astral-debug.apk
+          "$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging build/android/astral-debug.apk | tee /tmp/apk-badging.txt
+          grep -q "application-icon-" /tmp/apk-badging.txt
       - uses: actions/upload-artifact@v4
         with:
           name: astral-android-debug
