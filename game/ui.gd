@@ -367,7 +367,7 @@ func _start() -> void:
 		grid.columns = 2
 		grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		col.add_child(grid)
-		var slots: Array[int] = [2, 0, 3, 1] if team == 0 else [0, 2, 1, 3]
+		var slots: Array = [2, 0, 3, 1] if team == 0 else [0, 2, 1, 3]
 		for slot in slots:
 			var id: int = team * 4 + slot
 			var card := VBoxContainer.new()
