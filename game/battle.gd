@@ -3,6 +3,12 @@ extends RefCounted
 const Roster = preload("res://roster.gd")
 const ENERGY_MAX = 2
 const ROUND_LIMIT = 50
+# Stage 1 is onboarding. Region boundaries introduce deliberate difficulty steps.
+const ENEMY_HP = [1.0,1.03,1.06,1.12,1.10,1.13,1.16,1.23,1.20,1.24,1.28,1.35]
+const ENEMY_ATK = [1.0,1.02,1.05,1.10,1.09,1.12,1.16,1.21,1.20,1.24,1.28,1.34]
+
+static func faction_bonus(count: int) -> int:
+	return 20 if count == 4 else (15 if count == 3 else (10 if count == 2 else 0))
 var units: Array[Dictionary] = []
 var round_number: int = 1
 var cursor: int = 0
@@ -42,12 +48,17 @@ func reset(ids: Array[int] = [0, 1, 2, 3], levels: Array[int] = [1, 1, 1, 1], st
 		units.append(hero)
 	for i in range(4):
 		var enemy: Dictionary = Roster.make_unit(Roster.ENEMIES[i], 1, i, stage)
+		enemy["max_hp"] = roundi(enemy["max_hp"] * ENEMY_HP[stage-1])
+		enemy["hp"] = enemy["max_hp"]
+		enemy["atk"] = roundi(enemy["atk"] * ENEMY_ATK[stage-1])
 		if stage % 4 == 0 and i == 0:
 			var boss_index: int = int(stage / 4) - 1
 			enemy["id"] = ["boss_solar","boss_lunar","boss_eclipse"][boss_index]
 			enemy["name"] = ["Chefe: Arconte Solar","Chefe: Guardião Lunar","Chefe: Senhor do Eclipse"][boss_index]
 			enemy["ultimate"] = ["Coroa do meio-dia","Muralha da lua","Eclipse final"][boss_index]
-			enemy["max_hp"] += 35
+			enemy["max_hp"] += 35 + (stage-4)*4
+			if stage >= 8:
+				enemy["energy"] = 1
 			enemy["hp"] = enemy["max_hp"]
 		units.append(enemy)
 	for team in range(2):
@@ -57,9 +68,15 @@ func reset(ids: Array[int] = [0, 1, 2, 3], levels: Array[int] = [1, 1, 1, 1], st
 				continue
 			var count: int = counts[unit["faction"]]
 			if count >= 2:
-				var bonus: float = 0.20 if count == 4 else 0.10
+				var bonus: float = float(faction_bonus(count))/100.0
 				var stat: String = "atk" if unit["faction"] == "Solar" else "def"
 				unit[stat] = ceili(int(unit[stat]) * (1.0 + bonus))
+	# Guarding the front is more effective; casters benefit from a rear position.
+	for unit in units:
+		if unit["role"] == "Guardião" and unit["slot"] < 2:
+			unit["def"] = ceili(int(unit["def"])*1.15)
+		elif unit["role"] in ["Mago","Suporte"] and unit["slot"] >= 2:
+			unit["atk"] = ceili(int(unit["atk"])*1.05)
 	_apply_pairs()
 	_prepare_round()
 	return true
@@ -116,6 +133,13 @@ func _target(source: Dictionary, candidates: Array[int]) -> int:
 				front.append(i)
 		if not front.is_empty():
 			pool = front
+	else:
+		var rear: Array[int] = []
+		for i in pool:
+			if units[i]["slot"] >= 2:
+				rear.append(i)
+		if not rear.is_empty():
+			pool = rear
 	pool.sort_custom(func(a: int, b: int) -> bool:
 		if units[a]["hp"] == units[b]["hp"]:
 			return a < b
@@ -177,7 +201,7 @@ func step() -> bool:
 		var detail: String = _ultimate(source, power, target, heal_target, allies, enemies)
 		report = "%s | ULTIMATE %s: %s" % [source["name"], source["ultimate"], detail]
 	else:
-		var critical: bool = rng.randf() < 0.10
+		var critical: bool = rng.randf() < (0.15 if source["role"] == "Assassino" else 0.10)
 		var damage: int = _damage(target, roundi(power * (1.5 if critical else 1.0)))
 		source["energy"] = mini(ENERGY_MAX, int(source["energy"]) + 1)
 		report = "%s atacou %s: %d de dano%s" % [source["name"], units[target]["name"], damage, " CRÍTICO" if critical else ""]
@@ -196,7 +220,7 @@ func _ultimate(source: Dictionary, power: int, target: int, heal_target: int, al
 		"boss_solar":
 			var total: int = 0
 			for i in enemies:
-				total += _damage(i,power)
+				total += _damage(i,roundi(power*1.10))
 			return "%d dano solar em área" % total
 		"boss_lunar":
 			for i in allies:
@@ -205,7 +229,7 @@ func _ultimate(source: Dictionary, power: int, target: int, heal_target: int, al
 		"boss_eclipse":
 			var total: int = 0
 			for i in enemies:
-				total += _damage(i,power)
+				total += _damage(i,roundi(power*1.10))
 				_status(i,"weakened",2)
 			return "%d dano e enfraquecimento possível" % total
 		"astra":

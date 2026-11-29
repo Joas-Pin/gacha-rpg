@@ -30,7 +30,8 @@ func _run() -> void:
 	var scene = load("res://main.tscn").instantiate()
 	scene.save_path = "user://capture-preview.cfg"
 	scene.muted = true
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(scene.save_path))
+	for suffix in ["",".bak",".tmp"]:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(scene.save_path+suffix))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(scene.save_path + ".settings"))
 	root.add_child(scene)
 	await process_frame
@@ -182,6 +183,7 @@ func _run() -> void:
 		if not await _capture(folder + "/24-battle-" + suffix + ".png"):
 			quit(1)
 			return
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(scene.save_path))
+	for suffix in ["",".bak",".tmp"]:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(scene.save_path+suffix))
 	print("Screenshot capture completed: 28 screens")
 	quit(0)

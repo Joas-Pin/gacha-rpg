@@ -83,6 +83,14 @@ jobs:
           if grep -E 'SCRIPT ERROR|Parse Error|ERROR:' /tmp/balance.log; then exit 1; fi
           python3 tools/summarize_balance.py build/balance/matrix.csv | tee build/balance/summary.md >> "$GITHUB_STEP_SUMMARY"
         shell: bash
+      - name: Exhaustive roster combination audit
+        timeout-minutes: 4
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout --kill-after=10s 200s godot --headless --path game --script res://tests/roster_audit.gd -- "$PWD/build/balance/roster.csv" 2>&1 | tee /tmp/roster.log
+          if grep -E 'SCRIPT ERROR|Parse Error|ERROR:' /tmp/roster.log; then exit 1; fi
+          python3 tools/summarize_roster.py build/balance/roster.csv | tee build/balance/roster-summary.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
           name: balance-audit

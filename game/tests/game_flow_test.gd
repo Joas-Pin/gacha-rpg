@@ -15,7 +15,8 @@ func _run() -> void:
 	var scene = load("res://main.tscn").instantiate()
 	scene.save_path = "user://game-flow-test.cfg"
 	scene.muted = true
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(scene.save_path))
+	for suffix in ["",".bak",".tmp"]:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(scene.save_path+suffix))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(scene.save_path + ".settings"))
 	root.add_child(scene)
 	await process_frame
@@ -125,7 +126,8 @@ func _run() -> void:
 	scene._load_settings()
 	check(scene.reduce_motion and is_equal_approx(scene.sound.music_level,0.25) and is_equal_approx(scene.sound.effects_level,0.4), "Settings persist")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(scene.save_path + ".settings"))
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(scene.save_path))
+	for suffix in ["",".bak",".tmp"]:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(scene.save_path+suffix))
 	scene.queue_free()
 	await process_frame
 	print("Game flow test failures: ", failures)

@@ -33,11 +33,36 @@ func _initialize() -> void:
 	p.reward(1, true)
 	check(p.gems == 100, "First clear crystals not repeated")
 	var path: String = "user://profile-test.cfg"
+	for suffix in ["",".bak",".tmp"]:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(path+suffix))
 	check(p.save(path), "Save succeeds")
 	var q = Profile.new()
 	check(q.load_save(path), "Load succeeds")
 	check(q.heroes == p.heroes and q.gems == p.gems and q.team == p.team and q.cleared == p.cleared, "Roundtrip")
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	var previous_gold: int = p.gold
+	p.gold += 50
+	check(p.save(path), "Second save succeeds")
+	var invalid := ConfigFile.new()
+	invalid.set_value("profile","version",999)
+	check(invalid.save(path) == OK, "Invalid primary fixture")
+	var restored = Profile.new()
+	check(restored.load_save(path) and restored.recovered and restored.gold == previous_gold, "Previous valid save recovered")
+	check(restored.save(path), "Recovered save can be committed")
+	var again = Profile.new()
+	check(again.load_save(path) and not again.recovered and again.gold == previous_gold, "Recovery roundtrip")
+	for suffix in ["",".bak",".tmp"]:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(path+suffix))
+	var economy = Profile.new()
+	economy.gems = 3000
+	economy.rng.seed = 12345
+	for i in range(30):
+		check(not economy.summon().is_empty(), "Summon funded")
+	check(economy.gems == 0 and economy.pity < 30, "Thirty pulls conserve currency")
+	var before: int = economy.gold
+	economy.reward(1,true)
+	economy.reward(1,true)
+	economy.reward(1,false)
+	check(economy.gold == before+65 and economy.gems == 100, "First and repeat reward ledger")
 	var b = Battle.new()
 	check(b.reset([1, 0, 2, 3], [2, 2, 2, 2], 4, [1, 0, 0, 0], [0, 0, 0, 0]), "Campaign battle configured")
 	check(b.units[4]["level"] == 4 and str(b.units[4]["name"]).begins_with("Chefe"), "Boss scaling")
