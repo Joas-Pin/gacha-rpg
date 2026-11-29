@@ -11,6 +11,9 @@ func check(ok: bool, message: String) -> void:
 
 func _run() -> void:
 	var scene = load("res://main.tscn").instantiate()
+	scene.save_path = "user://game-flow-test.cfg"
+	scene.muted = true
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(scene.save_path))
 	root.add_child(scene)
 	await process_frame
 	check(scene.page == "campaign", "Campaign is initial screen")
@@ -40,7 +43,7 @@ func _run() -> void:
 	check(scene.profile.gold == after, "No double reward")
 	scene._campaign()
 	check(scene.page == "campaign", "Return to campaign")
-	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://profile.cfg"))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(scene.save_path))
 	scene.queue_free()
 	await process_frame
 	print("Game flow test failures: ", failures)

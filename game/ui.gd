@@ -5,6 +5,7 @@ const Roster = preload("res://roster.gd")
 const Profile = preload("res://profile.gd")
 var battle = Battle.new()
 var profile = Profile.new()
+var save_path: String = Profile.SAVE_PATH
 var body: VBoxContainer
 var title_label: Label
 var wallet: Label
@@ -31,7 +32,7 @@ var synergy_label: Label
 var start_button: Button
 
 func _ready() -> void:
-	profile.load_save()
+	profile.load_save(save_path)
 	selected_stage = profile.stage
 	theme = Theme.new()
 	theme.default_font_size = 16
@@ -142,7 +143,7 @@ func _wallet() -> void:
 	wallet.text = "Ouro %d  |  Cristais %d" % [profile.gold, profile.gems]
 
 func _persist() -> void:
-	if not profile.save():
+	if not profile.save(save_path):
 		note.text += " | Falha ao salvar neste dispositivo."
 	_wallet()
 
@@ -373,6 +374,7 @@ func _tick() -> void:
 		running = false
 		pause_btn.disabled = true
 		reward_text = profile.reward(battle_stage, battle.outcome == "Vitória")
+		selected_stage = profile.stage
 		note.text = battle.outcome + " | " + reward_text
 		_persist()
 
