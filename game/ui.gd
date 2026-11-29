@@ -369,6 +369,7 @@ func _formation() -> void:
 		body.add_child(line)
 		var pos := _label(line, "Frente %d" % (i+1) if i < 2 else "Retaguarda %d" % (i-1))
 		pos.custom_minimum_size.x = 140
+		formation_pictures.append(_portrait(line,Roster.HEROES[profile.team[i]][0],48))
 		var pick := OptionButton.new()
 		pick.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		pick.custom_minimum_size.y = 42
@@ -539,7 +540,7 @@ func _refresh() -> void:
 		if last.contains("ULTIMATE"):
 			var actor_unit: Dictionary = battle.units[battle.last_actor]
 			_cue("ultimate_solar" if actor_unit["faction"] == "Solar" else "ultimate_lunar")
-			if not reduce_motion and speed == 1 and not muted and active >= 0:
+			if not reduce_motion and speed == 1 and active >= 0:
 				_show_ultimate(actor_unit)
 		elif last.contains("CRÍTICO"):
 			_cue("critical")
