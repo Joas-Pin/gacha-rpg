@@ -32,6 +32,10 @@ func _run() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(scene.save_path))
 	root.add_child(scene)
 	await process_frame
+	if not await _capture(folder + "/00-inicio.png"):
+		quit(1)
+		return
+	scene._campaign()
 	if not await _capture(folder + "/01-campanha.png"):
 		quit(1)
 		return
@@ -43,6 +47,12 @@ func _run() -> void:
 	if not await _capture(folder + "/03-invocacao.png"):
 		quit(1)
 		return
+	scene.profile.pity = 29
+	scene._summon(1)
+	if not await _capture(folder + "/06-revelacao.png"):
+		quit(1)
+		return
+	scene._close_reveal()
 	scene.profile.heroes[4] = {"level":2,"gear":0,"rank":0,"shards":0}
 	scene.profile.heroes[10] = {"level":2,"gear":0,"rank":0,"shards":0}
 	var team: Array[int] = [10, 0, 4, 2]
@@ -59,6 +69,14 @@ func _run() -> void:
 	if not await _capture(folder + "/05-batalha.png"):
 		quit(1)
 		return
+	scene._show_ultimate(scene.battle.units[1])
+	if not await _capture(folder + "/07-ultimate.png"):
+		quit(1)
+		return
+	scene._settings()
+	if not await _capture(folder + "/08-ajustes.png"):
+		quit(1)
+		return
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(scene.save_path))
-	print("Screenshot capture completed: 5 screens")
+	print("Screenshot capture completed: 9 screens")
 	quit(0)

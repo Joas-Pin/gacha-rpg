@@ -14,9 +14,12 @@ func _run() -> void:
 	scene.save_path = "user://game-flow-test.cfg"
 	scene.muted = true
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(scene.save_path))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(scene.save_path + ".settings"))
 	root.add_child(scene)
 	await process_frame
-	check(scene.page == "campaign", "Campaign is initial screen")
+	check(scene.page == "home", "Home is initial screen")
+	scene._campaign()
+	check(scene.page == "campaign", "Campaign opens")
 	scene._collection()
 	check(scene.page == "collection", "Collection screen")
 	var old_level: int = scene.profile.heroes[0]["level"]
@@ -26,6 +29,11 @@ func _run() -> void:
 	var gems: int = scene.profile.gems
 	scene._summon(1)
 	check(scene.profile.gems == gems - 100, "UI summon charges crystals")
+	check(is_instance_valid(scene.reveal) and scene.last_reveal_ids.size() == 1, "Summon reveals result")
+	scene._summon(1)
+	check(scene.profile.gems == gems - 100, "Reveal prevents duplicate charge")
+	scene._close_reveal()
+	check(not is_instance_valid(scene.reveal), "Reveal dismisses")
 	scene._choose_stage(1)
 	check(scene.page == "formation" and scene.picks.size() == 4, "Formation screen")
 	for i in range(4):
@@ -43,6 +51,16 @@ func _run() -> void:
 	check(scene.profile.gold == after, "No double reward")
 	scene._campaign()
 	check(scene.page == "campaign", "Return to campaign")
+	scene._settings()
+	check(scene.page == "settings", "Settings open")
+	scene._set_motion(true)
+	scene._music_volume(25.0)
+	scene._effects_volume(40.0)
+	scene.reduce_motion = false
+	scene.sound.set_levels(1.0,1.0)
+	scene._load_settings()
+	check(scene.reduce_motion and is_equal_approx(scene.sound.music_level,0.25) and is_equal_approx(scene.sound.effects_level,0.4), "Settings persist")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(scene.save_path + ".settings"))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(scene.save_path))
 	scene.queue_free()
 	await process_frame
