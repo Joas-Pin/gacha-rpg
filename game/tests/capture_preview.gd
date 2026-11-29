@@ -49,6 +49,7 @@ func _run() -> void:
 		return
 	scene.profile.pity = 29
 	scene._summon(1)
+	await create_timer(0.5).timeout
 	if not await _capture(folder + "/06-revelacao.png"):
 		quit(1)
 		return
@@ -77,10 +78,24 @@ func _run() -> void:
 	if not await _capture(folder + "/07-ultimate.png"):
 		quit(1)
 		return
+	scene.profile.cleared = 12
+	scene.profile.stage = 12
+	scene._choose_stage(8)
+	scene._start()
+	scene.timer.stop()
+	if not await _capture(folder + "/10-santuario-lunar.png"):
+		quit(1)
+		return
+	scene._choose_stage(12)
+	scene._start()
+	scene.timer.stop()
+	if not await _capture(folder + "/11-abismo-eclipse.png"):
+		quit(1)
+		return
 	scene._settings()
 	if not await _capture(folder + "/08-ajustes.png"):
 		quit(1)
 		return
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(scene.save_path))
-	print("Screenshot capture completed: 10 screens")
+	print("Screenshot capture completed: 12 screens")
 	quit(0)

@@ -29,6 +29,10 @@ var battle_stage: int = 1
 var reward_text: String = ""
 var sound: Node
 var backdrop: TextureRect
+var scrim: ColorRect
+var nav_buttons: Dictionary = {}
+var gold_label: Label
+var crystal_label: Label
 var reveal: PanelContainer
 var cutin: PanelContainer
 var formation_pictures: Array[TextureRect] = []
@@ -62,6 +66,17 @@ func _ready() -> void:
 			color = Color("#222939")
 		theme.set_stylebox(state, "Button", _style(color, Color("#B3955D"), 8))
 	theme.set_color("font_color", "Label", Color("#F4F1E9"))
+	theme.set_color("font_outline_color", "Label", Color("#0B1020"))
+	theme.set_constant("outline_size", "Label", 3)
+	theme.set_color("default_color", "RichTextLabel", Color("#F4F1E9"))
+	theme.set_color("font_outline_color", "RichTextLabel", Color("#0B1020"))
+	theme.set_constant("outline_size", "RichTextLabel", 3)
+	theme.set_color("font_color", "Button", Color("#F4F1E9"))
+	theme.set_color("font_disabled_color", "Button", Color("#B1BED2"))
+	for state in ["normal", "hover", "pressed", "disabled", "focus"]:
+		theme.set_stylebox(state, "OptionButton", theme.get_stylebox(state, "Button"))
+	theme.set_color("font_color", "OptionButton", Color("#F4F1E9"))
+	theme.set_stylebox("panel", "PopupMenu", _style(Color("#101A2C"),Color("#B3955D"),8))
 	theme.set_stylebox("background", "ProgressBar", _style(Color("#172536"), Color("#263b4e"), 3))
 	theme.set_stylebox("fill", "ProgressBar", _style(Color("#51d3ac"), Color("#51d3ac"), 3))
 	backdrop = TextureRect.new()
@@ -71,6 +86,11 @@ func _ready() -> void:
 	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(backdrop)
+	scrim = ColorRect.new()
+	scrim.color = Color("#0B102055")
+	scrim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	scrim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(scrim)
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	for side in ["left","right","top","bottom"]:
@@ -79,26 +99,46 @@ func _ready() -> void:
 	var root := VBoxContainer.new()
 	root.add_theme_constant_override("separation", 8)
 	margin.add_child(root)
+	var header_panel := PanelContainer.new()
+	header_panel.add_theme_stylebox_override("panel", _style(Color("#0B1020F5"),Color("#91784C"),8))
+	root.add_child(header_panel)
 	var header := HBoxContainer.new()
-	root.add_child(header)
-	title_label = _label(header, "ASTRAL • crônicas", 25)
+	header.add_theme_constant_override("separation", 8)
+	header_panel.add_child(header)
+	var emblem := TextureRect.new()
+	emblem.texture = preload("res://assets/brand/emblem.svg")
+	emblem.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	emblem.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	emblem.custom_minimum_size = Vector2(34,34)
+	header.add_child(emblem)
+	title_label = _label(header, "ASTRAL • crônicas", 22)
+	title_label.clip_text = true
 	title_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	wallet = _label(header, "", 17)
+	wallet = _label(header, "", 15)
+	wallet.hide()
+	gold_label = _label(header,"",15)
+	gold_label.add_theme_color_override("font_color",Color("#F4C66B"))
+	crystal_label = _label(header,"",15)
+	crystal_label.add_theme_color_override("font_color",Color("#D2BCFF"))
 	nav = HBoxContainer.new()
+	nav.add_theme_constant_override("separation",4)
 	root.add_child(nav)
-	_button(nav, "Início", _home)
-	_button(nav, "Campanha", _campaign)
-	_button(nav, "Heróis", _collection)
-	_button(nav, "Invocar", _summon_page)
-	_button(nav, "Formação", _formation)
+	_nav_button("home","Início",_home)
+	_nav_button("campaign","Campanha",_campaign)
+	_nav_button("collection","Heróis",_collection)
+	_nav_button("summon","Invocar",_summon_page)
+	_nav_button("formation","Formação",_formation)
 	music_button = _button(nav, "Música", _toggle_music)
 	effects_button = _button(nav, "Efeitos", _toggle_audio)
-	_button(nav, "Ajustes", _settings)
+	_nav_button("settings","Ajustes",_settings)
 	body = VBoxContainer.new()
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	body.add_theme_constant_override("separation", 7)
 	root.add_child(body)
-	note = _label(root, "", 14)
+	var footer := PanelContainer.new()
+	footer.add_theme_stylebox_override("panel",_style(Color("#0B1020F0"),Color("#43536C"),6))
+	root.add_child(footer)
+	note = _label(footer, "", 14)
 	note.clip_text = true
 	timer = Timer.new()
 	timer.timeout.connect(_tick)
@@ -137,6 +177,14 @@ func _button(parent: Container, value: String, callback: Callable) -> Button:
 	parent.add_child(b)
 	return b
 
+func _nav_button(key: String, value: String, action: Callable) -> void:
+	nav_buttons[key] = _button(nav,value,action)
+
+func _accent(button: Button, tint: Color) -> void:
+	button.add_theme_stylebox_override("normal",_style(Color("#24344E"),tint,8))
+	button.add_theme_stylebox_override("hover",_style(Color("#384A66"),tint,8))
+	button.add_theme_stylebox_override("pressed",_style(Color("#39465B"),tint,8))
+
 func _panel(parent: Container) -> VBoxContainer:
 	var panel := PanelContainer.new()
 	panel.add_theme_stylebox_override("panel", _style(Color("#172139E8"), Color("#766546"), 9))
@@ -154,7 +202,15 @@ func _screen(name: String, heading: String) -> void:
 	_close_reveal()
 	_clear_cutin()
 	page = name
+	scrim.color = Color("#0B102058") if page == "battle" else Color("#0B102077")
 	nav.visible = page != "battle"
+	for key in nav_buttons:
+		var btn: Button = nav_buttons[key]
+		if key == name:
+			_accent(btn,Color("#F4C66B"))
+		else:
+			for state in ["normal","hover","pressed"]:
+				btn.remove_theme_stylebox_override(state)
 	backdrop.texture = Art.background(battle_stage if page == "battle" else selected_stage) if page in ["battle","campaign","formation"] else preload("res://assets/celestial.svg")
 	for child in body.get_children():
 		body.remove_child(child)
@@ -163,11 +219,13 @@ func _screen(name: String, heading: String) -> void:
 	title_label.add_theme_color_override("font_color", Color("#F4C66B"))
 	if sound != null and not muted:
 		sound.select_music("boss" if name == "battle" and battle_stage % 4 == 0 else ("battle" if name == "battle" else ("summon" if name == "summon" else ("campaign" if name == "campaign" else "menu"))))
-	note.text = ""
+	note.text = "Astral: Crônicas  |  Auto-battle RPG"
 	_wallet()
 
 func _wallet() -> void:
 	wallet.text = "Ouro %d  |  Cristais %d" % [profile.gold, profile.gems]
+	gold_label.text = "Ouro %d" % profile.gold
+	crystal_label.text = "Cristais %d" % profile.gems
 
 func _persist() -> void:
 	if not profile.save(save_path):
@@ -180,6 +238,8 @@ func _home() -> void:
 	line.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	body.add_child(line)
 	var art := _panel(line)
+	var hero_panel := art.get_parent() as PanelContainer
+	hero_panel.add_theme_stylebox_override("panel",_style(Color("#0B102055"),Color("#B3955D"),12))
 	var trio := HBoxContainer.new()
 	trio.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	art.add_child(trio)
@@ -187,35 +247,43 @@ func _home() -> void:
 		var p := _portrait(trio,id,115)
 		p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		p.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	var logo := _label(art, "A S T R A L", 32)
+	var logo := _label(art, "A S T R A L", 36)
 	logo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	logo.modulate = Color("#F4C66B")
 	var subtitle := _label(art, "C R Ô N I C A S", 18)
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var menu := _panel(line)
-	_label(menu,"Viajante, as estrelas aguardam.",20)
+	menu.alignment = BoxContainer.ALIGNMENT_CENTER
+	_label(menu,"Viajante, as estrelas aguardam.",22)
 	_label(menu,"Campanha: %d/12  •  Heróis: %d/12" % [profile.cleared,profile.heroes.size()],15)
-	_button(menu,"Continuar jornada",_campaign)
+	_accent(_button(menu,"Continuar jornada",_campaign),Color("#F4C66B"))
 	_button(menu,"Portal das constelações",_summon_page)
 	_button(menu,"Coleção de heróis",_collection)
 	_button(menu,"Organizar formação",_formation)
 
 func _campaign() -> void:
 	_screen("campaign", "Campanha")
-	_label(body, Art.LOCATIONS[Art.location(selected_stage)] + "  •  Jornada dos fragmentos", 19)
-	var grid := GridContainer.new()
-	grid.columns = 4
-	grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	body.add_child(grid)
-	for i in range(1, 13):
-		var tag: String = "CHEFE" if i % 4 == 0 else Art.LOCATIONS[Art.location(i)]
-		var mark: String = " ✓" if i <= profile.cleared else (" 🔒" if i > profile.stage else "")
-		var b := _button(grid, "%02d%s\n%s" % [i, mark, tag], _choose_stage.bind(i))
-		b.add_theme_font_size_override("font_size", 13)
-		b.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		b.disabled = i > profile.stage
-	_label(body, "Vitória: ouro. Primeira vitória: +100 cristais e próxima fase.", 15)
-	_button(body, "Formação para fase %d" % selected_stage, _formation)
+	var regions := HBoxContainer.new()
+	regions.add_theme_constant_override("separation",8)
+	regions.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	body.add_child(regions)
+	for region in range(3):
+		var column := _panel(regions)
+		var tint: Color = [Color("#F4C66B"),Color("#B39AF3"),Color("#E278AC")][region]
+		var heading := _label(column,Art.LOCATIONS[region],18)
+		heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		heading.add_theme_color_override("font_color",tint)
+		for i in range(region*4+1,region*4+5):
+			var state: String = "Concluída" if i <= profile.cleared else ("Bloqueada" if i > profile.stage else "Disponível")
+			var label: String = "%02d  %s  |  %s" % [i,"CHEFE" if i % 4 == 0 else "Fase",state]
+			var b := _button(column,label,_choose_stage.bind(i))
+			b.add_theme_font_size_override("font_size",15)
+			b.size_flags_vertical = Control.SIZE_EXPAND_FILL
+			b.disabled = i > profile.stage
+			if not b.disabled:
+				_accent(b,tint)
+	_accent(_button(body,"Formação para fase %d" % selected_stage,_formation),Color("#F4C66B"))
+	note.text = "Vitória: ouro. Primeira vitória: +100 cristais e próxima fase."
 	if profile.cleared == 12:
 		note.text = "Campanha concluída! Repita fases para melhorar seus heróis."
 
@@ -242,21 +310,23 @@ func _collection() -> void:
 	var detail := _panel(line)
 	var grid := GridContainer.new()
 	grid.columns = 3
+	grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	list.add_child(grid)
 	for id in range(Roster.HEROES.size()):
 		var h: Array = Roster.HEROES[id]
-		var b := _button(grid, "%s\n%s" % [h[1], Roster.RARITY[id]], _select_hero.bind(id))
+		var b := _button(grid, "%s\n%s%s" % [h[1], Roster.RARITY[id], "" if profile.owns(id) else " • Bloq."], _select_hero.bind(id))
 		b.icon = Art.texture(h[0])
 		b.expand_icon = true
-		b.custom_minimum_size = Vector2(103,57)
+		b.custom_minimum_size = Vector2(112,65)
+		b.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		b.add_theme_font_size_override("font_size", 13)
 		b.add_theme_color_override("font_color", _rarity_color(Roster.RARITY[id]))
-		b.modulate = Color.WHITE if profile.owns(id) else Color("#9babc4")
+		_accent(b,_rarity_color(Roster.RARITY[id]) if id == collection_id else Color("#43536C"))
 	_label(list, "%d / %d heróis obtidos" % [profile.heroes.size(), Roster.HEROES.size()])
 	var hero: Array = Roster.HEROES[collection_id]
 	var info := HBoxContainer.new()
 	detail.add_child(info)
-	_portrait(info, hero[0], 136)
+	_portrait(info, hero[0], 145)
 	var text := VBoxContainer.new()
 	info.add_child(text)
 	var hero_title := _label(text, "%s  •  %s" % [hero[1], Roster.RARITY[collection_id]], 22)
@@ -294,7 +364,9 @@ func _summon_page() -> void:
 	showcase.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	body.add_child(showcase)
 	var hero_panel := _panel(showcase)
-	_portrait(hero_panel, "helios", 176)
+	var featured_art := _portrait(hero_panel, "helios", 176)
+	featured_art.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	featured_art.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var featured := _label(hero_panel, "HELIOS • SSR", 21)
 	featured.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	featured.modulate = _rarity_color("SSR")
@@ -303,9 +375,17 @@ func _summon_page() -> void:
 	_label(panel, "R 70%   •   SR 25%   •   SSR 5%", 18)
 	_label(panel, "Garantia SSR na 30ª tentativa.", 15)
 	_label(panel, "Garantia: %d / 30 • Duplicatas: fragmentos." % profile.pity, 15)
+	var pity_bar := ProgressBar.new()
+	pity_bar.max_value = 30
+	pity_bar.value = profile.pity
+	pity_bar.show_percentage = false
+	pity_bar.custom_minimum_size.y = 9
+	pity_bar.add_theme_stylebox_override("fill",_style(Color("#F2CB71"),Color("#F2CB71"),3))
+	panel.add_child(pity_bar)
 	_label(panel, "Somente cristais obtidos no jogo.", 15)
 	var b := _button(panel, "Invocar 1 | 100 cristais", _summon.bind(1))
 	b.disabled = profile.gems < 100
+	_accent(b,Color("#F4C66B"))
 	var ten := _button(panel, "Invocar 10 | 1000 cristais", _summon.bind(10))
 	ten.disabled = profile.gems < 1000
 
@@ -333,7 +413,7 @@ func _show_reveal(id: int, results: Array[String]) -> void:
 	reveal = PanelContainer.new()
 	add_child(reveal)
 	reveal.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	reveal.add_theme_stylebox_override("panel",_style(Color("#0B1020F5"),_rarity_color(Roster.RARITY[id]),12))
+	reveal.add_theme_stylebox_override("panel",_style(Color("#0B1020"),_rarity_color(Roster.RARITY[id]),12))
 	var column := VBoxContainer.new()
 	column.alignment = BoxContainer.ALIGNMENT_CENTER
 	column.add_theme_constant_override("separation",8)
@@ -341,7 +421,7 @@ func _show_reveal(id: int, results: Array[String]) -> void:
 	var top := _label(column,"PORTAL  •  " + Roster.RARITY[id],22)
 	top.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	top.modulate = _rarity_color(Roster.RARITY[id])
-	var picture := _portrait(column,Roster.HEROES[id][0],190)
+	var picture := _portrait(column,Roster.HEROES[id][0],210)
 	picture.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	picture.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var name_label := _label(column,str(Roster.HEROES[id][1]),30)
@@ -354,10 +434,10 @@ func _show_reveal(id: int, results: Array[String]) -> void:
 		var line := _label(grid,result,14)
 		line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_button(column,"Continuar",_close_reveal)
+	_accent(_button(column,"Continuar",_close_reveal),_rarity_color(Roster.RARITY[id]))
 	if not reduce_motion:
-		picture.modulate.a = 0.0
-		picture.create_tween().tween_property(picture,"modulate:a",1.0,0.45)
+		picture.modulate.a = 0.45
+		picture.create_tween().tween_property(picture,"modulate:a",1.0,0.35)
 
 func _close_reveal() -> void:
 	if is_instance_valid(reveal):
@@ -369,9 +449,11 @@ func _formation() -> void:
 	_screen("formation", "Formação • fase %d" % selected_stage)
 	picks.clear()
 	formation_pictures.clear()
+	var roster_panel := _panel(body)
 	for i in range(4):
 		var line := HBoxContainer.new()
-		body.add_child(line)
+		roster_panel.add_child(line)
+		line.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		var pos := _label(line, "Frente %d" % (i+1) if i < 2 else "Retaguarda %d" % (i-1))
 		pos.custom_minimum_size.x = 140
 		formation_pictures.append(_portrait(line,Roster.HEROES[profile.team[i]][0],48))
@@ -387,8 +469,10 @@ func _formation() -> void:
 		line.add_child(pick)
 		picks.append(pick)
 		pick.item_selected.connect(_formation_changed)
-	synergy_label = _label(body, "", 15)
+	synergy_label = _label(roster_panel, "", 15)
+	synergy_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	start_button = _button(body, "Iniciar batalha automática", _start)
+	_accent(start_button,Color("#F4C66B"))
 	_formation_changed(0)
 
 func _ids() -> Array[int]:
@@ -455,7 +539,7 @@ func _start() -> void:
 	for team in range(2):
 		var col := _panel(arena)
 		var arena_panel := col.get_parent() as PanelContainer
-		arena_panel.add_theme_stylebox_override("panel",_style(Color("#0B102080"),Color("#B3955D66"),9))
+		arena_panel.add_theme_stylebox_override("panel",_style(Color("#0B1020BD"),Color("#B3955D99"),9))
 		var team_title := _label(col, "ALIANÇA" if team == 0 else "INIMIGOS", 17)
 		team_title.modulate = Color("#F4C66B") if team == 0 else Color("#B39AF3")
 		var grid := GridContainer.new()
@@ -488,7 +572,7 @@ func _start() -> void:
 			holder.add_child(visual)
 			visual.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 			fx_slots[id] = visual
-			var label := _label(card, "", 13)
+			var label := _label(card, "", 14)
 			label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			label.clip_text = true
 			labels[id] = label
@@ -507,7 +591,10 @@ func _start() -> void:
 	battle_log = RichTextLabel.new()
 	battle_log.custom_minimum_size.y = 30
 	battle_log.fit_content = false
-	body.add_child(battle_log)
+	var log_panel := PanelContainer.new()
+	log_panel.add_theme_stylebox_override("panel",_style(Color("#0B1020F5"),Color("#43536C"),6))
+	body.add_child(log_panel)
+	log_panel.add_child(battle_log)
 	var controls := HBoxContainer.new()
 	body.add_child(controls)
 	pause_btn = _button(controls, "Pausar", _pause)
@@ -703,14 +790,14 @@ func _show_ultimate(unit: Dictionary) -> void:
 	cutin = PanelContainer.new()
 	cutin.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(cutin)
-	cutin.position = Vector2(290, 45)
-	cutin.size = Vector2(380, 96)
+	cutin.position = Vector2(190, 50)
+	cutin.size = Vector2(580, 112)
 	var tint: Color = Color("#F4C66B") if unit["faction"] == "Solar" else Color("#B39AF3")
 	cutin.add_theme_stylebox_override("panel",_style(Color("#0B1020F2"),tint,10))
 	var line := HBoxContainer.new()
 	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	cutin.add_child(line)
-	_portrait(line,unit["id"],70)
+	_portrait(line,unit["id"],92)
 	var col := VBoxContainer.new()
 	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	line.add_child(col)
@@ -732,7 +819,7 @@ func _show_ultimate(unit: Dictionary) -> void:
 
 func _show_result() -> void:
 	_clear_cutin()
-	var result := _label(body,battle.outcome.to_upper() + "  •  " + reward_text,18)
+	var result := _label(_panel(body),battle.outcome.to_upper() + "  •  " + reward_text,18)
 	result.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	result.modulate = Color("#F4C66B") if battle.outcome == "Vitória" else Color("#B39AF3")
 
