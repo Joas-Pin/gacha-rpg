@@ -38,3 +38,11 @@ static func splash(id: String) -> Texture2D:
 	if has_splash(id):
 		return load("res://assets/splash/%s.webp" % id) as Texture2D
 	return texture(id)
+
+static func relic(index: int) -> Texture2D:
+	return load("res://assets/relics/%d.svg" % index) as Texture2D
+
+static func challenge_background(mode: String, stage: int) -> Texture2D:
+	if mode in ["tower","survival","boss"]:
+		return load("res://assets/scenes/%s.svg" % mode) as Texture2D
+	return background(stage)

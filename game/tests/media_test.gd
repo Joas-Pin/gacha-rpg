@@ -52,10 +52,16 @@ func _run() -> void:
 		for part in Rig.PARTS:
 			var layer := load("res://assets/rig/astra_%s.webp" % part) as Texture2D
 			check(layer != null and layer.get_size() == Vector2(512,623), "Aligned rig layer " + part)
+	for i in range(6):
+		var icon: Texture2D = Art.relic(i)
+		check(icon != null and icon.get_size() == Vector2(96,96),"Relic illustration")
+	for mode in ["tower","survival","boss"]:
+		var stage_art: Texture2D = Art.challenge_background(mode,12)
+		check(stage_art != null and stage_art.get_size() == Vector2(960,540),"Challenge backdrop")
 	var s = Sound.new()
 	root.add_child(s)
 	await process_frame
-	for theme in ["menu","battle","boss","summon","campaign"]:
+	for theme in ["menu","battle","boss","summon","campaign","chronicle"]:
 		var stream: AudioStreamWAV = s._load_audio("music_" + theme)
 		check(stream != null and stream.get_length() > 14.0 and stream.stereo, "Music " + theme)
 	for cue in ["click","hit","critical","upgrade","summon_r","summon_sr","summon_ssr","ultimate_solar","ultimate_lunar","victory","defeat","heal","shield","burn","dash","cast","guard","support","boss_intro"]:

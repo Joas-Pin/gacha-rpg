@@ -42,6 +42,14 @@ func _run() -> void:
 	if not await _capture(folder + "/01-campanha.png"):
 		quit(1)
 		return
+	scene._open_chronicle()
+	if not await _capture(folder + "/38-cronicas.png"):
+		quit(1)
+		return
+	scene._lore_move(1)
+	if not await _capture(folder + "/39-dialogo.png"):
+		quit(1)
+		return
 	scene._collection()
 	if not await _capture(folder + "/02-colecao.png"):
 		quit(1)
@@ -58,6 +66,10 @@ func _run() -> void:
 		quit(1)
 		return
 	scene._close_gallery()
+	scene._hero_story()
+	if not await _capture(folder + "/40-historia-heroi.png"):
+		quit(1)
+		return
 	scene._set_filter(3)
 	if not await _capture(folder + "/18-filtro-lunar.png"):
 		quit(1)
@@ -181,6 +193,14 @@ func _run() -> void:
 		quit(1)
 		return
 	scene._leave_battle()
+	scene._choose_challenge("boss",3)
+	scene._start()
+	scene.timer.stop()
+	scene._clear_cutin()
+	if not await _capture(folder + "/41-provacao.png"):
+		quit(1)
+		return
+	scene._leave_battle()
 	scene._missions()
 	if not await _capture(folder + "/28-missoes.png"):
 		quit(1)
@@ -233,5 +253,5 @@ func _run() -> void:
 			return
 	for suffix in ["",".bak",".tmp"]:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(scene.save_path+suffix))
-	print("Screenshot capture completed: 38 screens")
+	print("Screenshot capture completed: 42 screens")
 	quit(0)
