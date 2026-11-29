@@ -7,35 +7,53 @@ func check(condition: bool, message: String) -> void:
 		failures += 1
 		push_error(message)
 
-func _initialize() -> void:
-	var battle = Battle.new()
-	battle.reset()
-	check(battle.units.size() == 8, "Eight combatants")
-	check(battle.actor() == 2, "Fastest acts first")
-	check(not battle.act(0), "Friendly fire rejected")
-	check(not battle.act(4, true), "Skill requires energy")
-	check(battle.actor() == 2, "Invalid action does not consume turn")
-	var hp: int = battle.units[4]["hp"]
-	check(battle.act(4), "Basic attack succeeds")
-	check(battle.units[4]["hp"] == hp - 14, "Damage subtracts defense")
-	check(battle.units[2]["energy"] == 1, "Basic attack builds energy")
+func simulate(battle: RefCounted) -> Array[String]:
 	var steps: int = 0
-	while battle.actor() >= 0 and steps < 250:
-		var a: int = battle.actor()
-		var ok: bool
-		if battle.units[a]["team"] == 1:
-			ok = battle.enemy_act()
-		else:
-			var targets: Array[int] = battle.targets()
-			ok = battle.act(targets[0], battle.units[a]["energy"] >= 2)
-		check(ok, "Legal action succeeds")
+	while battle.actor() >= 0 and steps < 400:
+		check(battle.step(), "Automatic action succeeds")
 		for unit in battle.units:
 			check(unit["hp"] >= 0 and unit["hp"] <= unit["max_hp"], "HP bounds")
+			check(unit["energy"] >= 0 and unit["energy"] <= 2, "Energy bounds")
+			check(unit["shield"] >= 0, "Shield nonnegative")
 		steps += 1
 	check(not battle.outcome.is_empty(), "Battle terminates")
-	check(battle.actor() == -1, "No actor after completion")
-	check(not battle.act(4), "No actions after completion")
+	check(not battle.step(), "No turns after end")
+	return battle.history.duplicate()
+
+func _initialize() -> void:
+	var battle = Battle.new()
+	check(battle.reset(), "Default valid")
+	check(battle.units.size() == 8, "Eight combatants")
+	check(battle.actor() == 2, "Fastest acts first")
+	check(not battle.reset([0, 0, 2, 3]), "Duplicate rejected")
+	check(not battle.reset([0, 1, 2, 3], [0, 1, 1, 1]), "Invalid level rejected")
+	check(battle.units[0]["atk"] == 30, "Two Solar allies increase attack")
+	check(battle.units[2]["def"] == 5, "Two Lunar allies increase defense")
+	check(battle.step(), "First action automatic")
+	check(battle.units[2]["energy"] == 1, "Energy gained")
+	check(battle.units[5]["hp"] < battle.units[5]["max_hp"], "Basic targets weaker front enemy")
 	battle.reset()
-	check(battle.outcome.is_empty() and battle.actor() == 2 and battle.history.is_empty(), "Reset clears state")
+	var first: Array[String] = simulate(battle)
+	check(first.any(func(event: String) -> bool: return event.contains("ULTIMATE")), "Ultimate automatically activated")
+	battle.reset()
+	check(first == simulate(battle), "Same composition gives deterministic result")
+	battle.reset([0, 1, 5, 6], [1, 1, 1, 1])
+	check(battle.units[0]["atk"] == 33, "Four Solar allies stronger faction bonus")
+	var alternate: Array[String] = simulate(battle)
+	check(first != alternate, "Composition changes combat")
+	battle.reset([0, 1, 2, 3], [5, 5, 5, 5])
+	check(battle.units[0]["max_hp"] == 147, "Levels increase stats")
+	simulate(battle)
+	check(battle.outcome == "Vitória", "Overleveled party wins reference encounter")
+	battle.reset()
+	battle.units[2]["energy"] = 2
+	battle.units[0]["hp"] = 20
+	battle.step()
+	check(battle.units[0]["hp"] > 20, "Support ultimate heals injured ally")
+	battle.reset([4, 1, 2, 3])
+	battle.step()
+	check(battle.units[5]["hp"] < 85, "Assassin finds weakest enemy")
+	battle.reset([1, 0, 2, 3])
+	check(battle.units[0]["id"] == "kael" and battle.units[0]["slot"] == 0, "Formation order preserved")
 	print("Battle test failures: ", failures)
 	quit(1 if failures else 0)
