@@ -30,6 +30,8 @@ jobs:
           unzip -q /tmp/templates.zip -d /tmp/godot-templates
           cp /tmp/godot-templates/templates/web*.zip "$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable/"
           godot --version
+      - name: Generate original audio
+        run: python3 tools/generate_audio.py
       - name: Import project
         run: godot --headless --path game --editor --import
       - name: Battle rules tests
@@ -38,6 +40,8 @@ jobs:
         run: godot --headless --path game --script res://tests/profile_test.gd
       - name: End-to-end game flow
         run: godot --headless --path game --script res://tests/game_flow_test.gd
+      - name: Media tests
+        run: godot --headless --path game --script res://tests/media_test.gd
       - name: Smoke test main scene
         shell: bash
         run: |

@@ -52,6 +52,8 @@ jobs:
           mkdir -p "$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
           cp /tmp/godot-templates/templates/android_debug.apk "$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable/"
           cp /tmp/godot-templates/templates/android_release.apk "$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable/"
+      - name: Generate original audio
+        run: python3 tools/generate_audio.py
       - name: Test and export debug APK
         shell: bash
         run: |
@@ -59,6 +61,7 @@ jobs:
           godot --headless --path game --editor --import
           godot --headless --path game --script res://tests/battle_test.gd
           godot --headless --path game --script res://tests/profile_test.gd
+          godot --headless --path game --script res://tests/media_test.gd
           mkdir -p build/android
           export GODOT_ANDROID_KEYSTORE_DEBUG_PATH="$HOME/.android/astral-debug.keystore"
           export GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey
