@@ -51,6 +51,12 @@ func _run() -> void:
 		quit(1)
 		return
 	scene._close_gallery()
+	scene._select_hero(11)
+	scene._open_gallery()
+	if not await _capture(folder + "/20-umbra-splash.png"):
+		quit(1)
+		return
+	scene._close_gallery()
 	scene._set_filter(3)
 	if not await _capture(folder + "/18-filtro-lunar.png"):
 		quit(1)
@@ -87,6 +93,12 @@ func _run() -> void:
 	scene._start()
 	scene.timer.stop()
 	if not await _capture(folder + "/05-batalha.png"):
+		quit(1)
+		return
+	var rig = scene.portraits[1].get_node_or_null("AstraRig")
+	if is_instance_valid(rig):
+		rig.pose(1.5,-2.0)
+	if not await _capture(folder + "/21-astra-rig.png"):
 		quit(1)
 		return
 	scene._tick()
@@ -146,5 +158,5 @@ func _run() -> void:
 		quit(1)
 		return
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(scene.save_path))
-	print("Screenshot capture completed: 20 screens")
+	print("Screenshot capture completed: 22 screens")
 	quit(0)

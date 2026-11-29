@@ -70,6 +70,13 @@ func _run() -> void:
 		check(scene.stage_slots[i].get_parent() == scene.battle_arena and scene.portraits[i].material is ShaderMaterial, "Shared stage and sprite shader")
 		check(Rect2(Vector2.ZERO,Vector2.ONE).encloses(Arena.slot_rect(i)), "Normalized arena slot")
 	check(Style.SIGNATURES.size() == 19 and Style.for_id("astra")[0] != Style.for_id("nyx")[0], "Unique visual profiles")
+	var rig = scene.portraits[1].get_node_or_null("AstraRig")
+	if OS.get_environment("ASTRAL_SPLASH_ART") == "1":
+		check(is_instance_valid(rig), "Pilot rig in default formation")
+		if is_instance_valid(rig):
+			rig.pose(1.0,-2.0)
+			check(is_equal_approx(rig.layers["hair"].rotation_degrees,1.0) and is_equal_approx(rig.layers["lance"].rotation_degrees,-2.0), "Independent layer rotations")
+	check(scene._ultimate_cue({"id":"astra","faction":"Solar"}) == "ultimate_astra", "Individual audio signature")
 	scene._tick()
 	check(scene.battle.history.size() == 1, "Visual effects do not add turns")
 	scene._show_ultimate(scene.battle.units[0])
@@ -84,6 +91,8 @@ func _run() -> void:
 	scene.timer.stop()
 	scene._set_motion(true)
 	check(scene.reduce_motion and not is_instance_valid(scene.cinematic_layer), "Reduced motion in battle")
+	if is_instance_valid(rig):
+		check(is_zero_approx(rig.hair_angle) and is_zero_approx(rig.lance_angle), "Reduced motion resets pilot rig")
 	for p in scene.portraits:
 		check(is_zero_approx(float(p.material.get_shader_parameter("motion"))), "Warp disabled with reduced motion")
 	for fx in scene.fx_slots:
