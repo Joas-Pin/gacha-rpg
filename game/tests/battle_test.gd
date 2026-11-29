@@ -62,5 +62,10 @@ func _initialize() -> void:
 	check(front_def > battle.units[2]["def"], "Guardian benefits from front position")
 	battle.reset([1,0,2,3],[12,12,12,12],12)
 	check(battle.units[4]["energy"] == 1 and battle.units[4]["max_hp"] > 300, "Final boss starts charged and reinforced")
+	var carry: Array[int] = [0,30,40,50]
+	var bonds: Array[int] = [0,4,8,12]
+	check(battle.reset([1,0,2,3],[12,12,12,12],8,[0,0,0,0],[0,0,0,0],42,[],{"hp":1.2,"atk":1.1},carry,bonds),"Endgame combat configured")
+	check(battle.units[0]["hp"] == 0 and battle.units[1]["hp"] == 30 and not battle.order.has(0),"Survival carries HP and fallen heroes")
+	check(battle.units[1]["shield"] >= 4,"Affinity shield applied")
 	print("Battle test failures: ", failures)
 	quit(1 if failures else 0)

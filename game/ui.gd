@@ -4,6 +4,7 @@ const Battle = preload("res://battle.gd")
 const Roster = preload("res://roster.gd")
 const Profile = preload("res://profile.gd")
 const Progression = preload("res://progression.gd")
+const Endgame = preload("res://endgame.gd")
 const Sound = preload("res://sound.gd")
 const Art = preload("res://art.gd")
 const CombatFX = preload("res://combat_fx.gd")
@@ -72,6 +73,11 @@ var synergy_label: Label
 var start_button: Button
 var backup_input: TextEdit
 var tutorial_step: int = 0
+var mode: String = "campaign"
+var challenge_index: int = 1
+var next_wave_btn: Button
+var survival_carry: Array[int] = []
+var power_label: Label
 
 func _ready() -> void:
 	profile.load_save(save_path)
@@ -150,7 +156,7 @@ func _ready() -> void:
 	_nav_button("campaign","Campanha",_campaign)
 	_nav_button("collection","Heróis",_collection)
 	_nav_button("summon","Invocar",_summon_page)
-	_nav_button("formation","Formação",_formation)
+	_nav_button("formation","Formação",_normal_formation)
 	music_button = _button(nav, "Música", _toggle_music)
 	effects_button = _button(nav, "Efeitos", _toggle_audio)
 	_nav_button("settings","Ajustes",_settings)
@@ -289,6 +295,7 @@ func _feature(parent: Container, id: String, tint: Color, minimum_height: int, s
 	return image
 
 func _home() -> void:
+	mode = "campaign"
 	_screen("home", "Crônicas")
 	var line := HBoxContainer.new()
 	line.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -328,12 +335,13 @@ func _home() -> void:
 	_button(menu,"Coleção de heróis",_collection)
 	var actions := HBoxContainer.new()
 	menu.add_child(actions)
-	_button(actions,"Formação",_formation)
+	_button(actions,"Formação",_normal_formation)
 	_button(actions,"Missões",_missions)
 	var extras := HBoxContainer.new()
 	menu.add_child(extras)
 	_button(extras,"Histórico",_history_page)
 	_button(extras,"Guia",_tutorial)
+	_button(extras,"Desafios",_endgame_page)
 
 func _progress(parent: Container, value: int, maximum: int) -> ProgressBar:
 	var bar := ProgressBar.new()
@@ -348,6 +356,8 @@ func _cycle_feature(direction: int) -> void:
 	_home()
 
 func _campaign() -> void:
+	mode = "campaign"
+	selected_stage = clampi(selected_stage,1,profile.stage)
 	_screen("campaign", "Campanha")
 	var regions := HBoxContainer.new()
 	regions.add_theme_constant_override("separation",8)
@@ -374,6 +384,7 @@ func _campaign() -> void:
 		note.text = "Campanha concluída! Repita fases para melhorar seus heróis."
 
 func _choose_stage(stage_id: int) -> void:
+	mode = "campaign"
 	selected_stage = stage_id
 	_formation()
 
@@ -623,8 +634,13 @@ func _close_reveal() -> void:
 	reveal = null
 	reveal_cards.clear()
 
+func _normal_formation() -> void:
+	mode = "campaign"
+	selected_stage = clampi(selected_stage,1,profile.stage)
+	_formation()
+
 func _formation() -> void:
-	_screen("formation", "Formação • fase %d" % selected_stage)
+	_screen("formation", "Formação • "+Endgame.title(mode,selected_stage if mode == "campaign" else challenge_index))
 	picks.clear()
 	formation_pictures.clear()
 	var roster_panel := _panel(body)
@@ -649,6 +665,11 @@ func _formation() -> void:
 		pick.item_selected.connect(_formation_changed)
 	synergy_label = _label(roster_panel, "", 15)
 	synergy_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var row := HBoxContainer.new()
+	body.add_child(row)
+	power_label = _label(row,"",14)
+	power_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_button(row,"Equipes salvas",_presets_page).custom_minimum_size.y = 32
 	start_button = _button(body, "Iniciar batalha automática", _start)
 	_accent(start_button,Color("#F4C66B"))
 	_formation_changed(0)
@@ -675,6 +696,7 @@ func _formation_changed(_idx: int) -> void:
 		if ids.has(pair[0]) and ids.has(pair[1]):
 			bonds.append(pair[2])
 	synergy_label.text = "Solar +%d%% ATK | Lunar +%d%% DEF | Vínculos: %s" % [solar,lunar,", ".join(bonds)] if valid else "Escolha quatro heróis distintos."
+	power_label.text = "Poder estimado: %d" % _estimate_power(ids) if valid else "Poder: indisponível"
 	if valid:
 		note.text = "Frente: guardiões +15% DEF | Retaguarda: magos/suportes +5% ATK | Assassinos visam retaguarda."
 		_persist()
@@ -695,19 +717,30 @@ func _start() -> void:
 	var ids: Array[int] = _ids()
 	if not profile.set_team(ids):
 		return
+	survival_carry.clear()
+	_launch(ids)
+
+func _launch(ids: Array[int]) -> void:
+	var index: int = selected_stage if mode == "campaign" else challenge_index
+	if not profile.can_challenge(mode,index):
+		return
+	if mode == "survival" and index > 1 and survival_carry.size() != 4:
+		return
 	var levels: Array[int] = []
 	var gear: Array[int] = []
 	var ranks: Array[int] = []
 	var relics: Array[Dictionary] = []
+	var bonds: Array[int] = []
 	for id in ids:
 		levels.append(profile.heroes[id]["level"])
 		gear.append(profile.heroes[id]["gear"])
 		ranks.append(profile.heroes[id]["rank"])
 		relics.append(profile.relic_bonus(id))
-	battle_stage = selected_stage
-	if not battle.reset(ids, levels, battle_stage, gear, ranks, randi(),relics):
+		bonds.append(profile.affinity_shield(id,ids))
+	battle_stage = Endgame.stage_for(mode,index)
+	if not battle.reset(ids, levels, battle_stage, gear, ranks, randi(),relics,Endgame.modifiers(mode,index),survival_carry,bonds):
 		return
-	_screen("battle", "Fase %d" % battle_stage)
+	_screen("battle", Endgame.title(mode,index))
 	labels.clear()
 	bars.clear()
 	portraits.clear()
@@ -823,7 +856,9 @@ func _start() -> void:
 	pause_btn = _button(controls, "Pausar", _pause)
 	speed_btn = _button(controls, "1x", _speed)
 	_button(controls, "Movimento", _toggle_motion)
-	_button(controls, "Campanha / sair", _campaign)
+	next_wave_btn = _button(controls,"Próxima onda",_next_wave)
+	next_wave_btn.hide()
+	_button(controls, "Sair", _leave_battle)
 	speed = 1
 	running = true
 	timer.wait_time = 0.65
@@ -844,9 +879,19 @@ func _tick() -> void:
 		timer.stop()
 		running = false
 		pause_btn.disabled = true
-		reward_text = profile.reward(battle_stage, battle.outcome == "Vitória")
-		profile.record_battle(battle_stage,battle.outcome,battle.history.size())
-		selected_stage = profile.stage
+		var won: bool = battle.outcome == "Vitória"
+		var index: int = battle_stage if mode == "campaign" else challenge_index
+		reward_text = profile.reward(battle_stage,won) if mode == "campaign" else profile.reward_endgame(mode,index,won)
+		profile.record_battle(battle_stage,battle.outcome,battle.history.size(),mode,index)
+		if won:
+			profile.gain_affinity(profile.team)
+		if mode == "campaign":
+			selected_stage = profile.stage
+		if mode == "survival" and won and challenge_index < Endgame.WAVES:
+			survival_carry.clear()
+			for i in range(4):
+				survival_carry.append(int(battle.units[i]["hp"]))
+			next_wave_btn.show()
 		note.text = battle.outcome + " | " + reward_text
 		_cue("victory" if battle.outcome == "Vitória" else "defeat")
 		_persist()
@@ -880,7 +925,7 @@ func _refresh() -> void:
 	if battle.round_number != last_visual_round:
 		last_visual_round = battle.round_number
 		note.text = "Rodada %d • Nova sequência de turnos" % last_visual_round
-	title_label.text = "ASTRAL | " + (battle.outcome if active < 0 else "Fase %d • Rodada %d" % [battle_stage, battle.round_number])
+	title_label.text = "ASTRAL | " + (battle.outcome if active < 0 else "%s • Rodada %d" % [Endgame.title(mode,battle_stage if mode == "campaign" else challenge_index),battle.round_number])
 	for i in range(labels.size()):
 		var u: Dictionary = battle.units[i]
 		var hp: int = int(u["hp"])
@@ -1303,7 +1348,7 @@ func _history_page() -> void:
 	entries.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(entries)
 	for record in profile.records:
-		_label(entries,"Fase %02d  •  %s  •  %d turnos" % [record["stage"],record["result"],record["turns"]],16)
+		_label(entries,"%s  •  %s  •  %d turnos" % [Endgame.title(record.get("mode","campaign"),record.get("index",record["stage"]) if record.get("mode","campaign") != "campaign" else record["stage"]),record["result"],record["turns"]],16)
 	if profile.records.is_empty():
 		_label(entries,"Nenhuma batalha registrada nesta versão.",16)
 	_button(panel,"Voltar",_home)
@@ -1378,3 +1423,116 @@ func _confirm_backup() -> void:
 		dialog.queue_free())
 	dialog.canceled.connect(dialog.queue_free)
 	dialog.popup_centered()
+
+func _endgame_page() -> void:
+	mode = "campaign"
+	survival_carry.clear()
+	_screen("endgame","Desafios celestiais")
+	var line := HBoxContainer.new()
+	line.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	body.add_child(line)
+	var tower := _panel(line)
+	_label(tower,"TORRE CELESTIAL",19).modulate = Color("#F4C66B")
+	_label(tower,"Recorde: %d/%d" % [profile.tower_best,Endgame.TOWER_MAX],16)
+	_thin_bar(_progress(tower,profile.tower_best,Endgame.TOWER_MAX),Color("#F4C66B"),7)
+	var description := _label(tower,"12 andares. A dificuldade aumenta a cada vitória. Prêmios únicos por andar.",16)
+	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	description.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var t := _button(tower,"Subir andar %d" % (profile.tower_best+1) if profile.tower_best < Endgame.TOWER_MAX else "Torre concluída",_choose_challenge.bind("tower",profile.tower_best+1))
+	t.disabled = not profile.can_challenge("tower",profile.tower_best+1)
+	_label(tower,"Libera na fase 8",13)
+	var survival := _panel(line)
+	_label(survival,"SOBREVIVÊNCIA",19).modulate = Color("#52D4A5")
+	_label(survival,"Recorde: %d/5 ondas" % profile.survival_best,16)
+	_thin_bar(_progress(survival,profile.survival_best,5),Color("#52D4A5"),7)
+	var desc := _label(survival,"Cinco ondas. Vida restante é mantida; heróis caídos não voltam. Energia e efeitos reiniciam.",16)
+	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	desc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_button(survival,"Iniciar expedição",_choose_challenge.bind("survival",1)).disabled = not profile.can_challenge("survival",1)
+	_label(survival,"Libera na fase 12",13)
+	var bosses := _panel(line)
+	_label(bosses,"PROVAÇÕES",19).modulate = Color("#B39AF3")
+	for i in range(1,4):
+		var button := _button(bosses,Endgame.title("boss",i)+(" • OK" if profile.boss_claims.has(i) else ""),_choose_challenge.bind("boss",i))
+		button.disabled = not profile.can_challenge("boss",i)
+		button.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_label(bosses,"Prêmio único por chefe",13)
+	note.text = "Desafios não alteram o progresso da campanha. Recompensas por novos marcos."
+
+func _choose_challenge(kind: String,index: int) -> void:
+	if kind == "survival" and index != 1:
+		return
+	if not profile.can_challenge(kind,index):
+		return
+	mode = kind
+	challenge_index = index
+	survival_carry.clear()
+	_formation()
+
+func _next_wave() -> void:
+	if running or mode != "survival" or battle.outcome != "Vitória" or challenge_index >= Endgame.WAVES or survival_carry.size() != 4:
+		return
+	challenge_index += 1
+	_launch(profile.team.duplicate())
+
+func _leave_battle() -> void:
+	if mode == "campaign":
+		_campaign()
+	else:
+		_endgame_page()
+
+func _estimate_power(ids: Array[int]) -> int:
+	var model = Battle.new()
+	var levels: Array[int] = []
+	var gear: Array[int] = []
+	var ranks: Array[int] = []
+	var relics: Array[Dictionary] = []
+	var bonds: Array[int] = []
+	for id in ids:
+		levels.append(profile.heroes[id]["level"])
+		gear.append(profile.heroes[id]["gear"])
+		ranks.append(profile.heroes[id]["rank"])
+		relics.append(profile.relic_bonus(id))
+		bonds.append(profile.affinity_shield(id,ids))
+	if not model.reset(ids,levels,1,gear,ranks,42,relics,{},[],bonds):
+		return 0
+	var power: int = 0
+	for i in range(4):
+		var u: Dictionary = model.units[i]
+		power += roundi(u["max_hp"]*0.3+u["atk"]*3+u["def"]*3+u["speed"]*2+u["shield"]*0.5)
+	return power
+
+func _presets_page() -> void:
+	_screen("presets","Equipes e afinidades")
+	var panel := _panel(body)
+	for slot in range(3):
+		var row := HBoxContainer.new()
+		panel.add_child(row)
+		var names := PackedStringArray()
+		for id in profile.presets.get(slot,[]):
+			names.append(str(Roster.HEROES[id][1]))
+		var label := _label(row,"Equipe %d: %s" % [slot+1,", ".join(names) if not names.is_empty() else "Vazia"],15)
+		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_button(row,"Salvar",_save_preset.bind(slot))
+		_button(row,"Usar",_load_preset.bind(slot)).disabled = not profile.presets.has(slot)
+	_label(panel,"Afinidades atuais • vitórias em conjunto",18)
+	var lines := PackedStringArray()
+	for i in range(4):
+		for j in range(i+1,4):
+			var a: int = profile.team[i]
+			var b: int = profile.team[j]
+			lines.append("%s + %s: %d/10" % [Roster.HEROES[a][1],Roster.HEROES[b][1],profile.affinity.get(Endgame.pair_key(a,b),0)])
+	var text := _label(panel,"   |   ".join(lines),14)
+	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_button(panel,"Voltar à formação",_formation)
+	note.text = "5 vitórias: +2 escudo por parceiro. 10: +4. Máximo +12 por herói."
+
+func _save_preset(slot: int) -> void:
+	if profile.save_preset(slot):
+		_presets_page()
+		_persist()
+
+func _load_preset(slot: int) -> void:
+	if profile.load_preset(slot):
+		_formation()
+		_persist()

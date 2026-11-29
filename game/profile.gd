@@ -2,6 +2,7 @@ extends RefCounted
 
 const Roster = preload("res://roster.gd")
 const Progression = preload("res://progression.gd")
+const Endgame = preload("res://endgame.gd")
 const SAVE_PATH = "user://profile.cfg"
 const SUMMON_COST = 100
 const PITY = 30
@@ -22,6 +23,11 @@ var equipped: Dictionary = {}
 var records: Array = []
 var totals: Dictionary = {"Vitória":0,"Derrota":0,"Empate":0}
 var tutorial_seen: bool = false
+var tower_best: int = 0
+var survival_best: int = 0
+var boss_claims: Array = []
+var presets: Dictionary = {}
+var affinity: Dictionary = {}
 
 func _init() -> void:
 	rng.randomize()
@@ -110,7 +116,7 @@ func reward(battle_stage: int, won: bool) -> String:
 
 func _config() -> ConfigFile:
 	var cfg := ConfigFile.new()
-	cfg.set_value("profile", "version", 2)
+	cfg.set_value("profile", "version", 3)
 	cfg.set_value("profile", "gold", gold)
 	cfg.set_value("profile", "gems", gems)
 	cfg.set_value("profile", "pity", pity)
@@ -125,6 +131,11 @@ func _config() -> ConfigFile:
 	cfg.set_value("progression","records",records)
 	cfg.set_value("progression","totals",totals)
 	cfg.set_value("progression","tutorial_seen",tutorial_seen)
+	cfg.set_value("endgame","tower_best",tower_best)
+	cfg.set_value("endgame","survival_best",survival_best)
+	cfg.set_value("endgame","boss_claims",boss_claims)
+	cfg.set_value("endgame","presets",presets)
+	cfg.set_value("endgame","affinity",affinity)
 	return cfg
 
 func save(path: String = SAVE_PATH) -> bool:
@@ -173,7 +184,7 @@ func _load_one(path: String) -> bool:
 
 func _load_config(cfg: ConfigFile) -> bool:
 	var version: Variant = cfg.get_value("profile","version",0)
-	if version not in [1,2]:
+	if version not in [1,2,3]:
 		return false
 	var raw: Variant = cfg.get_value("profile", "heroes", {})
 	var formation: Variant = cfg.get_value("profile", "team", [])
@@ -201,6 +212,14 @@ func _load_config(cfg: ConfigFile) -> bool:
 	var extension: Dictionary = _read_progression(cfg,cleaned,clampi(cfg.get_value("profile","cleared",0),0,12))
 	if extension.is_empty():
 		return false
+	var late: Dictionary = _read_endgame(cfg,cleaned,clampi(cfg.get_value("profile","cleared",0),0,12))
+	if late.is_empty():
+		return false
+	tower_best = late["tower"]
+	survival_best = late["survival"]
+	boss_claims = late["bosses"]
+	presets = late["presets"]
+	affinity = late["affinity"]
 	daily_day = extension["day"]
 	daily_counts = extension["counts"]
 	daily_claimed = extension["daily"]
@@ -275,11 +294,11 @@ func relic_bonus(hero: int) -> Dictionary:
 	var item: Array = Progression.RELICS[equipped[hero]]
 	return {"hp":item[2],"atk":item[3],"def":item[4]}
 
-func record_battle(battle_stage: int, result: String, turns: int) -> void:
-	if battle_stage < 1 or battle_stage > 12 or not totals.has(result) or turns < 1 or turns > 400:
+func record_battle(battle_stage: int, result: String, turns: int, mode: String = "campaign", index: int = 0) -> void:
+	if battle_stage < 1 or battle_stage > 12 or not totals.has(result) or turns < 1 or turns > 400 or not mode in Endgame.MODES:
 		return
 	totals[result] = mini(1000000,int(totals[result])+1)
-	records.push_front({"stage":battle_stage,"result":result,"turns":turns})
+	records.push_front({"stage":battle_stage,"result":result,"turns":turns,"mode":mode,"index":index})
 	if records.size() > 20:
 		records.pop_back()
 
@@ -317,6 +336,13 @@ func _read_progression(cfg: ConfigFile, owned: Dictionary, progress: int) -> Dic
 	for row in logs:
 		if not row is Dictionary or not row.get("stage") is int or row["stage"] < 1 or row["stage"] > 12 or not row.get("turns") is int or row["turns"] < 1 or row["turns"] > 400 or not row.get("result") in ["Vitória","Derrota","Empate"]:
 			return {}
+		if row.has("mode"):
+			if not row["mode"] is String or not row["mode"] in Endgame.MODES or not row.get("index") is int:
+				return {}
+			var maximum: int = 5 if row["mode"] == "survival" else (3 if row["mode"] == "boss" else 12)
+			var minimum: int = 0 if row["mode"] == "campaign" else 1
+			if row["index"] < minimum or row["index"] > maximum:
+				return {}
 	return {"day":day,"counts":counts,"daily":claims,"achievements":awards,"equipped":items,"records":logs,"totals":stats,"tutorial":tutorial}
 
 func export_code() -> String:
@@ -333,3 +359,106 @@ func import_code(code: String) -> bool:
 	if cfg.parse(Marshalls.base64_to_utf8(parts[2])) != OK:
 		return false
 	return _load_config(cfg)
+
+func can_challenge(mode: String,index: int) -> bool:
+	if not Endgame.unlocked(mode,cleared):
+		return false
+	match mode:
+		"tower": return index == tower_best+1 and index <= Endgame.TOWER_MAX
+		"survival": return index >= 1 and index <= Endgame.WAVES
+		"boss": return index >= 1 and index <= 3 and cleared >= Endgame.stage_for(mode,index)
+		"campaign": return index >= 1 and index <= stage
+	return false
+
+func reward_endgame(mode: String,index: int,won: bool) -> String:
+	if not won or mode == "campaign" or not can_challenge(mode,index):
+		return "Sem recompensa."
+	var g: int = 0
+	var c: int = 0
+	match mode:
+		"tower":
+			tower_best = index
+			g = 60+index*15
+			c = 50 if index%3 == 0 else 0
+		"survival":
+			if index != survival_best+1:
+				return "Onda concluída • recorde inalterado."
+			survival_best = index
+			g = 70+index*20
+			c = 100 if index == Endgame.WAVES else 0
+		"boss":
+			if boss_claims.has(index):
+				return "Provação concluída • prêmio já recebido."
+			boss_claims.append(index)
+			g = 120*index
+			c = 75
+	_daily_event("wins")
+	gold += g
+	gems += c
+	return "+%d ouro • +%d cristais • novo marco" % [g,c]
+
+func save_preset(slot: int) -> bool:
+	if slot < 0 or slot >= 3:
+		return false
+	presets[slot] = team.duplicate()
+	return true
+
+func load_preset(slot: int) -> bool:
+	if not presets.has(slot):
+		return false
+	var ids: Array[int] = []
+	ids.assign(presets[slot])
+	return set_team(ids)
+
+func gain_affinity(ids: Array[int]) -> void:
+	if ids.size() != 4:
+		return
+	for i in range(4):
+		for j in range(i+1,4):
+			if not owns(ids[i]) or not owns(ids[j]) or ids[i] == ids[j]:
+				continue
+			var key: String = Endgame.pair_key(ids[i],ids[j])
+			affinity[key] = mini(10,int(affinity.get(key,0))+1)
+
+func affinity_shield(id: int,ids: Array[int]) -> int:
+	var bonus: int = 0
+	for other in ids:
+		if other != id:
+			var wins: int = affinity.get(Endgame.pair_key(id,other),0)
+			bonus += 4 if wins >= 10 else (2 if wins >= 5 else 0)
+	return mini(12,bonus)
+
+func _read_endgame(cfg: ConfigFile,owned: Dictionary,progress: int) -> Dictionary:
+	var tower: Variant = cfg.get_value("endgame","tower_best",0)
+	var survival: Variant = cfg.get_value("endgame","survival_best",0)
+	var bosses: Variant = cfg.get_value("endgame","boss_claims",[])
+	var slots: Variant = cfg.get_value("endgame","presets",{})
+	var bonds: Variant = cfg.get_value("endgame","affinity",{})
+	if not tower is int or tower < 0 or tower > Endgame.TOWER_MAX or (tower > 0 and progress < 8) or not survival is int or survival < 0 or survival > Endgame.WAVES or (survival > 0 and progress < 12):
+		return {}
+	if not bosses is Array or not slots is Dictionary or not bonds is Dictionary or slots.size() > 3 or bonds.size() > 66:
+		return {}
+	var seen: Array = []
+	for id in bosses:
+		if not id is int or id < 1 or id > 3 or seen.has(id) or progress < id*4:
+			return {}
+		seen.append(id)
+	for slot in slots:
+		if not slot is int or slot < 0 or slot >= 3 or not slots[slot] is Array or slots[slot].size() != 4:
+			return {}
+		seen = []
+		for id in slots[slot]:
+			if not id is int or not owned.has(id) or seen.has(id):
+				return {}
+			seen.append(id)
+	for key in bonds:
+		if not key is String or not bonds[key] is int or bonds[key] < 0 or bonds[key] > 10:
+			return {}
+		var ids: PackedStringArray = key.split(":")
+		if ids.size() != 2 or not ids[0].is_valid_int() or not ids[1].is_valid_int():
+			return {}
+		var a: int = int(ids[0])
+		var b: int = int(ids[1])
+		if not owned.has(a) or not owned.has(b) or a >= b or key != Endgame.pair_key(a,b):
+			return {}
+	return {"tower":tower,"survival":survival,"bosses":bosses,"presets":slots,"affinity":bonds}
