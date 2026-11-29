@@ -2,187 +2,385 @@ extends Control
 
 const Battle = preload("res://battle.gd")
 const Roster = preload("res://roster.gd")
+const Profile = preload("res://profile.gd")
 var battle = Battle.new()
-var cards: Array[Label] = []
-var bars: Array[ProgressBar] = []
-var picks: Array[OptionButton] = []
-var levels: Array[SpinBox] = []
-var heading: Label
-var log_label: Label
-var synergy: Label
-var message: Label
-var prep: VBoxContainer
-var arena: HBoxContainer
-var controls: HBoxContainer
-var pause_button: Button
-var speed_button: Button
+var profile = Profile.new()
+var save_path: String = Profile.SAVE_PATH
+var body: VBoxContainer
+var title_label: Label
+var wallet: Label
+var note: Label
+var nav: HBoxContainer
 var timer: Timer
-var speed: int = 1
+var picks: Array[OptionButton] = []
+var labels: Array[Label] = []
+var bars: Array[ProgressBar] = []
+var portraits: Array[TextureRect] = []
+var pause_btn: Button
+var speed_btn: Button
+var battle_log: RichTextLabel
 var running: bool = false
+var speed: int = 1
+var selected_stage: int = 1
+var battle_stage: int = 1
+var reward_text: String = ""
+var audio: AudioStreamPlayer
+var muted: bool = false
+var page: String = "campaign"
+var collection_id: int = 0
+var synergy_label: Label
+var start_button: Button
 
 func _ready() -> void:
-	var backdrop := ColorRect.new()
-	backdrop.color = Color("#111827")
+	profile.load_save(save_path)
+	selected_stage = profile.stage
+	theme = Theme.new()
+	theme.default_font_size = 16
+	for state in ["normal", "hover", "pressed", "disabled", "focus"]:
+		var color: Color = Color("#20334a")
+		if state == "hover":
+			color = Color("#36546c")
+		elif state == "pressed":
+			color = Color("#1e756c")
+		elif state == "disabled":
+			color = Color("#222939")
+		theme.set_stylebox(state, "Button", _style(color, Color("#57718b"), 8))
+	theme.set_color("font_color", "Label", Color("#eef4ff"))
+	theme.set_stylebox("background", "ProgressBar", _style(Color("#172536"), Color("#263b4e"), 3))
+	theme.set_stylebox("fill", "ProgressBar", _style(Color("#51d3ac"), Color("#51d3ac"), 3))
+	var backdrop := TextureRect.new()
+	backdrop.texture = preload("res://assets/arena.svg")
+	backdrop.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	backdrop.stretch_mode = TextureRect.STRETCH_SCALE
 	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(backdrop)
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	for side in ["left", "right", "top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 18)
+	for side in ["left","right","top","bottom"]:
+		margin.add_theme_constant_override("margin_" + side, 14)
 	add_child(margin)
-	var stack := VBoxContainer.new()
-	stack.add_theme_constant_override("separation", 8)
-	margin.add_child(stack)
-	heading = Label.new()
-	heading.add_theme_font_size_override("font_size", 24)
-	stack.add_child(heading)
-	prep = VBoxContainer.new()
-	prep.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	prep.add_theme_constant_override("separation", 6)
-	stack.add_child(prep)
-	for i in range(4):
-		var line := HBoxContainer.new()
-		line.add_theme_constant_override("separation", 12)
-		prep.add_child(line)
-		var position := Label.new()
-		position.text = "Frente %d" % (i + 1) if i < 2 else "Retaguarda %d" % (i - 1)
-		position.custom_minimum_size.x = 120
-		line.add_child(position)
-		var pick := OptionButton.new()
-		pick.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		pick.custom_minimum_size.y = 46
-		for hero in Roster.HEROES:
-			pick.add_item("%s | %s | %s" % [hero[1], hero[2], hero[3]])
-		pick.select(i)
-		pick.item_selected.connect(_changed)
-		line.add_child(pick)
-		picks.append(pick)
-		var level := SpinBox.new()
-		level.min_value = 1
-		level.max_value = 5
-		level.value = 1
-		level.prefix = "Nv. "
-		level.custom_minimum_size.x = 110
-		level.value_changed.connect(_changed)
-		line.add_child(level)
-		levels.append(level)
-	synergy = Label.new()
-	prep.add_child(synergy)
-	message = Label.new()
-	message.text = "Níveis livres para testes. Inimigos no nível 1."
-	prep.add_child(message)
-	var start := _button(prep, "Iniciar batalha automática")
-	start.pressed.connect(_start)
-	arena = HBoxContainer.new()
-	arena.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	arena.add_theme_constant_override("separation", 24)
-	stack.add_child(arena)
-	for team in range(2):
-		var col := VBoxContainer.new()
-		col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		col.add_theme_constant_override("separation", 4)
-		arena.add_child(col)
-		var title := Label.new()
-		title.text = "EQUIPE" if team == 0 else "INIMIGOS"
-		title.modulate = Color("#70d8cd") if team == 0 else Color("#f9a8a8")
-		col.add_child(title)
-		for j in range(4):
-			var card := Label.new()
-			card.custom_minimum_size.y = 42
-			card.size_flags_vertical = Control.SIZE_EXPAND_FILL
-			col.add_child(card)
-			cards.append(card)
-			var bar := ProgressBar.new()
-			bar.custom_minimum_size.y = 8
-			bar.show_percentage = false
-			bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			col.add_child(bar)
-			bars.append(bar)
-	log_label = Label.new()
-	log_label.clip_text = true
-	stack.add_child(log_label)
-	controls = HBoxContainer.new()
-	stack.add_child(controls)
-	pause_button = _button(controls, "Pausar")
-	speed_button = _button(controls, "1x")
-	var back := _button(controls, "Formação")
-	pause_button.pressed.connect(_pause)
-	speed_button.pressed.connect(_speed)
-	back.pressed.connect(_setup)
+	var root := VBoxContainer.new()
+	root.add_theme_constant_override("separation", 8)
+	margin.add_child(root)
+	var header := HBoxContainer.new()
+	root.add_child(header)
+	title_label = _label(header, "ASTRAL • crônicas", 25)
+	title_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	wallet = _label(header, "", 17)
+	nav = HBoxContainer.new()
+	root.add_child(nav)
+	_button(nav, "Campanha", _campaign)
+	_button(nav, "Heróis", _collection)
+	_button(nav, "Invocar", _summon_page)
+	_button(nav, "Formação", _formation)
+	_button(nav, "Som", _toggle_audio)
+	body = VBoxContainer.new()
+	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	body.add_theme_constant_override("separation", 7)
+	root.add_child(body)
+	note = _label(root, "", 14)
+	note.clip_text = true
 	timer = Timer.new()
-	timer.wait_time = 0.7
 	timer.timeout.connect(_tick)
 	add_child(timer)
-	_setup()
+	audio = AudioStreamPlayer.new()
+	add_child(audio)
+	_campaign()
 
-func _button(parent: Container, label: String) -> Button:
-	var btn := Button.new()
-	btn.text = label
-	btn.custom_minimum_size.y = 48
-	btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	parent.add_child(btn)
-	return btn
+func _style(color: Color, border: Color, radius: int) -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	s.bg_color = color
+	s.border_color = border
+	s.set_border_width_all(1)
+	s.set_corner_radius_all(radius)
+	s.content_margin_left = 10
+	s.content_margin_right = 10
+	s.content_margin_top = 5
+	s.content_margin_bottom = 5
+	return s
 
-func _setup() -> void:
+func _label(parent: Container, value: String, size: int = 16) -> Label:
+	var l := Label.new()
+	l.text = value
+	l.add_theme_font_size_override("font_size", size)
+	parent.add_child(l)
+	return l
+
+func _button(parent: Container, value: String, callback: Callable) -> Button:
+	var b := Button.new()
+	b.text = value
+	b.custom_minimum_size.y = 40
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.pressed.connect(callback)
+	parent.add_child(b)
+	return b
+
+func _panel(parent: Container) -> VBoxContainer:
+	var panel := PanelContainer.new()
+	panel.add_theme_stylebox_override("panel", _style(Color("#142437e8"), Color("#45617a"), 9))
+	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	parent.add_child(panel)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 4)
+	panel.add_child(v)
+	return v
+
+func _screen(name: String, heading: String) -> void:
 	timer.stop()
 	running = false
-	prep.show()
-	arena.hide()
-	controls.hide()
-	log_label.hide()
-	heading.text = "GACHA RPG | Formação 4v4"
-	_changed(0)
+	page = name
+	nav.visible = page != "battle"
+	for child in body.get_children():
+		body.remove_child(child)
+		child.queue_free()
+	title_label.text = "ASTRAL | " + heading
+	note.text = ""
+	_wallet()
 
-func _changed(_value: float) -> void:
-	var counts: Dictionary = {"Solar": 0, "Lunar": 0}
-	for pick in picks:
-		counts[Roster.HEROES[pick.selected][2]] += 1
-	if synergy == null:
+func _wallet() -> void:
+	wallet.text = "Ouro %d  |  Cristais %d" % [profile.gold, profile.gems]
+
+func _persist() -> void:
+	if not profile.save(save_path):
+		note.text += " | Falha ao salvar neste dispositivo."
+	_wallet()
+
+func _campaign() -> void:
+	_screen("campaign", "Campanha")
+	_label(body, "As duas ordens disputam os fragmentos do céu.", 19)
+	var grid := GridContainer.new()
+	grid.columns = 4
+	grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	body.add_child(grid)
+	for i in range(1, 13):
+		var tag: String = "CHEFE" if i % 4 == 0 else "Capítulo"
+		var mark: String = " ✓" if i <= profile.cleared else (" 🔒" if i > profile.stage else "")
+		var b := _button(grid, "%s %02d%s" % [tag, i, mark], _choose_stage.bind(i))
+		b.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		b.disabled = i > profile.stage
+	_label(body, "Vitória: ouro. Primeira vitória: +100 cristais e próxima fase.", 15)
+	_button(body, "Formação para fase %d" % selected_stage, _formation)
+	if profile.cleared == 12:
+		note.text = "Campanha concluída! Repita fases para melhorar seus heróis."
+
+func _choose_stage(stage_id: int) -> void:
+	selected_stage = stage_id
+	_formation()
+
+func _portrait(parent: Container, id: String, size: int) -> TextureRect:
+	var p := TextureRect.new()
+	var path: String = "res://assets/portraits/%s.svg" % id
+	p.texture = load(path) as Texture2D
+	p.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	p.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	p.custom_minimum_size = Vector2(size, size)
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(p)
+	return p
+
+func _collection() -> void:
+	_screen("collection", "Heróis")
+	var line := HBoxContainer.new()
+	line.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	body.add_child(line)
+	var list := _panel(line)
+	var detail := _panel(line)
+	var grid := GridContainer.new()
+	grid.columns = 3
+	list.add_child(grid)
+	for id in range(Roster.HEROES.size()):
+		var h: Array = Roster.HEROES[id]
+		var b := _button(grid, "%s %s" % [h[1], Roster.RARITY[id]], _select_hero.bind(id))
+		b.custom_minimum_size.y = 44
+		b.modulate = Color.WHITE if profile.owns(id) else Color("#9babc4")
+	_label(list, "%d / %d heróis obtidos" % [profile.heroes.size(), Roster.HEROES.size()])
+	var hero: Array = Roster.HEROES[collection_id]
+	var info := HBoxContainer.new()
+	detail.add_child(info)
+	_portrait(info, hero[0], 96)
+	var text := VBoxContainer.new()
+	info.add_child(text)
+	_label(text, "%s  •  %s" % [hero[1], Roster.RARITY[collection_id]], 22)
+	_label(text, "%s | %s" % [hero[2], hero[3]])
+	_label(detail, "Ultimate: " + str(hero[8]))
+	if not profile.owns(collection_id):
+		_label(detail, "Ainda não obtido. Disponível em invocações.")
 		return
+	var owned: Dictionary = profile.heroes[collection_id]
+	_label(detail, "Nv. %d | Equip. +%d | Ascensão %d | Fragmentos %d" % [owned["level"],owned["gear"],owned["rank"],owned["shards"]])
+	var unit: Dictionary = Roster.make_unit(hero,0,0,owned["level"])
+	_label(detail, "HP %d  •  ATK %d  •  DEF %d" % [unit["hp"] + owned["rank"] * 12, unit["atk"] + owned["gear"] * 3 + owned["rank"] * 2, unit["def"] + owned["gear"]])
+	var l := _button(detail, "Treinar | %d ouro" % profile.level_cost(collection_id), _upgrade.bind("level"))
+	l.disabled = owned["level"] >= 20 or profile.gold < profile.level_cost(collection_id)
+	var e := _button(detail, "Melhorar equipamento | %d ouro" % profile.gear_cost(collection_id), _upgrade.bind("gear"))
+	e.disabled = owned["gear"] >= 5 or profile.gold < profile.gear_cost(collection_id)
+	var r := _button(detail, "Ascender | 3 fragmentos", _upgrade.bind("rank"))
+	r.disabled = owned["rank"] >= 3 or owned["shards"] < 3
+
+func _select_hero(id: int) -> void:
+	collection_id = id
+	_collection()
+
+func _upgrade(kind: String) -> void:
+	if profile.upgrade(collection_id, kind):
+		_collection()
+		note.text = "Herói melhorado."
+		_persist()
+		_tone(650)
+
+func _summon_page() -> void:
+	_screen("summon", "Invocação")
+	var panel := _panel(body)
+	_label(panel, "Portal das constelações", 26)
+	_label(panel, "R 70%   •   SR 25%   •   SSR 5%   |   Garantia SSR na 30ª tentativa", 18)
+	_label(panel, "Garantia: %d / 30. Duplicatas viram fragmentos de ascensão." % profile.pity)
+	_label(panel, "Cristais obtidos no jogo. Sem compras ou dinheiro real.")
+	var b := _button(panel, "Invocar 1 | 100 cristais", _summon.bind(1))
+	b.disabled = profile.gems < 100
+	var ten := _button(panel, "Invocar 10 | 1000 cristais", _summon.bind(10))
+	ten.disabled = profile.gems < 1000
+
+func _summon(count: int) -> void:
+	if profile.gems < count * Profile.SUMMON_COST:
+		return
+	var results: Array[String] = []
+	var last: int = 0
+	for i in range(count):
+		var drop: Dictionary = profile.summon()
+		last = int(drop["id"])
+		results.append("%s %s%s" % [Roster.HEROES[last][1], drop["rarity"], " (+1 frag.)" if drop["duplicate"] else " (novo)"])
+	_summon_page()
+	var line := HBoxContainer.new()
+	body.add_child(line)
+	_portrait(line, Roster.HEROES[last][0], 72)
+	var result := _label(line, "\n".join(results) if count == 1 else ", ".join(results), 15)
+	result.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	result.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_persist()
+	_tone(850)
+
+func _formation() -> void:
+	_screen("formation", "Formação • fase %d" % selected_stage)
+	picks.clear()
+	for i in range(4):
+		var line := HBoxContainer.new()
+		body.add_child(line)
+		var pos := _label(line, "Frente %d" % (i+1) if i < 2 else "Retaguarda %d" % (i-1))
+		pos.custom_minimum_size.x = 140
+		var pick := OptionButton.new()
+		pick.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		pick.custom_minimum_size.y = 42
+		for id in range(Roster.HEROES.size()):
+			if profile.owns(id):
+				var h: Array = Roster.HEROES[id]
+				pick.add_item("%s | %s | %s | Nv.%d" % [h[1],h[2],h[3],profile.heroes[id]["level"]], id)
+				if id == profile.team[i]:
+					pick.select(pick.item_count - 1)
+		line.add_child(pick)
+		picks.append(pick)
+		pick.item_selected.connect(_formation_changed)
+	synergy_label = _label(body, "", 15)
+	start_button = _button(body, "Iniciar batalha automática", _start)
+	_formation_changed(0)
+
+func _ids() -> Array[int]:
 	var ids: Array[int] = []
 	for pick in picks:
-		ids.append(pick.selected)
-	var valid: bool = battle.valid_team(ids, [1, 1, 1, 1])
+		ids.append(pick.get_selected_id())
+	return ids
+
+func _formation_changed(_idx: int) -> void:
+	var ids: Array[int] = _ids()
+	var counts: Dictionary = {"Solar":0,"Lunar":0}
+	for id in ids:
+		counts[Roster.HEROES[id][2]] += 1
+	var valid: bool = profile.set_team(ids)
+	start_button.disabled = not valid
 	var solar: int = 20 if counts["Solar"] == 4 else (10 if counts["Solar"] >= 2 else 0)
 	var lunar: int = 20 if counts["Lunar"] == 4 else (10 if counts["Lunar"] >= 2 else 0)
-	synergy.text = "Sinergia de facção | Solar +%d%% ATK • Lunar +%d%% DEF" % [solar, lunar] if valid else "Escolha quatro personagens diferentes."
-	if message != null:
-		message.text = "Níveis livres para testes. Inimigos no nível 1." if valid else "Personagens repetidos não são permitidos."
+	var bonds: Array[String] = []
+	for pair in [[0,1,"Astra+Kael"],[2,3,"Lyra+Rune"],[4,11,"Nyx+Umbra"],[8,5,"Vesta+Sol"]]:
+		if ids.has(pair[0]) and ids.has(pair[1]):
+			bonds.append(pair[2])
+	synergy_label.text = "Solar +%d%% ATK | Lunar +%d%% DEF | Vínculos: %s" % [solar,lunar,", ".join(bonds)] if valid else "Escolha quatro heróis distintos."
+	if valid:
+		_persist()
 
 func _start() -> void:
-	var ids: Array[int] = []
-	var lv: Array[int] = []
-	for i in range(4):
-		ids.append(picks[i].selected)
-		lv.append(int(levels[i].value))
-	if not battle.reset(ids, lv):
-		message.text = "Formação inválida. Selecione quatro heróis diferentes."
+	var ids: Array[int] = _ids()
+	if not profile.set_team(ids):
 		return
-	prep.hide()
-	arena.show()
-	controls.show()
-	log_label.show()
+	var levels: Array[int] = []
+	var gear: Array[int] = []
+	var ranks: Array[int] = []
+	for id in ids:
+		levels.append(profile.heroes[id]["level"])
+		gear.append(profile.heroes[id]["gear"])
+		ranks.append(profile.heroes[id]["rank"])
+	battle_stage = selected_stage
+	if not battle.reset(ids, levels, battle_stage, gear, ranks, randi()):
+		return
+	_screen("battle", "Fase %d" % battle_stage)
+	labels.clear()
+	bars.clear()
+	portraits.clear()
+	reward_text = ""
+	var arena := HBoxContainer.new()
+	arena.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	body.add_child(arena)
+	for team in range(2):
+		var col := _panel(arena)
+		_label(col, "ALIANÇA" if team == 0 else "INIMIGOS", 18)
+		for j in range(4):
+			var id: int = team * 4 + j
+			var line := HBoxContainer.new()
+			line.size_flags_vertical = Control.SIZE_EXPAND_FILL
+			col.add_child(line)
+			portraits.append(_portrait(line, battle.units[id]["id"], 59))
+			var stats := VBoxContainer.new()
+			stats.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			line.add_child(stats)
+			var label := _label(stats, "", 14)
+			label.clip_text = true
+			labels.append(label)
+			var bar := ProgressBar.new()
+			bar.show_percentage = false
+			bar.custom_minimum_size.y = 8
+			stats.add_child(bar)
+			bars.append(bar)
+	battle_log = RichTextLabel.new()
+	battle_log.custom_minimum_size.y = 48
+	battle_log.fit_content = false
+	body.add_child(battle_log)
+	var controls := HBoxContainer.new()
+	body.add_child(controls)
+	pause_btn = _button(controls, "Pausar", _pause)
+	speed_btn = _button(controls, "1x", _speed)
+	_button(controls, "Campanha / sair", _campaign)
 	speed = 1
-	speed_button.text = "1x"
-	timer.wait_time = 0.7
 	running = true
-	pause_button.disabled = false
-	pause_button.text = "Pausar"
+	timer.wait_time = 0.65
 	_refresh()
 	timer.start()
 
 func _tick() -> void:
-	if running and battle.step():
-		_refresh()
+	if not running or not battle.step():
+		return
+	_refresh()
 	if battle.actor() < 0:
 		timer.stop()
 		running = false
-		pause_button.disabled = true
+		pause_btn.disabled = true
+		reward_text = profile.reward(battle_stage, battle.outcome == "Vitória")
+		selected_stage = profile.stage
+		note.text = battle.outcome + " | " + reward_text
+		_persist()
 
 func _pause() -> void:
 	running = not running
-	pause_button.text = "Pausar" if running else "Continuar"
+	pause_btn.text = "Pausar" if running else "Continuar"
 	if running:
 		timer.start()
 	else:
@@ -190,20 +388,50 @@ func _pause() -> void:
 
 func _speed() -> void:
 	speed = 1 if speed == 4 else speed * 2
-	speed_button.text = "%dx" % speed
-	timer.wait_time = 0.7 / float(speed)
+	speed_btn.text = "%dx" % speed
+	timer.wait_time = 0.65 / speed
 	if running:
 		timer.start()
 
 func _refresh() -> void:
 	var active: int = battle.actor()
-	heading.text = "%s | %d ações" % [battle.outcome, battle.history.size()] if active < 0 else "AUTO | Rodada %d | Próximo: %s" % [battle.round_number, battle.units[active]["name"]]
-	for i in range(cards.size()):
-		var unit: Dictionary = battle.units[i]
-		var mark: String = "▶ " if i == active else ""
-		var position: String = "F" if unit["slot"] < 2 else "R"
-		cards[i].text = "%s%s [%s] Nv.%d | %s\nHP %d/%d  •  ULT %d/2  •  Escudo %d" % [mark, unit["name"], position, unit["level"], unit["role"], unit["hp"], unit["max_hp"], unit["energy"], unit["shield"]]
-		cards[i].modulate = Color("#778090") if unit["hp"] == 0 else (Color("#f5d98c") if i == battle.last_actor else Color.WHITE)
-		bars[i].max_value = unit["max_hp"]
-		bars[i].value = unit["hp"]
-	log_label.text = "A batalha acontece automaticamente." if battle.history.is_empty() else battle.history[-1]
+	title_label.text = "ASTRAL | " + (battle.outcome if active < 0 else "Fase %d • Rodada %d" % [battle_stage, battle.round_number])
+	for i in range(labels.size()):
+		var u: Dictionary = battle.units[i]
+		var status: String = (" FOGO" if u["burn"] > 0 else "") + (" DEF↓" if u["exposed"] > 0 else "") + (" ATK↓" if u["weakened"] > 0 else "") + (" REGEN" if u["regen"] > 0 else "")
+		labels[i].text = "%s%s Nv.%d\nHP %d/%d | ULT %d/2 | Esc %d%s" % ["▶ " if active == i else "",u["name"],u["level"],u["hp"],u["max_hp"],u["energy"],u["shield"],status]
+		labels[i].modulate = Color("#738094") if u["hp"] == 0 else Color.WHITE
+		portraits[i].modulate = Color("#586372") if u["hp"] == 0 else Color.WHITE
+		bars[i].max_value = u["max_hp"]
+		bars[i].value = u["hp"]
+	if not battle.history.is_empty():
+		var last: String = battle.history[-1]
+		battle_log.text = last
+		if battle.last_actor >= 0:
+			var portrait: TextureRect = portraits[battle.last_actor]
+			portrait.pivot_offset = portrait.size / 2
+			portrait.scale = Vector2(1.13,1.13)
+			create_tween().tween_property(portrait,"scale",Vector2.ONE,0.18)
+		_tone(710 if last.contains("ULTIMATE") else 270)
+	else:
+		battle_log.text = "A batalha acontece automaticamente."
+
+func _toggle_audio() -> void:
+	muted = not muted
+	note.text = "Som desligado" if muted else "Som ligado"
+
+func _tone(freq: float) -> void:
+	if muted:
+		return
+	var stream := AudioStreamWAV.new()
+	stream.format = AudioStreamWAV.FORMAT_16_BITS
+	stream.mix_rate = 22050
+	var data := PackedByteArray()
+	var count: int = 2000
+	data.resize(count * 2)
+	for i in range(count):
+		var sample: int = roundi(sin(TAU * freq * i / 22050.0) * 1800 * (1.0 - float(i)/count))
+		data.encode_s16(i*2,sample)
+	stream.data = data
+	audio.stream = stream
+	audio.play()

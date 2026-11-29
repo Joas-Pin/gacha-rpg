@@ -34,6 +34,10 @@ jobs:
         run: godot --headless --path game --editor --import
       - name: Battle rules tests
         run: godot --headless --path game --script res://tests/battle_test.gd
+      - name: Collection and economy tests
+        run: godot --headless --path game --script res://tests/profile_test.gd
+      - name: End-to-end game flow
+        run: godot --headless --path game --script res://tests/game_flow_test.gd
       - name: Smoke test main scene
         shell: bash
         run: |

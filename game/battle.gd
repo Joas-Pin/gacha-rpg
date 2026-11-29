@@ -10,29 +10,43 @@ var order: Array[int] = []
 var history: Array[String] = []
 var outcome: String = ""
 var last_actor: int = -1
+var last_target: int = -1
+var rng := RandomNumberGenerator.new()
 
 func valid_team(ids: Array[int], levels: Array[int]) -> bool:
 	if ids.size() != 4 or levels.size() != 4:
 		return false
 	var seen: Dictionary = {}
 	for i in range(4):
-		if ids[i] < 0 or ids[i] >= Roster.HEROES.size() or seen.has(ids[i]) or levels[i] < 1 or levels[i] > 5:
+		if ids[i] < 0 or ids[i] >= Roster.HEROES.size() or seen.has(ids[i]) or levels[i] < 1 or levels[i] > 20:
 			return false
 		seen[ids[i]] = true
 	return true
 
-func reset(ids: Array[int] = [0, 1, 2, 3], levels: Array[int] = [1, 1, 1, 1]) -> bool:
-	if not valid_team(ids, levels):
+func reset(ids: Array[int] = [0, 1, 2, 3], levels: Array[int] = [1, 1, 1, 1], stage: int = 1, gear: Array[int] = [0, 0, 0, 0], ranks: Array[int] = [0, 0, 0, 0], seed_value: int = 42) -> bool:
+	if not valid_team(ids, levels) or gear.size() != 4 or ranks.size() != 4 or stage < 1 or stage > 12:
 		return false
 	units.clear()
 	history.clear()
 	outcome = ""
 	last_actor = -1
+	last_target = -1
+	rng.seed = seed_value
 	round_number = 1
 	for i in range(4):
-		units.append(Roster.make_unit(Roster.HEROES[ids[i]], 0, i, levels[i]))
+		var hero: Dictionary = Roster.make_unit(Roster.HEROES[ids[i]], 0, i, levels[i])
+		hero["atk"] += clampi(gear[i], 0, 5) * 3 + clampi(ranks[i], 0, 3) * 2
+		hero["def"] += clampi(gear[i], 0, 5)
+		hero["max_hp"] += clampi(ranks[i], 0, 3) * 12
+		hero["hp"] = hero["max_hp"]
+		units.append(hero)
 	for i in range(4):
-		units.append(Roster.make_unit(Roster.ENEMIES[i], 1, i, 1))
+		var enemy: Dictionary = Roster.make_unit(Roster.ENEMIES[i], 1, i, stage)
+		if stage % 4 == 0 and i == 0:
+			enemy["name"] = "Chefe: " + str(enemy["name"])
+			enemy["max_hp"] += 35
+			enemy["hp"] = enemy["max_hp"]
+		units.append(enemy)
 	for team in range(2):
 		var counts: Dictionary = faction_counts(team)
 		for unit in units:
@@ -43,8 +57,22 @@ func reset(ids: Array[int] = [0, 1, 2, 3], levels: Array[int] = [1, 1, 1, 1]) ->
 				var bonus: float = 0.20 if count == 4 else 0.10
 				var stat: String = "atk" if unit["faction"] == "Solar" else "def"
 				unit[stat] = ceili(int(unit[stat]) * (1.0 + bonus))
+	_apply_pairs()
 	_prepare_round()
 	return true
+
+func _apply_pairs() -> void:
+	var present: Dictionary = {}
+	for i in range(4):
+		present[units[i]["id"]] = i
+	if present.has("astra") and present.has("kael"):
+		units[present["kael"]]["shield"] = 15
+	if present.has("lyra") and present.has("rune"):
+		units[present["rune"]]["shield"] = 10
+	if present.has("nyx") and present.has("umbra"):
+		units[present["nyx"]]["energy"] = 1
+	if present.has("vesta") and present.has("sol"):
+		units[present["vesta"]]["regen"] = 2
 
 func faction_counts(team: int) -> Dictionary:
 	var counts: Dictionary = {"Solar": 0, "Lunar": 0}
@@ -93,7 +121,10 @@ func _target(source: Dictionary, candidates: Array[int]) -> int:
 
 func _damage(target: int, power: int) -> int:
 	var victim: Dictionary = units[target]
-	var damage: int = maxi(1, power - int(victim["def"]))
+	var defense: int = int(victim["def"])
+	if victim["exposed"] > 0:
+		defense = roundi(defense * 0.6)
+	var damage: int = maxi(1, power - defense)
 	var blocked: int = mini(damage, int(victim["shield"]))
 	victim["shield"] -= blocked
 	var actual: int = mini(int(victim["hp"]), damage - blocked)
@@ -113,9 +144,25 @@ func step() -> bool:
 		return false
 	last_actor = a
 	var source: Dictionary = units[a]
+	if source["burn"] > 0:
+		source["burn"] -= 1
+		source["hp"] = maxi(0, int(source["hp"]) - 6)
+	if source["regen"] > 0:
+		source["regen"] -= 1
+		if source["hp"] > 0:
+			source["hp"] = mini(int(source["max_hp"]), int(source["hp"]) + 6)
+	if source["hp"] <= 0:
+		history.append("%s caiu por queimadura" % source["name"])
+		_finish_turn()
+		return true
+	var power: int = int(source["atk"])
+	if source["weakened"] > 0:
+		power = maxi(1, roundi(power * 0.75))
+		source["weakened"] -= 1
 	var enemies: Array[int] = _living(1 - int(source["team"]))
 	var allies: Array[int] = _living(int(source["team"]))
 	var target: int = _target(source, enemies)
+	last_target = target
 	var heal_target: int = _weakest_ally(allies)
 	var use_ultimate: bool = source["energy"] >= ENERGY_MAX
 	if source["role"] == "Suporte" and units[heal_target]["hp"] == units[heal_target]["max_hp"]:
@@ -123,31 +170,81 @@ func step() -> bool:
 	var report: String
 	if use_ultimate:
 		source["energy"] = 0
-		var detail: String = ""
-		match source["role"]:
-			"Suporte":
-				var friend: Dictionary = units[heal_target]
-				var heal: int = mini(int(friend["max_hp"]) - int(friend["hp"]), int(source["atk"]) * 2)
-				friend["hp"] += heal
-				detail = "%s +%d HP" % [friend["name"], heal]
-			"Guardião":
-				for i in allies:
-					units[i]["shield"] = maxi(int(units[i]["shield"]), int(source["def"]) * 2)
-				detail = "escudo para %d aliados" % allies.size()
-			"Mago":
-				var total: int = 0
-				for i in enemies:
-					total += _damage(i, roundi(int(source["atk"]) * 1.2))
-				detail = "%d de dano em área" % total
-			_:
-				var damage: int = _damage(target, int(source["atk"]) * 2)
-				detail = "%s -%d HP" % [units[target]["name"], damage]
+		var detail: String = _ultimate(source, power, target, heal_target, allies, enemies)
 		report = "%s | ULTIMATE %s: %s" % [source["name"], source["ultimate"], detail]
 	else:
-		var damage: int = _damage(target, int(source["atk"]))
+		var critical: bool = rng.randf() < 0.10
+		var damage: int = _damage(target, roundi(power * (1.5 if critical else 1.0)))
 		source["energy"] = mini(ENERGY_MAX, int(source["energy"]) + 1)
-		report = "%s atacou %s: %d de dano" % [source["name"], units[target]["name"], damage]
+		report = "%s atacou %s: %d de dano%s" % [source["name"], units[target]["name"], damage, " CRÍTICO" if critical else ""]
+	if source["exposed"] > 0:
+		source["exposed"] -= 1
 	history.append(report)
+	_finish_turn()
+	return true
+
+func _status(target: int, key: String, duration: int) -> void:
+	if units[target]["hp"] > 0 and rng.randf() < 0.85:
+		units[target][key] = maxi(int(units[target][key]), duration)
+
+func _ultimate(source: Dictionary, power: int, target: int, heal_target: int, allies: Array[int], enemies: Array[int]) -> String:
+	match source["id"]:
+		"astra":
+			var hit: int = _damage(target, power * 2)
+			_status(target, "exposed", 2)
+			return "%d dano; exposição possível" % hit
+		"nyx":
+			return "%d dano de execução" % _damage(target, roundi(power * (2.5 if units[target]["hp"] * 2 < units[target]["max_hp"] else 1.8)))
+		"vesta":
+			var hit: int = _damage(target, roundi(power * 1.7))
+			_status(target, "burn", 3)
+			return "%d dano; queimadura possível" % hit
+		"rune", "umbra", "iris":
+			var total: int = 0
+			var multiplier: float = 1.2 if source["id"] == "rune" else 1.1
+			var effect: String = "weakened" if source["id"] == "rune" else ("burn" if source["id"] == "umbra" else "exposed")
+			for i in enemies:
+				total += _damage(i, roundi(power * multiplier))
+				_status(i, effect, 2)
+			return "%d dano em área e efeito possível" % total
+		"sol", "selene":
+			var total: int = 0
+			for i in allies:
+				var heal: int = mini(int(units[i]["max_hp"]) - int(units[i]["hp"]), power)
+				units[i]["hp"] += heal
+				total += heal
+				if source["id"] == "sol":
+					units[i]["regen"] = 2
+				else:
+					units[i]["burn"] = 0
+					units[i]["weakened"] = 0
+			return "%d HP para equipe" % total
+		"orion", "helios":
+			for i in allies:
+				var amount: int = int(source["def"]) * (3 if units[i]["slot"] < 2 else 2)
+				units[i]["shield"] = maxi(int(units[i]["shield"]), amount)
+				if source["id"] == "helios":
+					units[i]["regen"] = 2
+			return "proteção da equipe"
+	match source["role"]:
+		"Suporte":
+			var friend: Dictionary = units[heal_target]
+			var heal: int = mini(int(friend["max_hp"]) - int(friend["hp"]), power * 2)
+			friend["hp"] += heal
+			return "%s +%d HP" % [friend["name"], heal]
+		"Guardião":
+			for i in allies:
+				units[i]["shield"] = maxi(int(units[i]["shield"]), int(source["def"]) * 2)
+			return "escudo para %d aliados" % allies.size()
+		"Mago":
+			var total: int = 0
+			for i in enemies:
+				total += _damage(i, roundi(power * 1.2))
+			return "%d de dano em área" % total
+		_:
+			return "%d dano concentrado" % _damage(target, power * 2)
+
+func _finish_turn() -> void:
 	_check_outcome()
 	if outcome.is_empty():
 		cursor += 1
@@ -159,7 +256,6 @@ func step() -> bool:
 			else:
 				round_number += 1
 				_prepare_round()
-	return true
 
 func _check_outcome() -> void:
 	if _living(0).is_empty():
