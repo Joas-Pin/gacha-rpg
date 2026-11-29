@@ -9,6 +9,7 @@ func _watchdog() -> void:
 	quit(1)
 
 func _capture(path: String) -> bool:
+	await create_timer(0.13).timeout
 	await process_frame
 	await process_frame
 	await RenderingServer.frame_post_draw
@@ -44,6 +45,16 @@ func _run() -> void:
 	if not await _capture(folder + "/02-colecao.png"):
 		quit(1)
 		return
+	scene._select_hero(10)
+	scene._open_gallery()
+	if not await _capture(folder + "/17-galeria.png"):
+		quit(1)
+		return
+	scene._close_gallery()
+	scene._set_filter(3)
+	if not await _capture(folder + "/18-filtro-lunar.png"):
+		quit(1)
+		return
 	scene._summon_page()
 	if not await _capture(folder + "/03-invocacao.png"):
 		quit(1)
@@ -52,6 +63,13 @@ func _run() -> void:
 	scene._summon(1)
 	await create_timer(0.5).timeout
 	if not await _capture(folder + "/06-revelacao.png"):
+		quit(1)
+		return
+	scene._close_reveal()
+	scene.profile.gems = 1500
+	scene._summon(10)
+	await create_timer(0.6).timeout
+	if not await _capture(folder + "/19-invocacao-dez.png"):
 		quit(1)
 		return
 	scene._close_reveal()
@@ -128,5 +146,5 @@ func _run() -> void:
 		quit(1)
 		return
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(scene.save_path))
-	print("Screenshot capture completed: 17 screens")
+	print("Screenshot capture completed: 20 screens")
 	quit(0)
