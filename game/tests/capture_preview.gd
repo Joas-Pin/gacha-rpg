@@ -72,6 +72,11 @@ func _run() -> void:
 		return
 	scene._set_filter(0)
 	scene._select_hero(12)
+	scene._open_gallery()
+	if not await _capture(folder + "/50-aurel-premium.png"):
+		quit(1)
+		return
+	scene._close_gallery()
 	if not await _capture(folder + "/42-aurel.png"):
 		quit(1)
 		return
@@ -238,6 +243,15 @@ func _run() -> void:
 		quit(1)
 		return
 	scene._reset_motion()
+	scene._animate_reaction(0,"defend")
+	if not await _capture(folder + "/51-defesa.png"):
+		quit(1)
+		return
+	scene._animate_reaction(4,"defeat")
+	if not await _capture(folder + "/52-derrota-pose.png"):
+		quit(1)
+		return
+	scene._reset_motion()
 	scene._show_ultimate(scene.battle.units[3])
 	await create_timer(0.16).timeout
 	if not await _capture(folder + "/45-ultimate-seraphine.png"):
@@ -302,5 +316,5 @@ func _run() -> void:
 			return
 	for suffix in ["",".bak",".tmp"]:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(scene.save_path+suffix))
-	print("Screenshot capture completed: 50 screens")
+	print("Screenshot capture completed: 53 screens")
 	quit(0)

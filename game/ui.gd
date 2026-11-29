@@ -10,6 +10,8 @@ const Sound = preload("res://sound.gd")
 const Art = preload("res://art.gd")
 const CombatFX = preload("res://combat_fx.gd")
 const CombatDirection = preload("res://combat_direction.gd")
+const CharacterMotion = preload("res://character_motion.gd")
+const JointPilot = preload("res://joint_pilot.gd")
 const CinematicFX = preload("res://cinematic_fx.gd")
 const ArenaStage = preload("res://arena_stage.gd")
 const UltimateStyle = preload("res://ultimate_style.gd")
@@ -904,6 +906,13 @@ func _launch(ids: Array[int]) -> void:
 			cutout.name = "HeroCutoutRig"
 			picture.add_child(cutout)
 			cutout.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		elif JointPilot.available(str(battle.units[id]["id"])):
+			picture.texture = null
+			var joint := JointPilot.new()
+			joint.hero_id = str(battle.units[id]["id"])
+			joint.name = "JointPilot"
+			picture.add_child(joint)
+			joint.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		var accessory := ConstellationRig.new()
 		accessory.name = "ConstellationRig"
 		accessory.tint = Color("#F4C66B") if battle.units[id]["faction"] == "Solar" else Color("#B39AF3")
@@ -1054,6 +1063,9 @@ func _refresh() -> void:
 			var cutout = portraits[i].get_node_or_null("HeroCutoutRig")
 			if cutout != null:
 				cutout.rest()
+			var joint = portraits[i].get_node_or_null("JointPilot")
+			if joint != null:
+				joint.rest()
 		bars[i].max_value = u["max_hp"]
 		bars[i].value = hp
 		energy_bars[i].value = u["energy"]
@@ -1072,6 +1084,11 @@ func _refresh() -> void:
 				fx_slots[i].play("shield",Color("#A6C8F5"),0.32/speed)
 		if not reduce_motion and (delta != 0 or shield_delta != 0):
 			fx_slots[i].show_delta(delta,shield_delta,is_critical,0.40/speed)
+		if not reduce_motion and (delta < 0 or shield_delta != 0):
+			if previous_hp[i] > 0 and hp == 0:
+				_animate_reaction(i,"defeat")
+			elif hp > 0:
+				_animate_reaction(i,"defend" if shield_delta != 0 else "hit")
 		previous_hp[i] = hp
 		previous_shield[i] = shield
 	if last.is_empty():
@@ -1083,7 +1100,7 @@ func _refresh() -> void:
 		return
 	var actor_unit: Dictionary = battle.units[battle.last_actor]
 	if not reduce_motion and int(actor_unit["hp"]) > 0:
-		_animate_actor(battle.last_actor,has_damage and not is_ultimate)
+		_animate_actor(battle.last_actor,has_damage and not is_ultimate,is_ultimate)
 		if speed == 1:
 			_camera_focus(battle.last_actor,is_ultimate,is_critical)
 	if is_ultimate:
@@ -1135,7 +1152,12 @@ func _process(delta: float) -> void:
 		var rig = p.get_node_or_null("AstraRig")
 		var cutout = p.get_node_or_null("HeroCutoutRig")
 		var attacking: bool = sprite_motion[i] != null and sprite_motion[i].is_running()
-		material.set_shader_parameter("motion",0.0 if rig != null or cutout != null else 0.012)
+		var joint = p.get_node_or_null("JointPilot")
+		var hero: String = str(battle.units[i]["id"])
+		var idle: Vector3 = CharacterMotion.idle(hero,idle_phase,i)
+		material.set_shader_parameter("motion",0.0 if rig != null or cutout != null or joint != null else 0.012)
+		if joint != null:
+			joint.pose(1.0 if attacking else 0.35*sin(idle_phase*2.0))
 		if rig != null:
 			rig.pose(1.5*sin(idle_phase*2.8),2.0 if attacking else 0.6*sin(idle_phase*2.0))
 		if cutout != null:
@@ -1146,10 +1168,12 @@ func _process(delta: float) -> void:
 		if attacking:
 			continue
 		p.pivot_offset = p.size * Vector2(0.5,0.88)
-		p.scale = Vector2(1.0,1.0 + 0.016*sin(idle_phase*2.4+float(i)*0.8))
-		p.position = Vector2(0.0,-1.4*(1.0+sin(idle_phase*2.4+float(i)*0.8)))
+		p.scale = Vector2(idle.x,idle.y)
+		p.position = Vector2(0.0,idle.z)
 
-func _animate_actor(id: int, lunge: bool) -> void:
+func _animate_actor(id: int, lunge: bool, ultimate: bool = false) -> void:
+	if reduce_motion:
+		return
 	var picture: TextureRect = portraits[id]
 	var prior: Tween = sprite_motion[id]
 	if prior != null and prior.is_valid():
@@ -1163,19 +1187,54 @@ func _animate_actor(id: int, lunge: bool) -> void:
 	var direction: float = 1.0 if battle.units[id]["team"] == 0 else -1.0
 	var role: String = str(battle.units[id]["role"])
 	var motion: Array = CombatDirection.for_role(role)
-	var distance: float = float(motion[0]) if lunge else 0.0
+	var character: Array = CharacterMotion.for_id(str(battle.units[id]["id"]))
+	var distance: float = float(motion[0])*float(character[3]) if lunge else 0.0
 	var lift: float = float(motion[1])
 	var zoom: Vector2 = motion[2]
+	if ultimate:
+		zoom *= 1.06
+	var anticipation: float = 0.045/speed
+	var impact: float = 0.085/speed
+	var recovery: float = CharacterMotion.action_duration(speed)-anticipation-impact
 	var tint: Color = Color("#F4C66B") if battle.units[id]["faction"] == "Solar" else Color("#B39AF3")
 	fx_slots[id].strike(str(motion[4]),direction,tint,0.30/speed)
 	tween.set_parallel(true)
-	tween.tween_property(picture,"position",Vector2(direction*distance,lift),0.075/speed).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	tween.tween_property(picture,"scale",zoom,0.075/speed)
-	tween.tween_property(picture,"rotation_degrees",direction*float(motion[3]) if lunge else 0.0,0.075/speed)
+	tween.tween_property(picture,"position",Vector2(-direction*5.0,0),anticipation)
+	tween.tween_property(picture,"rotation_degrees",-direction*float(character[4]),anticipation)
 	tween.chain().set_parallel(true)
-	tween.tween_property(picture,"position",Vector2.ZERO,0.12/speed)
-	tween.tween_property(picture,"scale",Vector2.ONE,0.12/speed)
-	tween.tween_property(picture,"rotation_degrees",0.0,0.12/speed)
+	tween.tween_property(picture,"position",Vector2(direction*distance,lift),impact).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.tween_property(picture,"scale",zoom,impact)
+	tween.tween_property(picture,"rotation_degrees",direction*float(motion[3]) if lunge else 0.0,impact)
+	tween.chain().set_parallel(true)
+	tween.tween_property(picture,"position",Vector2.ZERO,recovery)
+	tween.tween_property(picture,"scale",Vector2.ONE,recovery)
+	tween.tween_property(picture,"rotation_degrees",0.0,recovery)
+
+func _animate_reaction(id: int,kind: String) -> void:
+	if reduce_motion or id < 0 or id >= portraits.size():
+		return
+	var picture: TextureRect = portraits[id]
+	var prior: Tween = sprite_motion[id]
+	if prior != null and prior.is_valid():
+		prior.kill()
+	picture.position = Vector2.ZERO
+	picture.scale = Vector2.ONE
+	picture.rotation_degrees = 0.0
+	picture.pivot_offset = picture.size*Vector2(0.5,0.88)
+	var direction: float = -1.0 if id < 4 else 1.0
+	var tween := picture.create_tween()
+	sprite_motion[id] = tween
+	tween.set_parallel(true)
+	if kind == "defeat":
+		tween.tween_property(picture,"position",Vector2(direction*4.0,8.0),0.24/speed)
+		tween.tween_property(picture,"rotation_degrees",direction*9.0,0.24/speed)
+		tween.tween_property(picture,"scale",Vector2(0.94,0.90),0.24/speed)
+	else:
+		tween.tween_property(picture,"position",Vector2(direction*(3.0 if kind == "defend" else 8.0),0),0.065/speed)
+		tween.tween_property(picture,"scale",Vector2(0.97,1.02) if kind == "defend" else Vector2(1.05,0.96),0.065/speed)
+		tween.chain().set_parallel(true)
+		tween.tween_property(picture,"position",Vector2.ZERO,0.12/speed)
+		tween.tween_property(picture,"scale",Vector2.ONE,0.12/speed)
 
 func _camera_focus(id: int,ultimate: bool,critical: bool) -> void:
 	if reduce_motion or speed != 1 or not is_instance_valid(backdrop) or id < 0 or id >= 8:
@@ -1216,6 +1275,9 @@ func _reset_motion() -> void:
 			var cutout = portraits[i].get_node_or_null("HeroCutoutRig")
 			if cutout != null:
 				cutout.rest()
+			var joint = portraits[i].get_node_or_null("JointPilot")
+			if joint != null:
+				joint.rest()
 			var accessory = portraits[i].get_node_or_null("ConstellationRig")
 			if accessory != null:
 				accessory.rest()
@@ -1282,6 +1344,7 @@ func _show_cinematic(unit: Dictionary, eyebrow: String, detail: String, duration
 	cinematic_layer.boss_intro = eyebrow == "DESAFIO DE CHEFE"
 	cinematic_layer.particle_count = int(signature[2])
 	cinematic_layer.spin = float(signature[3])
+	cinematic_layer.sigil_points = int(CharacterMotion.for_id(str(unit["id"]))[5])
 	cinematic_layer.duration = duration
 	add_child(cinematic_layer)
 	cinematic_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -1328,7 +1391,10 @@ func _show_cinematic(unit: Dictionary, eyebrow: String, detail: String, duration
 
 func _show_result() -> void:
 	_clear_cutin()
-	_reset_motion()
+	_reset_camera()
+	# Let the final visual reaction finish without advancing combat.
+	if reduce_motion:
+		_reset_motion()
 	note.text = battle.outcome.to_upper() + "  •  " + reward_text
 
 func _settings() -> void:

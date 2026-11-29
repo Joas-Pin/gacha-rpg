@@ -128,6 +128,21 @@ jobs:
           else
             echo "VISUAL ART PENDING: fallback, do not merge" >> "$GITHUB_STEP_SUMMARY"
           fi
+      - name: Import verified premium art and joints
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/test_import_premium_v022.py
+          if [ "${GITHUB_REF}" = "refs/heads/main" ]; then
+            python3 tools/import_premium_v022.py --required
+          else
+            python3 tools/import_premium_v022.py
+          fi
+          if [ -f astral_premium_v022.zip ]; then
+            echo "ASTRAL_PREMIUM_ART=1" >> "$GITHUB_ENV"
+          else
+            echo "PREMIUM ART PENDING: do not merge" >> "$GITHUB_STEP_SUMMARY"
+          fi
       - name: Generate original audio
         run: python3 tools/generate_audio.py
       - name: Prepare persistent beta signing key

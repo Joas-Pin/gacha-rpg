@@ -35,6 +35,9 @@ static func has_splash(id: String) -> bool:
 	return ResourceLoader.exists("res://assets/splash/%s.webp" % id)
 
 static func splash(id: String) -> Texture2D:
+	var premium: String = "res://assets/premium/%s.webp" % id
+	if ResourceLoader.exists(premium):
+		return load(premium) as Texture2D
 	if has_splash(id):
 		return load("res://assets/splash/%s.webp" % id) as Texture2D
 	return texture(id)

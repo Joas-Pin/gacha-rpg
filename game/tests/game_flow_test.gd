@@ -2,6 +2,7 @@ extends SceneTree
 const Style = preload("res://ultimate_style.gd")
 const Arena = preload("res://arena_stage.gd")
 const Direction = preload("res://combat_direction.gd")
+const Motion = preload("res://character_motion.gd")
 var failures: int = 0
 
 func _initialize() -> void:
@@ -119,6 +120,20 @@ func _run() -> void:
 			rig.pose(1.0,-2.0)
 			check(is_equal_approx(rig.layers["hair"].rotation_degrees,1.0) and is_equal_approx(rig.layers["lance"].rotation_degrees,-2.0), "Independent layer rotations")
 	check(scene._ultimate_cue({"id":"astra","faction":"Solar"}) == "ultimate_astra", "Individual audio signature")
+	check(Motion.idle("kael",0.8,0) != Motion.idle("nyx",0.8,0),"Distinct hero idle motion")
+	for rate in [1,2,4]:
+		scene.speed = rate
+		var count: int = scene.battle.history.size()
+		scene._animate_actor(0,true)
+		check(scene.sprite_motion[0].is_running(),"Attack tween at speed "+str(rate))
+		scene._animate_reaction(1,"defend")
+		check(scene.sprite_motion[1].is_running(),"Defense tween at speed "+str(rate))
+		scene._animate_reaction(2,"defeat")
+		check(scene.sprite_motion[2].is_running(),"Defeat tween at speed "+str(rate))
+		check(scene.battle.history.size() == count,"Visual motion does not step battle")
+		scene._reset_motion()
+		check(scene.portraits[2].rotation_degrees == 0.0,"Reset defeat pose")
+	scene.speed = 1
 	scene._tick()
 	check(scene.battle.history.size() == 1, "Visual effects do not add turns")
 	check(scene.turn_ribbon.visible_ids[0] == scene.battle.actor(),"Turn ribbon updates after action")
@@ -135,6 +150,9 @@ func _run() -> void:
 	scene.timer.stop()
 	scene._set_motion(true)
 	check(scene.reduce_motion and not is_instance_valid(scene.cinematic_layer), "Reduced motion in battle")
+	scene._animate_actor(0,true)
+	scene._animate_reaction(1,"defend")
+	check(not scene.sprite_motion[0].is_valid() and not scene.sprite_motion[1].is_valid(),"Reduced motion blocks new pose tweens")
 	scene._camera_focus(0,true,true)
 	check(scene.camera_tween == null and scene.backdrop.scale == Vector2.ONE,"Reduced motion disables camera")
 	if is_instance_valid(rig):
