@@ -10,6 +10,7 @@ const CinematicFX = preload("res://cinematic_fx.gd")
 const ArenaStage = preload("res://arena_stage.gd")
 const UltimateStyle = preload("res://ultimate_style.gd")
 const BreatheShader = preload("res://sprite_breathe.gdshader")
+const Showcase = preload("res://showcase.gd")
 var battle = Battle.new()
 var profile = Profile.new()
 var save_path: String = Profile.SAVE_PATH
@@ -57,6 +58,13 @@ var reduce_motion: bool = false
 var muted: bool = false
 var page: String = "campaign"
 var collection_id: int = 0
+var collection_filter: int = 0
+var visible_heroes: Array[int] = []
+var hero_gallery: PanelContainer
+var page_transition: Tween
+var idle_accumulator: float = 0.0
+var reveal_cards: Array[Control] = []
+var home_feature: int = 0
 var synergy_label: Label
 var start_button: Button
 
@@ -65,6 +73,7 @@ func _ready() -> void:
 	selected_stage = profile.stage
 	theme = Theme.new()
 	theme.default_font_size = 16
+	theme.set_constant("line_spacing","Label",1)
 	for state in ["normal", "hover", "pressed", "disabled", "focus"]:
 		var color: Color = Color("#172139")
 		if state == "hover":
@@ -180,6 +189,7 @@ func _button(parent: Container, value: String, callback: Callable) -> Button:
 	var b := Button.new()
 	b.text = value
 	b.custom_minimum_size.y = 40
+	b.clip_text = true
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.pressed.connect(_interaction)
 	b.pressed.connect(callback)
@@ -206,6 +216,14 @@ func _panel(parent: Container) -> VBoxContainer:
 	return v
 
 func _screen(name: String, heading: String) -> void:
+	_close_gallery()
+	if page_transition != null and page_transition.is_valid():
+		page_transition.kill()
+	body.modulate.a = 1.0
+	if not reduce_motion:
+		body.modulate.a = 0.76
+		page_transition = body.create_tween()
+		page_transition.tween_property(body,"modulate:a",1.0,0.12)
 	timer.stop()
 	running = false
 	_reset_motion()
@@ -221,7 +239,7 @@ func _screen(name: String, heading: String) -> void:
 		else:
 			for state in ["normal","hover","pressed"]:
 				btn.remove_theme_stylebox_override(state)
-	backdrop.texture = Art.background(battle_stage if page == "battle" else selected_stage) if page in ["battle","campaign","formation"] else preload("res://assets/celestial.svg")
+	backdrop.texture = Art.background(battle_stage if page == "battle" else selected_stage) if page in ["battle","campaign","formation","home"] else preload("res://assets/celestial.svg")
 	for child in body.get_children():
 		body.remove_child(child)
 		child.queue_free()
@@ -242,34 +260,78 @@ func _persist() -> void:
 		note.text += " | Falha ao salvar neste dispositivo."
 	_wallet()
 
+func _feature(parent: Container, id: String, tint: Color, minimum_height: int) -> TextureRect:
+	var holder := Control.new()
+	holder.custom_minimum_size.y = minimum_height
+	holder.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	holder.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(holder)
+	var ornament := Showcase.new()
+	ornament.tint = tint
+	ornament.animated = not reduce_motion
+	holder.add_child(ornament)
+	ornament.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var image := TextureRect.new()
+	image.texture = Art.texture(id)
+	image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	image.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	holder.add_child(image)
+	image.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	return image
+
 func _home() -> void:
 	_screen("home", "Crônicas")
 	var line := HBoxContainer.new()
 	line.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	line.add_theme_constant_override("separation",12)
 	body.add_child(line)
 	var art := _panel(line)
 	var hero_panel := art.get_parent() as PanelContainer
-	hero_panel.add_theme_stylebox_override("panel",_style(Color("#0B102055"),Color("#B3955D"),12))
-	var trio := HBoxContainer.new()
-	trio.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	art.add_child(trio)
-	for id in ["nyx","astra","helios"]:
-		var p := _portrait(trio,id,115)
-		p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		p.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	var logo := _label(art, "A S T R A L", 36)
+	hero_panel.size_flags_stretch_ratio = 1.5
+	hero_panel.add_theme_stylebox_override("panel",_style(Color("#0B102088"),Color("#B3955D"),12))
+	var logo := _label(art,"A S T R A L",36)
 	logo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	logo.modulate = Color("#F4C66B")
-	var subtitle := _label(art, "C R Ô N I C A S", 18)
+	var subtitle := _label(art,"C R Ô N I C A S",15)
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var featured: Array[int] = [0,4,10,11]
+	var id: int = featured[home_feature]
+	var hero: Array = Roster.HEROES[id]
+	_feature(art,hero[0],_rarity_color(Roster.RARITY[id]),140)
+	var selector := HBoxContainer.new()
+	art.add_child(selector)
+	_button(selector,"‹",_cycle_feature.bind(-1)).custom_minimum_size.x = 44
+	var hero_name := _label(selector,"%s  •  %s" % [hero[1],Roster.RARITY[id]],18)
+	hero_name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hero_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hero_name.modulate = _rarity_color(Roster.RARITY[id])
+	_button(selector,"›",_cycle_feature.bind(1)).custom_minimum_size.x = 44
 	var menu := _panel(line)
 	menu.alignment = BoxContainer.ALIGNMENT_CENTER
-	_label(menu,"Viajante, as estrelas aguardam.",22)
-	_label(menu,"Campanha: %d/12  •  Heróis: %d/12" % [profile.cleared,profile.heroes.size()],15)
+	var heading := _label(menu,"O céu aguarda sua aliança.",22)
+	heading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_label(menu,"JORNADA  •  %d/12 fases" % profile.cleared,15)
+	_thin_bar(_progress(menu,profile.cleared,12),Color("#F4C66B"),7)
+	_label(menu,"CONSTELAÇÃO  •  %d/12 heróis" % profile.heroes.size(),15)
+	_thin_bar(_progress(menu,profile.heroes.size(),12),Color("#B39AF3"),7)
 	_accent(_button(menu,"Continuar jornada",_campaign),Color("#F4C66B"))
 	_button(menu,"Portal das constelações",_summon_page)
 	_button(menu,"Coleção de heróis",_collection)
 	_button(menu,"Organizar formação",_formation)
+
+func _progress(parent: Container, value: int, maximum: int) -> ProgressBar:
+	var bar := ProgressBar.new()
+	bar.max_value = maximum
+	bar.value = value
+	bar.show_percentage = false
+	parent.add_child(bar)
+	return bar
+
+func _cycle_feature(direction: int) -> void:
+	home_feature = posmod(home_feature+direction,4)
+	_home()
 
 func _campaign() -> void:
 	_screen("campaign", "Campanha")
@@ -311,51 +373,120 @@ func _portrait(parent: Container, id: String, size: int) -> TextureRect:
 	parent.add_child(p)
 	return p
 
+func _filtered_heroes() -> Array[int]:
+	var ids: Array[int] = []
+	for id in range(Roster.HEROES.size()):
+		var hero: Array = Roster.HEROES[id]
+		if collection_filter == 1 and not profile.owns(id):
+			continue
+		if collection_filter == 2 and hero[2] != "Solar":
+			continue
+		if collection_filter == 3 and hero[2] != "Lunar":
+			continue
+		ids.append(id)
+	return ids
+
+func _set_filter(index: int) -> void:
+	collection_filter = clampi(index,0,3)
+	_collection()
+
 func _collection() -> void:
-	_screen("collection", "Heróis")
+	_screen("collection","Heróis")
 	var line := HBoxContainer.new()
+	line.add_theme_constant_override("separation",8)
 	line.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	body.add_child(line)
 	var list := _panel(line)
 	var detail := _panel(line)
+	list.get_parent().size_flags_stretch_ratio = 1.08
+	detail.get_parent().size_flags_stretch_ratio = 1.0
+	var filter := OptionButton.new()
+	for label in ["Todos os heróis","Obtidos","Ordem Solar","Ordem Lunar"]:
+		filter.add_item(label)
+	filter.select(collection_filter)
+	filter.custom_minimum_size.y = 34
+	list.add_child(filter)
+	filter.item_selected.connect(_set_filter)
+	visible_heroes = _filtered_heroes()
+	if not collection_id in visible_heroes and not visible_heroes.is_empty():
+		collection_id = visible_heroes[0]
 	var grid := GridContainer.new()
-	grid.columns = 3
+	grid.columns = 4
 	grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	list.add_child(grid)
-	for id in range(Roster.HEROES.size()):
+	for id in visible_heroes:
 		var h: Array = Roster.HEROES[id]
-		var b := _button(grid, "%s\n%s%s" % [h[1], Roster.RARITY[id], "" if profile.owns(id) else " • Bloq."], _select_hero.bind(id))
+		var b := _button(grid,"%s\n%s%s" % [h[1],Roster.RARITY[id],"" if profile.owns(id) else " • Bloq."],_select_hero.bind(id))
 		b.icon = Art.texture(h[0])
 		b.expand_icon = true
-		b.custom_minimum_size = Vector2(112,65)
+		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+		b.alignment = HORIZONTAL_ALIGNMENT_CENTER
+		b.custom_minimum_size = Vector2(83,75)
 		b.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		b.add_theme_font_size_override("font_size", 13)
-		b.add_theme_color_override("font_color", _rarity_color(Roster.RARITY[id]))
+		b.add_theme_font_size_override("font_size",12)
+		b.add_theme_color_override("font_color",_rarity_color(Roster.RARITY[id]))
 		_accent(b,_rarity_color(Roster.RARITY[id]) if id == collection_id else Color("#43536C"))
-	_label(list, "%d / %d heróis obtidos" % [profile.heroes.size(), Roster.HEROES.size()])
+	_label(list,"%d/12 obtidos  •  %d exibidos" % [profile.heroes.size(),visible_heroes.size()],13)
 	var hero: Array = Roster.HEROES[collection_id]
+	var tint: Color = _rarity_color(Roster.RARITY[collection_id])
 	var info := HBoxContainer.new()
+	info.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	detail.add_child(info)
-	_portrait(info, hero[0], 145)
+	var art := VBoxContainer.new()
+	art.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	info.add_child(art)
+	_feature(art,hero[0],tint,100)
+	_button(art,"Ver arte",_open_gallery).custom_minimum_size.y = 34
 	var text := VBoxContainer.new()
+	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	text.add_theme_constant_override("separation",4)
 	info.add_child(text)
-	var hero_title := _label(text, "%s  •  %s" % [hero[1], Roster.RARITY[collection_id]], 22)
-	hero_title.modulate = _rarity_color(Roster.RARITY[collection_id])
-	_label(text, "%s | %s" % [hero[2], hero[3]])
-	_label(detail, "Ultimate: " + str(hero[8]))
-	if not profile.owns(collection_id):
-		_label(detail, "Ainda não obtido. Disponível em invocações.")
-		return
-	var owned: Dictionary = profile.heroes[collection_id]
-	_label(detail, "Nv. %d | Equip. +%d | Ascensão %d | Fragmentos %d" % [owned["level"],owned["gear"],owned["rank"],owned["shards"]])
+	var hero_title := _label(text,"%s • %s" % [hero[1],Roster.RARITY[collection_id]],22)
+	hero_title.modulate = tint
+	_label(text,"%s | %s" % [hero[2],hero[3]],14)
+	var skill := _label(text,"ULTIMATE\n"+str(hero[8]),15)
+	skill.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var owned: Dictionary = profile.heroes.get(collection_id,{"level":1,"gear":0,"rank":0,"shards":0})
 	var unit: Dictionary = Roster.make_unit(hero,0,0,owned["level"])
-	_label(detail, "HP %d  •  ATK %d  •  DEF %d" % [unit["hp"] + owned["rank"] * 12, unit["atk"] + owned["gear"] * 3 + owned["rank"] * 2, unit["def"] + owned["gear"]])
-	var l := _button(detail, "Treinar | %d ouro" % profile.level_cost(collection_id), _upgrade.bind("level"))
+	_label(text,"HP %d\nATK %d\nDEF %d" % [unit["hp"]+owned["rank"]*12,unit["atk"]+owned["gear"]*3+owned["rank"]*2,unit["def"]+owned["gear"]],14)
+	if not profile.owns(collection_id):
+		_label(detail,"Não obtido • atributos base, nível 1.",14)
+		_accent(_button(detail,"Ir ao portal",_summon_page),tint)
+		return
+	_label(detail,"Nv. %d | Equip. +%d | Ascensão %d | Frag. %d" % [owned["level"],owned["gear"],owned["rank"],owned["shards"]],14)
+	var l := _button(detail,"Treinar | %d ouro" % profile.level_cost(collection_id),_upgrade.bind("level"))
 	l.disabled = owned["level"] >= 20 or profile.gold < profile.level_cost(collection_id)
-	var e := _button(detail, "Melhorar equipamento | %d ouro" % profile.gear_cost(collection_id), _upgrade.bind("gear"))
+	var upgrades := HBoxContainer.new()
+	detail.add_child(upgrades)
+	var e := _button(upgrades,"Equip. | %d ouro" % profile.gear_cost(collection_id),_upgrade.bind("gear"))
 	e.disabled = owned["gear"] >= 5 or profile.gold < profile.gear_cost(collection_id)
-	var r := _button(detail, "Ascender | 3 fragmentos", _upgrade.bind("rank"))
+	var r := _button(upgrades,"Ascender | 3 frag.",_upgrade.bind("rank"))
 	r.disabled = owned["rank"] >= 3 or owned["shards"] < 3
+
+func _open_gallery() -> void:
+	_close_gallery()
+	var hero: Array = Roster.HEROES[collection_id]
+	var tint: Color = _rarity_color(Roster.RARITY[collection_id])
+	hero_gallery = PanelContainer.new()
+	add_child(hero_gallery)
+	hero_gallery.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	hero_gallery.add_theme_stylebox_override("panel",_style(Color("#0B1020"),tint,12))
+	var col := VBoxContainer.new()
+	hero_gallery.add_child(col)
+	var heading := _label(col,"%s  •  %s  •  %s" % [hero[1],Roster.RARITY[collection_id],hero[2]],27)
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	heading.modulate = tint
+	_feature(col,hero[0],tint,220)
+	var skill := _label(col,str(hero[3])+"  |  "+str(hero[8]),18)
+	skill.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_button(col,"Voltar à coleção",_close_gallery)
+
+func _close_gallery() -> void:
+	if is_instance_valid(hero_gallery):
+		remove_child(hero_gallery)
+		hero_gallery.queue_free()
+	hero_gallery = null
 
 func _select_hero(id: int) -> void:
 	collection_id = id
@@ -374,15 +505,15 @@ func _summon_page() -> void:
 	showcase.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	body.add_child(showcase)
 	var hero_panel := _panel(showcase)
-	var featured_art := _portrait(hero_panel, "helios", 176)
-	featured_art.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	featured_art.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hero_panel.get_parent().size_flags_stretch_ratio = 1.3
+	_feature(hero_panel,"helios",Color("#F4C66B"),170)
 	var featured := _label(hero_panel, "HELIOS • SSR", 21)
 	featured.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	featured.modulate = _rarity_color("SSR")
 	var panel := _panel(showcase)
 	_label(panel, "Portal das constelações", 26)
-	_label(panel, "R 70%   •   SR 25%   •   SSR 5%", 18)
+	_label(panel,"R 70%  •  SR 25%  •  SSR 5%",16)
+	_label(panel,"Ilustração em destaque, sem taxa aumentada.",13)
 	_label(panel, "Garantia SSR na 30ª tentativa.", 15)
 	_label(panel, "Garantia: %d / 30 • Duplicatas: fragmentos." % profile.pity, 15)
 	var pity_bar := ProgressBar.new()
@@ -420,46 +551,61 @@ func _summon(count: int) -> void:
 
 func _show_reveal(id: int, results: Array[String]) -> void:
 	_close_reveal()
+	var rarity: String = Roster.RARITY[id]
+	var tint: Color = _rarity_color(rarity)
 	reveal = PanelContainer.new()
 	add_child(reveal)
 	reveal.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	reveal.add_theme_stylebox_override("panel",_style(Color("#0B1020"),_rarity_color(Roster.RARITY[id]),12))
+	reveal.add_theme_stylebox_override("panel",_style(Color("#0B1020"),tint,12))
 	var column := VBoxContainer.new()
-	column.alignment = BoxContainer.ALIGNMENT_CENTER
-	column.add_theme_constant_override("separation",8)
+	column.add_theme_constant_override("separation",6)
 	reveal.add_child(column)
-	var top := _label(column,("CONSTELAÇÃO LENDÁRIA" if Roster.RARITY[id] == "SSR" else "PORTAL") + "  •  " + Roster.RARITY[id],22)
+	var top := _label(column,("CONSTELAÇÃO LENDÁRIA" if rarity == "SSR" else "PORTAL") + "  •  " + rarity,22)
 	top.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	top.modulate = _rarity_color(Roster.RARITY[id])
-	var picture := _portrait(column,Roster.HEROES[id][0],210)
-	picture.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	picture.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	var name_label := _label(column,str(Roster.HEROES[id][1]),30)
+	top.modulate = tint
+	var line := HBoxContainer.new()
+	line.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	column.add_child(line)
+	var art := VBoxContainer.new()
+	art.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	line.add_child(art)
+	var picture := _feature(art,Roster.HEROES[id][0],tint,150)
+	var name_label := _label(art,str(Roster.HEROES[id][1]),27)
 	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	name_label.modulate = _rarity_color(Roster.RARITY[id])
+	name_label.modulate = tint
+	var list := _panel(line)
+	list.get_parent().size_flags_stretch_ratio = 1.35
+	var heading := _label(list,"RESULTADO  •  %d invocação(ões)" % results.size(),16)
+	heading.modulate = tint
 	var grid := GridContainer.new()
-	grid.columns = 2 if results.size() > 1 else 1
-	column.add_child(grid)
-	for result in results:
-		var line := _label(grid,result,14)
-		line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_accent(_button(column,"Continuar",_close_reveal),_rarity_color(Roster.RARITY[id]))
+	grid.columns = 5 if results.size() > 1 else 1
+	grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	list.add_child(grid)
+	reveal_cards.clear()
+	for i in range(results.size()):
+		var drop_id: int = last_reveal_ids[i]
+		var drop_rarity: String = Roster.RARITY[drop_id]
+		var card := _panel(grid)
+		card.get_parent().add_theme_stylebox_override("panel",_style(Color("#172139"),_rarity_color(drop_rarity),5))
+		card.get_parent().size_flags_vertical = Control.SIZE_EXPAND_FILL
+		var p := _portrait(card,Roster.HEROES[drop_id][0],38)
+		p.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		var n := _label(card,str(Roster.HEROES[drop_id][1]),12)
+		n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		n.modulate = _rarity_color(drop_rarity)
+		_label(card,drop_rarity+(" +frag." if results[i].contains("frag.") else " Novo"),11)
+		reveal_cards.append(card)
+	_accent(_button(column,"Continuar",_close_reveal),tint)
 	if not reduce_motion:
-		var portal := CinematicFX.new()
-		portal.mode = "portal"
-		portal.tint = _rarity_color(Roster.RARITY[id])
-		portal.duration = 1.1 if Roster.RARITY[id] == "SSR" else 0.45
-		picture.add_child(portal)
-		portal.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		picture.modulate.a = 0.45
-		picture.create_tween().tween_property(picture,"modulate:a",1.0,0.55 if Roster.RARITY[id] == "SSR" else 0.25)
+		picture.create_tween().tween_property(picture,"modulate:a",1.0,0.55 if rarity == "SSR" else 0.25)
 
 func _close_reveal() -> void:
 	if is_instance_valid(reveal):
 		remove_child(reveal)
 		reveal.queue_free()
 	reveal = null
+	reveal_cards.clear()
 
 func _formation() -> void:
 	_screen("formation", "Formação • fase %d" % selected_stage)
@@ -774,6 +920,10 @@ func _process(delta: float) -> void:
 	if page != "battle" or not running or reduce_motion or speed > 2:
 		return
 	idle_phase += delta
+	idle_accumulator += delta
+	if idle_accumulator < 0.033:
+		return
+	idle_accumulator = 0.0
 	for i in range(portraits.size()):
 		var p: TextureRect = portraits[i]
 		if not is_instance_valid(p) or battle.units[i]["hp"] <= 0:
@@ -985,6 +1135,9 @@ func _set_motion(value: bool) -> void:
 	reduce_motion = value
 	if reduce_motion:
 		_reset_motion()
+		if page_transition != null and page_transition.is_valid():
+			page_transition.kill()
+		body.modulate.a = 1.0
 	_save_settings()
 
 func _music_volume(value: float) -> void:
