@@ -52,3 +52,25 @@ jobs:
           path: build/web/
           if-no-files-found: error
           retention-days: 7
+
+      - name: Package GitHub Pages preview
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/web/
+  deploy-preview:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: test-and-export
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy tested web build
+        id: deployment
+        uses: actions/deploy-pages@v4
