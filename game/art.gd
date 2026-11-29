@@ -44,5 +44,8 @@ static func relic(index: int) -> Texture2D:
 
 static func challenge_background(mode: String, stage: int) -> Texture2D:
 	if mode in ["tower","survival","boss"]:
+		var path: String = "res://assets/scenes/%s.webp" % mode
+		if ResourceLoader.exists(path):
+			return load(path) as Texture2D
 		return load("res://assets/scenes/%s.svg" % mode) as Texture2D
 	return background(stage)

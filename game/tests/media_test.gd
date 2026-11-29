@@ -4,6 +4,7 @@ const Art = preload("res://art.gd")
 const Roster = preload("res://roster.gd")
 const Battle = preload("res://battle.gd")
 const Rig = preload("res://astra_rig.gd")
+const Cutout = preload("res://hero_cutout_rig.gd")
 var failures: int = 0
 
 func _initialize() -> void:
@@ -19,6 +20,7 @@ func _run() -> void:
 	var enemy_hd: bool = OS.get_environment("ASTRAL_ENEMY_ART") == "1"
 	var splash_hd: bool = OS.get_environment("ASTRAL_SPLASH_ART") == "1"
 	var expansion: bool = OS.get_environment("ASTRAL_HERO_EXPANSION") == "1"
+	var visual: bool = OS.get_environment("ASTRAL_VISUAL_ART") == "1"
 	for id in ["astra", "nyx", "helios"]:
 		var tex := load("res://assets/sprites/%s.webp" % id) as Texture2D
 		check(tex != null and tex.get_width() >= 80 and tex.get_height() >= 100, "Anime sprite " + id)
@@ -60,10 +62,26 @@ func _run() -> void:
 	for mode in ["tower","survival","boss"]:
 		var stage_art: Texture2D = Art.challenge_background(mode,12)
 		check(stage_art != null and stage_art.get_size() == Vector2(960,540),"Challenge backdrop")
+	if visual:
+		for mode in ["tower","survival","boss"]:
+			check(ResourceLoader.exists("res://assets/scenes/%s.webp" % mode),"Anime challenge illustration")
+		for id in ["aurel","seraphine"]:
+			check(Cutout.available(id),"Expanded cutout available")
+			for part in Cutout.PARTS:
+				var layer := load("res://assets/rig/%s_%s.webp" % [id,part]) as Texture2D
+				check(layer != null and layer.get_size() == Vector2(512,640),"Aligned cutout layer")
+			var rig := Cutout.new()
+			rig.hero_id = id
+			root.add_child(rig)
+			rig.pose(1.0,-1.0)
+			check(rig.layers.size() == 3 and is_equal_approx(rig.layers["cloth"].rotation_degrees,1.0) and is_equal_approx(rig.layers["blade"].rotation_degrees,-1.0),"Independent cutout pose")
+			rig.rest()
+			check(is_zero_approx(rig.cloth_angle) and is_zero_approx(rig.blade_angle),"Cutout rest")
+			rig.queue_free()
 	var s = Sound.new()
 	root.add_child(s)
 	await process_frame
-	for theme in ["menu","battle","boss","summon","campaign","chronicle"]:
+	for theme in ["menu","battle","boss","summon","campaign","chronicle","endgame"]:
 		var stream: AudioStreamWAV = s._load_audio("music_" + theme)
 		check(stream != null and stream.get_length() > 14.0 and stream.stereo, "Music " + theme)
 	for cue in ["click","hit","critical","upgrade","summon_r","summon_sr","summon_ssr","ultimate_solar","ultimate_lunar","victory","defeat","heal","shield","burn","dash","cast","guard","support","boss_intro"]:
