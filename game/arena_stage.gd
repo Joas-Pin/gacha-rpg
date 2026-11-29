@@ -1,10 +1,10 @@
 extends Control
 ## A shared, responsive stage rather than two card grids.
 const SLOT_RECTS = [
-	Rect2(0.265,0.045,0.215,0.445), Rect2(0.295,0.490,0.215,0.510),
-	Rect2(0.035,0.045,0.215,0.445), Rect2(0.065,0.490,0.215,0.510),
-	Rect2(0.520,0.045,0.215,0.445), Rect2(0.490,0.490,0.215,0.510),
-	Rect2(0.750,0.045,0.215,0.445), Rect2(0.720,0.490,0.215,0.510)
+	Rect2(0.265,0.045,0.215,0.445), Rect2(0.275,0.490,0.215,0.510),
+	Rect2(0.035,0.045,0.215,0.445), Rect2(0.045,0.490,0.215,0.510),
+	Rect2(0.520,0.045,0.215,0.445), Rect2(0.510,0.490,0.215,0.510),
+	Rect2(0.750,0.045,0.215,0.445), Rect2(0.740,0.490,0.215,0.510)
 ]
 
 static func slot_rect(id: int) -> Rect2:
@@ -25,4 +25,5 @@ func _draw() -> void:
 			points.append(center+Vector2(cos(angle),sin(angle))*radius)
 		draw_colored_polygon(points,Color("#070D1A88"))
 		var tint: Color = Color("#F4C66B66") if id<4 else Color("#B39AF366")
-		draw_polyline(points+[points[0]],tint,1.0,true)
+		points.append(points[0])
+		draw_polyline(points,tint,1.0,true)
