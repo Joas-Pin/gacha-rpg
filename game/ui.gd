@@ -97,7 +97,7 @@ func _ready() -> void:
 		margin.add_theme_constant_override("margin_" + side, 14)
 	add_child(margin)
 	var root := VBoxContainer.new()
-	root.add_theme_constant_override("separation", 8)
+	root.add_theme_constant_override("separation", 6)
 	margin.add_child(root)
 	var header_panel := PanelContainer.new()
 	header_panel.add_theme_stylebox_override("panel", _style(Color("#0B1020F5"),Color("#91784C"),8))
@@ -555,7 +555,7 @@ func _start() -> void:
 			card.add_theme_constant_override("separation", 1)
 			grid.add_child(card)
 			var holder := Control.new()
-			holder.custom_minimum_size = Vector2(96,90)
+			holder.custom_minimum_size = Vector2(96,76)
 			holder.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			holder.size_flags_vertical = Control.SIZE_EXPAND_FILL
 			card.add_child(holder)
@@ -589,7 +589,7 @@ func _start() -> void:
 			card.add_child(energy)
 			energy_bars[id] = energy
 	battle_log = RichTextLabel.new()
-	battle_log.custom_minimum_size.y = 30
+	battle_log.custom_minimum_size.y = 26
 	battle_log.fit_content = false
 	var log_panel := PanelContainer.new()
 	log_panel.add_theme_stylebox_override("panel",_style(Color("#0B1020F5"),Color("#43536C"),6))
