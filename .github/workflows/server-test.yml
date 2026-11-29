@@ -31,7 +31,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 tools/test_import_enemy_bundle.py
-          python3 tools/import_enemy_bundle.py
+          python3 tools/import_enemy_bundle.py --required
           if [ -f astral_enemies_v009.zip ]; then
             echo "ASTRAL_ENEMY_ART=1" >> "$GITHUB_ENV"
             echo "Enemies: 7 verified anime sprites" >> "$GITHUB_STEP_SUMMARY"
