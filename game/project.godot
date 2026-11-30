@@ -1,7 +1,8 @@
 config_version=5
 
 [application]
-config/name="Gacha RPG"
+config/name="Astral: Crônicas"
+config/version="0.0.24"
 run/main_scene="res://main.tscn"
 config/icon="res://assets/brand/emblem.svg"
 boot_splash/image="res://assets/brand/loading.png"

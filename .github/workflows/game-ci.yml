@@ -73,11 +73,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 tools/test_import_heroes_v019.py
-          if [ "${GITHUB_REF}" = "refs/heads/main" ]; then
-            python3 tools/import_heroes_v019.py --required
-          else
-            python3 tools/import_heroes_v019.py
-          fi
+          python3 tools/import_heroes_v019.py --required
           if [ -f astral_heroes_v019.zip ]; then
             echo "ASTRAL_HERO_EXPANSION=1" >> "$GITHUB_ENV"
             echo "Expansion art verified: 4 assets" >> "$GITHUB_STEP_SUMMARY"
@@ -89,11 +85,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 tools/test_import_visual_v020.py
-          if [ "${GITHUB_REF}" = "refs/heads/main" ]; then
-            python3 tools/import_visual_v020.py --required
-          else
-            python3 tools/import_visual_v020.py
-          fi
+          python3 tools/import_visual_v020.py --required
           if [ -f astral_visual_v020.zip ]; then
             echo "ASTRAL_VISUAL_ART=1" >> "$GITHUB_ENV"
             echo "Visual overhaul: 9 verified assets" >> "$GITHUB_STEP_SUMMARY"
@@ -105,11 +97,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 tools/test_import_premium_v022.py
-          if [ "${GITHUB_REF}" = "refs/heads/main" ]; then
-            python3 tools/import_premium_v022.py --required
-          else
-            python3 tools/import_premium_v022.py
-          fi
+          python3 tools/import_premium_v022.py --required
           if [ -f astral_premium_v022.zip ]; then
             echo "ASTRAL_PREMIUM_ART=1" >> "$GITHUB_ENV"
           else
@@ -175,12 +163,16 @@ jobs:
           path: build/screenshots/
           if-no-files-found: error
           retention-days: 7
+      - name: Release manifest tests
+        run: python3 tools/test_release_manifest.py
       - name: Export web
         run: |
           mkdir -p build/web
           godot --headless --path game --export-release Web "$PWD/build/web/index.html"
           test -s build/web/index.html
           test -s build/web/index.wasm
+          test -s build/web/index.pck
+          python3 tools/release_manifest.py build/web web
       - uses: actions/upload-artifact@v4
         with:
           name: web-playtest

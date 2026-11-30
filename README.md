@@ -1,8 +1,8 @@
-# Gacha RPG
+# Astral: Crônicas
 
-Protótipo de RPG 2D mobile por turnos, desenvolvido com Godot 4 e GDScript.
+RPG 2D mobile offline de combate 4v4 por turnos, desenvolvido com Godot 4.4.1 e GDScript. Release candidate v0.0.24.
 
-## Objetivo inicial
-Validar combate 4v4 offline, interface mobile e pipeline automatizado de testes e exportação web antes de desenvolver coleção, invocação e progressão.
+## Playtest
+Os workflows Game CI e Android debug APK publicam os builds Web e APK de teste, com manifestos de versão, commit, tamanho e SHA-256. A aprovação da CI não substitui testes em aparelhos reais. APK debug não é versão de loja; preserve um backup portátil antes de trocar assinaturas.
 
-O projeto está em desenvolvimento. Nome, arte e regras são provisórios. Não há monetização, backend ou coleta de dados nesta fase.
+Veja [Beta readiness](docs/BETA_READINESS.md) para escopo, histórico e critérios de distribuição. Sem monetização, invocações pagas ou coleta de dados no cliente offline. O servidor experimental não integra o beta offline.
