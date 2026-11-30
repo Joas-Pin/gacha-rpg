@@ -289,6 +289,10 @@ func _run() -> void:
 	if not await _capture(folder + "/08-ajustes.png"):
 		quit(1)
 		return
+	scene._diagnostics_page()
+	if not await _capture(folder + "/74-desempenho.png"):
+		quit(1)
+		return
 	for dimensions in [Vector2i(1152,648),Vector2i(1080,540),Vector2i(800,450),Vector2i(1200,540),Vector2i(800,600)]:
 		root.size = dimensions
 		scene._home()
@@ -338,5 +342,5 @@ func _run() -> void:
 			return
 	for suffix in ["",".bak",".tmp"]:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(scene.save_path+suffix))
-	print("Screenshot capture completed: 72 screens")
+	print("Screenshot capture completed: 73 screens")
 	quit(0)
