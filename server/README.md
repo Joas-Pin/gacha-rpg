@@ -38,3 +38,6 @@ Optional ASTRAL_BACKEND=postgres uses the shared gameplay API via a bounded Post
 
 ## v0.0.35
 Existing authority instances require an explicit operator upgrade before restarting API/workers. See [upgrade and operational checks](../docs/DISTRIBUTED_PERFORMANCE.md). SQLite schema 6 unchanged.
+
+## v0.0.36
+Stop the authority stack and back up before upgrading to operations schema 2. New consumer and Grafana credentials; native pg/Redis driver target. See [upgrade instructions](../docs/NATIVE_PERSISTENCE.md). SQLite schema 6 unchanged.

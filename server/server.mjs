@@ -231,7 +231,7 @@ export async function makeServer({ dataDir = process.env.DATA_DIR || resolve(roo
       if(!ownsLease(db,job,Date.now()))return;
       if(result.status>=500)retryCommand(db,job,Date.now());
       else completeCommand(db,job,result.status,result.body,Date.now());
-    }));
+    },{player:['battle','challenge'].includes(operation.op)?job.player_id:null}));
     return true;
   }
   const handler=async(req,res)=>{
@@ -264,9 +264,10 @@ export async function makeServer({ dataDir = process.env.DATA_DIR || resolve(roo
       }
       if(req.method==='OPTIONS'){res.writeHead(204);res.end();return;}
       if(req.method==='GET' && req.url==='/health'){
-        const schema=db.prepare('PRAGMA user_version').get().user_version;
-        if(schema!==6||!loadCatalog(db))throw new HttpError(503,'not_ready');
-        if(distributed&&!db.pingCache())throw new HttpError(503,'rate_service_unavailable');
+        const schema=distributed?6:db.prepare('PRAGMA user_version').get().user_version;
+        const ready=distributed?(await db.queryAsync('SELECT 1 FROM live_catalog WHERE singleton=1')).rows.length>0:!!loadCatalog(db);
+        if(schema!==6||!ready)throw new HttpError(503,'not_ready');
+        if(distributed&&!await db.pingCacheAsync())throw new HttpError(503,'rate_service_unavailable');
         respond(res,200,{ok:true,api:1,schema,...(distributed?{backend:'postgres',async_actions:true}:{})});return;
       }
       const forwarded=req.headers['x-astral-client-ip'];
@@ -420,6 +421,7 @@ export async function makeServer({ dataDir = process.env.DATA_DIR || resolve(roo
       });
       respond(res,data.status,data.body);
     }catch(err){
+      if(distributed&&['40001','40P01','55P03'].includes(err.code))err=new CapacityError('transaction_retry');
       if(!res.headersSent&&(err.status===429||err.status===503))res.setHeader('retry-after',err.status===429?'60':'2');
       if(structuredLogs&&!(err instanceof HttpError||err instanceof IdentityError||err instanceof SocialError||err instanceof CapacityError))console.error(JSON.stringify({event:'internal_error',request_id:requestId,category:'unexpected',sqlstate:/^[0-9A-Z]{5}$/.test(err.code||'')?err.code:undefined}));
       if(!res.headersSent && !res.destroyed) respond(res,(err instanceof HttpError||err instanceof IdentityError||err instanceof SocialError||err instanceof CapacityError)?err.status:500,{ok:false,error:(err instanceof HttpError||err instanceof IdentityError||err instanceof SocialError||err instanceof CapacityError)?err.message:'internal_error'});

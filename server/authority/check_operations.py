@@ -30,6 +30,16 @@ with connect() as conn, redis.Redis(host=os.environ["REDIS_HOST"],password=os.en
         time.sleep(1)
     assert conn.execute("SELECT 1 FROM astral_authority.deliveries WHERE event_id=%s",(event_id,)).fetchone()
     assert cache.xlen(stream)==total
+    lag=None
+    for _ in range(60):
+        consumed=conn.execute('SELECT count(*) FROM astral_authority.consumed_events').fetchone()[0]
+        try:pending=cache.xpending(stream,'astral-authority-consumers')['pending']
+        except redis.exceptions.ResponseError:pending=-1
+        groups=cache.xinfo_groups(stream)
+        lag=next((g.get('lag') for g in groups if g['name']=='astral-authority-consumers'),None)
+        if consumed==total and pending==0 and lag==0:break
+        time.sleep(1)
+    assert consumed==total and pending==0 and lag==0,(consumed,total,pending,lag)
 # A Prometheus scrape or health probe can occupy the observer's bounded
 # connection. Retry only that transient contention; still require all metrics.
 for _ in range(10):
@@ -45,6 +55,7 @@ for _ in range(10):
     break
 else:
     raise AssertionError("observer scrape contention deadline")
-with urllib.request.urlopen("http://worker:8787/metrics",timeout=10) as r:
-    assert "astral_parallel_battles_total" in r.read().decode()
+if sys.argv[1:]!=["recovery"]:
+    with urllib.request.urlopen("http://worker:8787/metrics",timeout=10) as r:
+        assert "astral_parallel_battles_total" in r.read().decode()
 print("Outbox replay deduplication, delivery journal and private worker metrics verified")

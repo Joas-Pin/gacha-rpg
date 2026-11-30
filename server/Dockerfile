@@ -26,4 +26,9 @@ USER node
 HEALTHCHECK NONE
 CMD ["python","server/scale/jobs.py","worker"]
 
+FROM scale-tools AS authority-tools
+USER root
+RUN npm install --prefix /opt/astral-native --no-save --ignore-scripts --no-audit --no-fund pg@8.16.3 redis@4.7.0 && npm cache clean --force
+USER node
+
 FROM runtime AS default

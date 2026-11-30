@@ -11,9 +11,10 @@ def main():
         "astral_runtime":os.environ.get("AUTHORITY_RUNTIME_PASSWORD",""),
         "astral_dispatcher":os.environ.get("AUTHORITY_DISPATCH_PASSWORD",""),
         "astral_observer":os.environ.get("AUTHORITY_OBSERVER_PASSWORD",""),
+        "astral_consumer":os.environ.get("AUTHORITY_CONSUMER_PASSWORD",""),
     }
-    if any(not 32<=len(password)<=128 for password in credentials.values()) or len(set(credentials.values()))!=3:
-        raise ValueError("three_distinct_runtime_passwords_required")
+    if any(not 32<=len(password)<=128 for password in credentials.values()) or len(set(credentials.values()))!=4:
+        raise ValueError("four_distinct_runtime_passwords_required")
     with connect() as conn:
         if conn.execute("SELECT current_database()").fetchone()[0]!="astral_authority":
             raise ValueError("authority_database_required")
@@ -44,7 +45,11 @@ def main():
             conn.execute("GRANT SELECT(status,lease_until,created) ON astral_authority.commands TO astral_observer")
             conn.execute("GRANT SELECT(id) ON astral_authority.outbox TO astral_observer")
             conn.execute("GRANT SELECT(event_id) ON astral_authority.deliveries TO astral_observer")
-    print("Authority operations schema 1 and runtime role ready")
+            conn.execute("GRANT USAGE ON SCHEMA astral_authority TO astral_consumer")
+            conn.execute("GRANT SELECT ON astral_authority.outbox TO astral_consumer")
+            conn.execute("GRANT SELECT,INSERT ON astral_authority.consumed_events TO astral_consumer")
+            conn.execute("GRANT SELECT(event_id) ON astral_authority.consumed_events TO astral_observer")
+    print("Authority operations schema 2 and runtime roles ready")
 
 if __name__=="__main__":
     try:

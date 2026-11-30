@@ -14,7 +14,7 @@ def main():
                 with conn.cursor(name="restore_"+table) as cur:
                     cur.execute(sql.SQL("SELECT {} FROM {} ORDER BY {}").format(pg_names(columns),pg_table(table),pg_names(keys)))
                     result[table]=checksum(cur)
-            for table,order in [("control","singleton"),("ops_version","singleton"),("commands","id"),("outbox","id"),("deliveries","event_id")]:
+            for table,order in [("control","singleton"),("ops_version","singleton"),("commands","id"),("outbox","id"),("deliveries","event_id"),("consumed_events","event_id")]:
                 with conn.cursor(name="restore_auth_"+table) as cur:
                     cur.execute(sql.SQL("SELECT * FROM {} ORDER BY {}").format(sql.Identifier("astral_authority",table),sql.Identifier(order)))
                     result["authority."+table]=checksum(cur)

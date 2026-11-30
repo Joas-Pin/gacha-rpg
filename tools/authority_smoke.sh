@@ -7,12 +7,14 @@ export AUTHORITY_REDIS_PASSWORD="$(openssl rand -hex 24)"
 export AUTHORITY_RUNTIME_PASSWORD="$(openssl rand -hex 24)"
 export AUTHORITY_DISPATCH_PASSWORD="$(openssl rand -hex 24)"
 export AUTHORITY_OBSERVER_PASSWORD="$(openssl rand -hex 24)"
-compose() { docker compose -p astral-ci-authority -f compose.authority.yaml "$@"; }
+export AUTHORITY_CONSUMER_PASSWORD="$(openssl rand -hex 24)"
+export AUTHORITY_GRAFANA_PASSWORD="$(openssl rand -hex 24)"
+compose() { docker compose --profile dashboard -p astral-ci-authority -f compose.authority.yaml "$@"; }
 scratch="$(mktemp -d)"
 source_pid=""
 cleanup(){
   if [ -n "$source_pid" ]; then kill "$source_pid" 2>/dev/null || true; wait "$source_pid" 2>/dev/null || true; fi
-  compose logs --tail=30 api-a api-b worker dispatcher observer || true
+  compose logs --tail=30 api-a api-b worker dispatcher observer consumer grafana || true
   compose down -v || true
   rm -rf "$scratch"
 }
@@ -43,7 +45,7 @@ grep -Fxq "migration_failed:authority_already_activated" "$scratch/active.stderr
 # Start only the API services. Worker is intentionally absent until the
 # expired lease fixture is installed; scaling an unselected service to zero
 # is rejected by some Compose releases.
-compose up -d --build --wait --wait-timeout 180 api-a api-b gateway prometheus dispatcher observer
+compose up -d --build --wait --wait-timeout 180 api-a api-b gateway prometheus dispatcher observer consumer
 for i in $(seq 1 30); do
   if curl -fsS http://127.0.0.1:8792/health >/dev/null; then break; fi
   sleep 1
@@ -71,6 +73,8 @@ node tools/authority_http_test.mjs social "$scratch/jobs.json"
 compose run --no-deps --rm -T -e PGUSER=astral_runtime -e PGPASSWORD="$AUTHORITY_RUNTIME_PASSWORD" tools python server/authority/check_privileges.py
 compose exec -T dispatcher python server/authority/check_privileges.py
 compose exec -T observer python server/authority/check_privileges.py
+compose exec -T consumer python server/authority/check_privileges.py
+compose run --no-deps --rm -T -e PGUSER=astral_runtime -e PGPASSWORD="$AUTHORITY_RUNTIME_PASSWORD" tools node server/authority/locks_test.mjs
 compose exec -T prometheus promtool check config /etc/prometheus/prometheus.yml
 # Actual Godot HTTP client must negotiate and poll the authority.
 ASTRAL_TEST_ENDPOINT=http://127.0.0.1:8792 bash tools/run_godot_test.sh res://tests/live_client_test.gd
@@ -92,9 +96,18 @@ done
 curl -fsS http://127.0.0.1:8792/health
 ASTRAL_LOAD_PLAYERS=2 ASTRAL_LOAD_BATTLES=2 node tools/authority_benchmark.mjs
 compose run --no-deps --rm -T tools python server/authority/check_operations.py
+# Recover a lost stream in the isolated fixture (never FLUSHDB).
+compose stop api-a api-b worker dispatcher consumer
+compose exec -T redis redis-cli DEL astral:authority:events astral:authority:events:ids
+compose run --no-deps --rm -T tools python server/authority/reconcile.py repair
+compose run --no-deps --rm -T tools python server/authority/reconcile.py repair
+compose up -d --wait dispatcher consumer
+compose run --no-deps --rm -T tools python server/authority/check_operations.py recovery
+compose up -d --wait grafana
+curl -fsS http://127.0.0.1:3002/api/health
 # Exercise a real restore in a different disposable database, with all workers
 # stopped for this test. Do not overwrite the active database.
-compose stop worker api-a api-b dispatcher observer
+compose stop worker api-a api-b dispatcher observer consumer
 restore_start=$SECONDS
 compose exec -T postgres pg_dump -U astral -d astral_authority -Fc > "$scratch/authority.dump"
 compose exec -T postgres createdb -U astral -T template0 --locale=C --encoding=UTF8 astral_recovery

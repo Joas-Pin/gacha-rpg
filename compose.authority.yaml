@@ -21,7 +21,7 @@ x-runtime: &runtime
   build:
     context: .
     dockerfile: server/Dockerfile
-    target: scale-tools
+    target: authority-tools
   networks: [backend]
   environment: *app-env
   depends_on:
@@ -86,6 +86,7 @@ services:
       AUTHORITY_RUNTIME_PASSWORD: "${AUTHORITY_RUNTIME_PASSWORD:?Set AUTHORITY_RUNTIME_PASSWORD}"
       AUTHORITY_DISPATCH_PASSWORD: "${AUTHORITY_DISPATCH_PASSWORD:?Set AUTHORITY_DISPATCH_PASSWORD}"
       AUTHORITY_OBSERVER_PASSWORD: "${AUTHORITY_OBSERVER_PASSWORD:?Set AUTHORITY_OBSERVER_PASSWORD}"
+      AUTHORITY_CONSUMER_PASSWORD: "${AUTHORITY_CONSUMER_PASSWORD:?Set AUTHORITY_CONSUMER_PASSWORD}"
     restart: "no"
     command: ["python","server/authority/activate.py"]
     tmpfs: ["/tmp:rw,nosuid,nodev,size=1024m,mode=1777"]
@@ -139,6 +140,19 @@ services:
       timeout: 12s
       retries: 6
     mem_limit: 256m
+  consumer:
+    <<: *runtime
+    environment:
+      <<: *app-env
+      PGUSER: astral_consumer
+      PGPASSWORD: "${AUTHORITY_CONSUMER_PASSWORD:?Set AUTHORITY_CONSUMER_PASSWORD}"
+    command: ["python","server/authority/consumer.py"]
+    healthcheck:
+      test: ["CMD","python","server/authority/healthcheck.py","consumer"]
+      interval: 10s
+      timeout: 7s
+      retries: 6
+    mem_limit: 256m
   gateway:
     image: nginx:1.28-alpine
     ports: ["127.0.0.1:8792:8080"]
@@ -157,6 +171,33 @@ services:
     security_opt: ["no-new-privileges:true"]
     entrypoint: ["nginx","-g","daemon off;"]
     restart: unless-stopped
+  grafana:
+    image: grafana/grafana:11.6.0
+    profiles: ["dashboard"]
+    environment:
+      GF_SECURITY_ADMIN_USER: astral_admin
+      GF_SECURITY_ADMIN_PASSWORD: "${AUTHORITY_GRAFANA_PASSWORD:?Set AUTHORITY_GRAFANA_PASSWORD}"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+    volumes:
+      - authority-grafana:/var/lib/grafana
+      - ./infra/grafana-datasources.yaml:/etc/grafana/provisioning/datasources/astral.yaml:ro
+      - ./infra/grafana-dashboards.yaml:/etc/grafana/provisioning/dashboards/astral.yaml:ro
+      - ./infra/grafana-authority-dashboard.json:/var/lib/astral-dashboards/astral.json:ro
+    networks: [backend,edge]
+    ports: ["127.0.0.1:3002:3000"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL","wget -q -O /dev/null http://127.0.0.1:3000/api/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
   prometheus:
     image: prom/prometheus:v3.5.0
     command: ["--config.file=/etc/prometheus/prometheus.yml","--storage.tsdb.path=/prometheus","--storage.tsdb.retention.time=7d","--storage.tsdb.retention.size=512MB"]
@@ -178,3 +219,4 @@ volumes:
   authority-pg:
   authority-redis:
   authority-metrics:
+  authority-grafana:

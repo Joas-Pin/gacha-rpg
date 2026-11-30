@@ -82,3 +82,6 @@ SQLite schema 6 remains default. Isolated PostgreSQL authority with explicit act
 
 ## v0.0.35 Distributed Performance & Production Readiness
 Optional authority operations schema 1; SQLite schema 6 unchanged. PvE jobs prepare combat outside the shared lock and revalidate authorization, revision, exact snapshot, UTC day and fenced lease before commit. Redis Streams dispatcher with durable PG delivery journal, async operational services, worker/queue metrics, runtime role, dynamic DNS and private backup/benchmark tools. Global commit lock and synchronous gameplay SQL adapter remain; no public release or measured production capacity.
+
+## v0.0.36 Native Persistence & Production Release Gates
+Authority ops schema 2; SQLite schema 6 unchanged. Native Node transport with pinned PostgreSQL pool sessions replaces Python stdio runtime bridge; synchronous domain adapter remains. Shared global + per-player commit locks only for queued PvE. Event consumer durable receipts, Redis reconciliation, private authority Grafana, bounded sustained benchmark and fail-closed evidence checker. No public deployment; actual long-duration capacity, full async refactor and independent audit remain release blockers.

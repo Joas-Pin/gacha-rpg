@@ -15,7 +15,13 @@ STREAM="astral:authority:events"
 # PostgreSQL retains the journal for operator reconciliation.
 PUBLISH="""
 local old=redis.call('HGET',KEYS[2],ARGV[1])
-if old then return old end
+if old then
+  local row=redis.call('XRANGE',KEYS[1],old,old,'COUNT',1)
+  if #row==1 then
+    local f=row[1][2]
+    if #f==10 and f[1]=='event_id' and f[2]==ARGV[1] and f[3]=='player_id' and f[4]==ARGV[2] and f[5]=='revision' and f[6]==ARGV[3] and f[7]=='op' and f[8]==ARGV[4] and f[9]=='created' and f[10]==ARGV[5] then return old end
+  end
+end
 local id=redis.call('XADD',KEYS[1],'*','event_id',ARGV[1],'player_id',ARGV[2],'revision',ARGV[3],'op',ARGV[4],'created',ARGV[5])
 redis.call('HSET',KEYS[2],ARGV[1],id)
 return id

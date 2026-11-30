@@ -1,0 +1,281 @@
+{
+  "title": "Astral Authority",
+  "uid": "astral-authority",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "10s",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "API requests/s",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "sum(rate(astral_http_requests_total{job=\"authority-api\"}[5m]))",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "astral-prometheus"
+          }
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "API 5xx/s",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "sum(rate(astral_http_requests_total{job=\"authority-api\",status=~\"5..\"}[5m]))",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "astral-prometheus"
+          }
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Workers up",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "sum(up{job=\"authority-workers\"})",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "astral-prometheus"
+          }
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Parallel PvE active",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "sum(astral_parallel_battles_active)",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "astral-prometheus"
+          }
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Commands by state",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "astral_authority_commands",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "astral-prometheus"
+          }
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Oldest pending seconds",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 12,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "astral_authority_oldest_pending_seconds",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "astral-prometheus"
+          }
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Expired leases",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 24,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "astral_authority_expired_leases",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "astral-prometheus"
+          }
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "title": "Outbox pending",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 12,
+        "y": 24,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "astral_authority_outbox_pending",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "astral-prometheus"
+          }
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "title": "Delivered / consumed",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 32,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "astral_authority_outbox_delivered",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "astral-prometheus"
+          }
+        },
+        {
+          "expr": "astral_authority_events_consumed",
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "astral-prometheus"
+          }
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "title": "Postgres / Redis",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 12,
+        "y": 32,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "astral_authority_postgres_up",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "astral-prometheus"
+          }
+        },
+        {
+          "expr": "astral_authority_redis_up",
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "astral-prometheus"
+          }
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "title": "Engine errors/s",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 40,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "sum(rate(astral_engine_failures_total[5m]))",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "astral-prometheus"
+          }
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "title": "Worker RSS MiB",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 12,
+        "y": 40,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "astral_process_rss_bytes{job=\"authority-workers\"}/1048576",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "astral-prometheus"
+          }
+        }
+      ]
+    }
+  ]
+}
