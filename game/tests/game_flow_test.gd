@@ -3,6 +3,8 @@ const Style = preload("res://ultimate_style.gd")
 const Arena = preload("res://arena_stage.gd")
 const Direction = preload("res://combat_direction.gd")
 const Motion = preload("res://character_motion.gd")
+const Premium = preload("res://premium_ui.gd")
+const Art = preload("res://art.gd")
 var failures: int = 0
 
 func _initialize() -> void:
@@ -23,10 +25,21 @@ func _run() -> void:
 	root.add_child(scene)
 	await process_frame
 	check(scene.page == "home", "Home is initial screen")
+	check(scene.nav.get_index() > scene.body.get_index(),"Bottom navigation")
+	for key in scene.nav_buttons:
+		var button: Button = scene.nav_buttons[key]
+		check(button.icon != null and button.custom_minimum_size.y >= Premium.TOUCH_HEIGHT,"Navigation icon and touch target")
 	scene._cycle_feature(1)
 	check(scene.home_feature == 1, "Home hero showcase rotates")
 	scene._campaign()
 	check(scene.page == "campaign", "Campaign opens")
+	check(scene.map_stage_buttons.size() == 12 and not scene.map_stage_buttons[0].disabled and scene.map_stage_buttons[1].disabled,"Map progression gates")
+	scene._choose_stage(2)
+	check(scene.page == "campaign","Locked stage cannot open")
+	check(Premium.stage_state(4,4,5) == "complete" and Premium.stage_state(8,7,8) == "boss","Map states")
+	scene.map_stage_buttons[0].pressed.emit()
+	check(scene.page == "formation","Map node opens formation")
+	scene._campaign()
 	scene._open_chronicle()
 	check(scene.page == "chronicle" and scene.lore_stage == 1 and scene.lore_line == 0,"Chapter opens")
 	scene._lore_move(1)
@@ -39,6 +52,8 @@ func _run() -> void:
 	check(scene.gold_label.text.contains(str(scene.profile.gold)), "Wallet visible")
 	scene._collection()
 	check(scene.page == "collection", "Collection screen")
+	check(scene.collection_cards.size() == 12 and scene.collection_cards[0].icon != null,"Collection thumbnail cards")
+	check(Art.thumbnail("astra") == Art.thumbnail("astra") and Art.thumbnails.size() <= Art.THUMB_LIMIT,"Bounded thumbnail reuse")
 	scene._set_filter(2)
 	check(scene.visible_heroes.size() == 7, "Solar filter")
 	scene._set_filter(1)
@@ -63,6 +78,7 @@ func _run() -> void:
 	scene._upgrade("level")
 	check(scene.profile.heroes[0]["level"] == old_level + 1, "UI upgrades owned hero")
 	scene._summon_page()
+	check(scene.summon_buttons.size() == 2 and scene.summon_buttons[0].custom_minimum_size.y >= 44,"Portal touch targets")
 	var gems: int = scene.profile.gems
 	scene._summon(1)
 	check(scene.profile.gems == gems - 100, "UI summon charges crystals")

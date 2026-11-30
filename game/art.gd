@@ -2,6 +2,9 @@ extends RefCounted
 const ATLAS = preload("res://assets/sprites/remaining.webp")
 const IDS = ["kael","lyra","rune","sol","iris","orion","vesta","selene","umbra"]
 const LOCATIONS = ["Templo Solar","Santuário Lunar","Abismo do Eclipse"]
+const THUMB_LIMIT = 24
+const THUMB_SIZE = 112
+static var thumbnails: Dictionary = {}
 
 static func texture(id: String) -> Texture2D:
 	var path: String = "res://assets/sprites/%s.webp" % id
@@ -52,3 +55,23 @@ static func challenge_background(mode: String, stage: int) -> Texture2D:
 			return load(path) as Texture2D
 		return load("res://assets/scenes/%s.svg" % mode) as Texture2D
 	return background(stage)
+
+static func thumbnail(id: String) -> Texture2D:
+	if thumbnails.has(id):
+		return thumbnails[id]
+	var source: Texture2D = texture(id)
+	var result: Texture2D = source
+	# Dummy renderer cannot reliably read back texture pixels.
+	if source != null and DisplayServer.get_name() != "headless":
+		var image: Image = source.get_image()
+		if image != null and not image.is_empty():
+			if image.is_compressed():
+				image.decompress()
+			if not image.is_compressed():
+				var factor: float = minf(1.0,float(THUMB_SIZE)/maxi(image.get_width(),image.get_height()))
+				image.resize(maxi(1,roundi(image.get_width()*factor)),maxi(1,roundi(image.get_height()*factor)),Image.INTERPOLATE_LANCZOS)
+				result = ImageTexture.create_from_image(image)
+	if thumbnails.size() >= THUMB_LIMIT:
+		thumbnails.erase(thumbnails.keys()[0])
+	thumbnails[id] = result
+	return result

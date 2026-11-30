@@ -1,11 +1,11 @@
 extends SceneTree
 
 func _initialize() -> void:
-	create_timer(45.0, true, false, true).timeout.connect(_watchdog)
+	create_timer(65.0, true, false, true).timeout.connect(_watchdog)
 	call_deferred("_run")
 
 func _watchdog() -> void:
-	push_error("Screenshot watchdog: capture did not finish within 45 seconds")
+	push_error("Screenshot watchdog: capture did not finish within 65 seconds")
 	quit(1)
 
 func _capture(path: String) -> bool:
@@ -289,7 +289,7 @@ func _run() -> void:
 	if not await _capture(folder + "/08-ajustes.png"):
 		quit(1)
 		return
-	for dimensions in [Vector2i(1152,648),Vector2i(1080,540),Vector2i(800,450)]:
+	for dimensions in [Vector2i(1152,648),Vector2i(1080,540),Vector2i(800,450),Vector2i(1200,540),Vector2i(800,600)]:
 		root.size = dimensions
 		scene._home()
 		await create_timer(0.2).timeout
@@ -301,6 +301,28 @@ func _run() -> void:
 		if not await _capture(folder + "/23-home-" + suffix + ".png"):
 			quit(1)
 			return
+		for target in ["campaign","collection","summon"]:
+			match target:
+				"campaign": scene._campaign()
+				"collection": scene._collection()
+				"summon": scene._summon_page()
+			await process_frame
+			await process_frame
+			var buttons: Array = scene.map_stage_buttons if target == "campaign" else (scene.collection_cards if target == "collection" else scene.summon_buttons)
+			var menu_bounds := Rect2(Vector2.ZERO,scene.size).grow(2.0)
+			for button in buttons:
+				if not menu_bounds.encloses(button.get_global_rect()) or button.size.y < 40:
+					push_error("Menu target outside viewport or too small: "+target+" "+suffix+" "+str(button.text))
+					quit(1)
+					return
+			for button in scene.nav_buttons.values():
+				if not menu_bounds.encloses(button.get_global_rect()) or button.size.y < 44:
+					push_error("Navigation outside viewport: "+suffix)
+					quit(1)
+					return
+			if not await _capture(folder + "/53-"+target+"-"+suffix+".png"):
+				quit(1)
+				return
 		scene._choose_stage(1)
 		scene._start()
 		scene.timer.stop()
@@ -316,5 +338,5 @@ func _run() -> void:
 			return
 	for suffix in ["",".bak",".tmp"]:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(scene.save_path+suffix))
-	print("Screenshot capture completed: 53 screens")
+	print("Screenshot capture completed: 72 screens")
 	quit(0)
