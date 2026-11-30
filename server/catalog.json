@@ -11,7 +11,51 @@
         "SSR": 0.05
       },
       "pity": 30
+    },
+    {
+      "id": "seraphine_dec26",
+      "label": "Crescente Absoluto",
+      "cost": 100,
+      "rarity": {
+        "R": 0.7,
+        "SR": 0.25,
+        "SSR": 0.05
+      },
+      "pity": 30,
+      "featured": 13,
+      "starts_at": "2026-12-01T00:00:00Z",
+      "ends_at": "2027-01-01T00:00:00Z"
     }
   ],
-  "events": []
+  "events": [
+    {
+      "id": "dec26_vanguard",
+      "label": "Vanguarda Celestial",
+      "starts_at": "2026-12-01T00:00:00Z",
+      "ends_at": "2027-01-01T00:00:00Z",
+      "metric": "wins",
+      "target": 3,
+      "reward": {
+        "gold": 150,
+        "gems": 50
+      }
+    },
+    {
+      "id": "dec26_trial",
+      "label": "Provação do Crescente",
+      "starts_at": "2026-12-01T00:00:00Z",
+      "ends_at": "2027-01-01T00:00:00Z",
+      "metric": "challenge_wins",
+      "stage": 1,
+      "target": 1,
+      "reward": {
+        "gold": 100,
+        "gems": 50
+      }
+    }
+  ],
+  "login_reward": {
+    "gold": 30,
+    "gems": 20
+  }
 }

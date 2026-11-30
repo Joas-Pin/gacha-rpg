@@ -4,6 +4,7 @@ const Battle = preload("res://battle.gd")
 const Endgame = preload("res://endgame.gd")
 const Progression = preload("res://progression.gd")
 const Replay = preload("res://combat_replay.gd")
+const Roster = preload("res://roster.gd")
 
 func _initialize() -> void:
 	var args: PackedStringArray = OS.get_cmdline_user_args()
@@ -42,6 +43,58 @@ func _initialize() -> void:
 			for i in range(10):
 				drops.append(p.summon())
 			result = {"drops":drops}
+		"featured_pull":
+			var count: int = _number(request.get("count"))
+			var featured: int = _number(request.get("featured"))
+			var pity: int = _number(request.get("pity"))
+			if count not in [1,10] or featured not in [10,11,13] or pity < 0 or pity >= Profile.PITY:
+				_reply({"ok":false,"error":"invalid_banner"})
+				return
+			if p.gems < count * Profile.SUMMON_COST:
+				_reply({"ok":false,"error":"insufficient_crystals"})
+				return
+			var drops: Array = []
+			for i in range(count):
+				p.gems -= Profile.SUMMON_COST
+				pity += 1
+				var roll: float = p.rng.randf()
+				var rarity: String = "SSR" if pity >= Profile.PITY or roll < 0.05 else ("SR" if roll < 0.30 else "R")
+				var pool: Array[int] = Roster.pool_for(rarity)
+				var id: int = -1
+				if rarity == "SSR":
+					pity = 0
+					if p.rng.randf() < 0.5:
+						id = featured
+					else:
+						pool.erase(featured)
+				if id < 0:
+					id = pool[p.rng.randi_range(0,pool.size()-1)]
+				var duplicate: bool = p.owns(id)
+				if duplicate:
+					p.heroes[id]["shards"] = mini(100000,int(p.heroes[id]["shards"])+1)
+				else:
+					p.heroes[id] = {"level":1,"gear":0,"rank":0,"shards":0}
+				p._daily_event("pulls")
+				drops.append({"id":id,"duplicate":duplicate,"rarity":rarity})
+			result = {"drops":drops,"banner_pity":pity}
+		"live_reward":
+			var gold: int = _number(request.get("gold"))
+			var gems: int = _number(request.get("gems"))
+			if gold<0 or gold>1000 or gems<0 or gems>300 or gold+gems==0 or p.gold+gold>100000000 or p.gems+gems>100000000:
+				_reply({"ok":false,"error":"invalid_live_reward"})
+				return
+			p.gold += gold
+			p.gems += gems
+			result = {"reward":"+%d ouro • +%d cristais" % [gold,gems]}
+		"event_battle":
+			var stage: int = _number(request.get("stage"))
+			if stage<1 or stage>12 or stage>p.stage:
+				_reply({"ok":false,"error":"locked_stage"})
+				return
+			result = _combat(p,"campaign",stage,_number(request.get("seed")),false)
+			if result.is_empty():
+				_reply({"ok":false,"error":"invalid_battle"})
+				return
 		"upgrade":
 			var id: int = _number(request.get("id"))
 			var kind: String = str(request.get("kind",""))
@@ -96,7 +149,7 @@ func _initialize() -> void:
 		return
 	_reply({"ok":true,"profile":_snapshot(p),"result":result})
 
-func _combat(p: RefCounted, mode: String, index: int, seed_value: int) -> Dictionary:
+func _combat(p: RefCounted, mode: String, index: int, seed_value: int, grant: bool = true) -> Dictionary:
 	var waves: Array = []
 	var carry: Array[int] = []
 	var last: Dictionary = {}
@@ -124,10 +177,12 @@ func _combat(p: RefCounted, mode: String, index: int, seed_value: int) -> Dictio
 		if b.outcome.is_empty():
 			return {}
 		var won: bool = b.outcome == "Vitória"
-		var reward: String = p.reward(stage,won) if mode=="campaign" else p.reward_endgame(mode,wave_index,won)
-		p.record_battle(stage,b.outcome,b.history.size(),mode,wave_index)
-		if won:
-			p.gain_affinity(p.team)
+		var reward: String = "Evento • " + ("progresso confirmado" if won else "sem progresso")
+		if grant:
+			reward = p.reward(stage,won) if mode=="campaign" else p.reward_endgame(mode,wave_index,won)
+			p.record_battle(stage,b.outcome,b.history.size(),mode,wave_index)
+			if won:
+				p.gain_affinity(p.team)
 		last["reward"] = reward
 		waves.append(last)
 		rewards.append(reward)

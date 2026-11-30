@@ -300,7 +300,9 @@ func _run() -> void:
 	# Visual-only remote fixture, not a network result.
 	scene.live.snapshot = {"gold":600,"gems":500,"stage":1,"cleared":0,"heroes":{"0":{"level":2,"gear":0,"rank":0,"shards":0},"1":{"level":2,"gear":0,"rank":0,"shards":0},"2":{"level":2,"gear":0,"rank":0,"shards":0},"3":{"level":2,"gear":0,"rank":0,"shards":0}},"team":[1,0,2,3]}
 	scene.live.revision = 0
-	for tab in ["campaign","heroes","summon","team","missions","history","endgame"]:
+	scene.live.live_catalog = {"version":1,"server_time":1796083200000,"day":20788,"login_reward":{"gold":30,"gems":20},"banners":[{"id":"fixture","label":"Crescente Absoluto","featured":13,"ends_at":"2027-01-01T00:00:00Z"}],"events":[{"id":"fixture_event","label":"Vanguarda Celestial","metric":"wins","target":3,"ends_at":"2027-01-01T00:00:00Z","reward":{"gold":150,"gems":50}}]}
+	scene.live.live_state = {"pity":{"fixture":12},"events":{"fixture_event":{"count":2,"claimed":false}},"login_day":-1}
+	for tab in ["campaign","heroes","summon","team","missions","history","endgame","events"]:
 		scene._cloud_page(tab)
 		if not await _capture(folder + "/76-online-" + tab + ".png"):
 			quit(1)
@@ -373,5 +375,5 @@ func _run() -> void:
 			return
 	for suffix in ["",".bak",".tmp"]:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(scene.save_path+suffix))
-	print("Screenshot capture completed: 83 screens")
+	print("Screenshot capture completed: 84 screens")
 	quit(0)
