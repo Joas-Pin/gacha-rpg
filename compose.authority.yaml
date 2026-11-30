@@ -1,0 +1,139 @@
+# Separate, explicitly activated PostgreSQL authority laboratory.
+x-env: &env
+  PGHOST: postgres
+  PGPORT: "5432"
+  PGUSER: astral
+  PGDATABASE: astral_authority
+  PGPASSWORD: "${AUTHORITY_PG_PASSWORD:?Set AUTHORITY_PG_PASSWORD}"
+  REDIS_HOST: redis
+  REDIS_PASSWORD: "${AUTHORITY_REDIS_PASSWORD:?Set AUTHORITY_REDIS_PASSWORD}"
+  ASTRAL_BACKEND: postgres
+  ASTRAL_HARDENED: "1"
+  ASTRAL_TRUST_PROXY: "1"
+  ASTRAL_METRICS: "1"
+  ASTRAL_LOGS: "1"
+  DATA_DIR: /tmp/authority-runtime
+x-runtime: &runtime
+  build:
+    context: .
+    dockerfile: server/Dockerfile
+    target: scale-tools
+  networks: [backend]
+  environment: *env
+  depends_on:
+    postgres:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+  init: true
+  read_only: true
+  tmpfs: ["/tmp:rw,nosuid,nodev,size=128m,mode=1777"]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  mem_limit: 768m
+  cpus: 2.0
+  pids_limit: 192
+  stop_grace_period: 35s
+  restart: unless-stopped
+x-api: &api
+  <<: *runtime
+  command: ["node","server/server.mjs"]
+  healthcheck:
+    test: ["CMD","node","-e","fetch('http://127.0.0.1:8787/health',{signal:AbortSignal.timeout(15000)}).then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+    interval: 15s
+    timeout: 17s
+    retries: 8
+services:
+  postgres:
+    image: postgres:17-bookworm
+    environment:
+      POSTGRES_DB: astral_authority
+      POSTGRES_USER: astral
+      POSTGRES_PASSWORD: "${AUTHORITY_PG_PASSWORD:?Set AUTHORITY_PG_PASSWORD}"
+      POSTGRES_INITDB_ARGS: "--locale=C --encoding=UTF8 --auth-host=scram-sha-256"
+    volumes: [authority-pg:/var/lib/postgresql/data]
+    networks: [backend]
+    healthcheck:
+      test: ["CMD","pg_isready","-h","127.0.0.1","-U","astral","-d","astral_authority"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+  redis:
+    image: redis:7.4-alpine
+    environment:
+      REDISCLI_AUTH: "${AUTHORITY_REDIS_PASSWORD:?Set AUTHORITY_REDIS_PASSWORD}"
+    command: ["redis-server","--requirepass","${AUTHORITY_REDIS_PASSWORD:?Set AUTHORITY_REDIS_PASSWORD}","--appendonly","yes","--maxmemory","128mb","--maxmemory-policy","noeviction"]
+    volumes: [authority-redis:/data]
+    networks: [backend]
+    healthcheck:
+      test: ["CMD","redis-cli","ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+  tools:
+    <<: *runtime
+    profiles: ["tools"]
+    restart: "no"
+    command: ["python","server/authority/activate.py"]
+    tmpfs: ["/tmp:rw,nosuid,nodev,size=1024m,mode=1777"]
+    mem_limit: 1536m
+  api-a:
+    <<: *api
+    environment:
+      <<: *env
+      ASTRAL_REPLICA: api-a
+  api-b:
+    <<: *api
+    environment:
+      <<: *env
+      ASTRAL_REPLICA: api-b
+  worker:
+    <<: *runtime
+    environment:
+      <<: *env
+      ASTRAL_ROLE: command-worker
+    command: ["node","server/server.mjs"]
+    deploy:
+      replicas: 2
+  gateway:
+    image: nginx:1.28-alpine
+    ports: ["127.0.0.1:8792:8080"]
+    volumes:
+      - ./infra/nginx-authority.conf:/etc/nginx/nginx.conf:ro
+    networks: [edge,backend]
+    depends_on:
+      api-a:
+        condition: service_healthy
+      api-b:
+        condition: service_healthy
+    read_only: true
+    tmpfs: ["/tmp:rw,nosuid,nodev,size=32m,mode=1777"]
+    user: "101:101"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    entrypoint: ["nginx","-g","daemon off;"]
+    restart: unless-stopped
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    command: ["--config.file=/etc/prometheus/prometheus.yml","--storage.tsdb.path=/prometheus","--storage.tsdb.retention.time=7d","--storage.tsdb.retention.size=512MB"]
+    volumes:
+      - ./infra/prometheus-authority.yml:/etc/prometheus/prometheus.yml:ro
+      - authority-metrics:/prometheus
+    networks: [backend,edge]
+    ports: ["127.0.0.1:9092:9090"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+    restart: unless-stopped
+networks:
+  edge: {}
+  backend:
+    internal: true
+volumes:
+  authority-pg:
+  authority-redis:
+  authority-metrics:

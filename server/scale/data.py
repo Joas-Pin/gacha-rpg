@@ -107,9 +107,13 @@ def migrate(conn, db, verify=False):
     """).fetchone()
     if not locale or locale[0] != 'c' or locale[1] not in ('C','POSIX') or locale[2] not in ('C','POSIX') or locale[3] != 'UTF8':
         raise ValueError('target_requires_libc_C_UTF8')
+    if conn.execute("SELECT to_regclass('astral_authority.control')").fetchone()[0] and conn.execute("SELECT 1 FROM astral_authority.control").fetchone():
+        raise ValueError("authority_already_activated")
     init(conn)
     with conn.transaction():
         conn.execute("SELECT pg_advisory_xact_lock(87233001)")
+        if conn.execute("SELECT to_regclass('astral_authority.control')").fetchone()[0] and conn.execute("SELECT 1 FROM astral_authority.control").fetchone():
+            raise ValueError("authority_already_activated")
         # No overwrite, truncate or merge into an existing shadow.
         if not verify:
             if conn.execute("SELECT 1 FROM astral_data.import_manifest").fetchone():

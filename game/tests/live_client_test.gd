@@ -14,12 +14,14 @@ func _run() -> void:
 	var client := Live.new()
 	root.add_child(client)
 	await process_frame
-	client.endpoint = "http://127.0.0.1:18788"
+	var endpoint_override: String = OS.get_environment("ASTRAL_TEST_ENDPOINT")
+	client.endpoint = endpoint_override if not endpoint_override.is_empty() else "http://127.0.0.1:18788"
 	var created: Dictionary = await client.create_session()
 	check(created.get("ok",false) and client.token.length() == 64 and client.revision == 0,"Create remote profile")
 	if not created.get("ok",false):
 		quit(1)
 		return
+	check(client.async_actions == (not endpoint_override.is_empty()),"Async transport negotiation")
 	check(int(client.snapshot.get("gems",0)) == 500,"Remote starter balance")
 	var summoned: Dictionary = await client.summon()
 	check(summoned.get("ok",false) and client.revision == 1 and int(client.snapshot.get("gems",0)) == 400,"Authoritative summon")

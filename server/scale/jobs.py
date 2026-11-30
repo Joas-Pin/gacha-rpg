@@ -104,6 +104,8 @@ def main():
     signal.signal(signal.SIGINT,stop)
     args=sys.argv[1:]
     with connect() as conn:
+        if conn.execute("SELECT current_database()").fetchone()[0]=="astral_authority":
+            raise ValueError("preview_forbidden_on_authority")
         init(conn)
         if args and args[0]=="worker":
             once=args[1:]==["--once"]

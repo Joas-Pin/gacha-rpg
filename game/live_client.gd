@@ -11,6 +11,7 @@ var snapshot: Dictionary = {}
 var live_catalog: Dictionary = {}
 var live_state: Dictionary = {}
 var social: Dictionary = {}
+var async_actions: bool = false
 var pending_key: String = ""
 var pending_body: Dictionary = {}
 var request: HTTPRequest
@@ -38,6 +39,7 @@ func clear_session() -> void:
 	live_catalog.clear()
 	live_state.clear()
 	social.clear()
+	async_actions = false
 	pending_key = ""
 	pending_body.clear()
 
@@ -95,6 +97,7 @@ func send(path: String, method: int = HTTPClient.METHOD_GET, body: Dictionary = 
 		if normalized.is_empty():
 			return {"ok":false,"error":"invalid_profile","uncertain":true}
 		data["profile"] = normalized
+		async_actions = bool(data.get("async_actions",false))
 		var incoming_player: String = str(data.get("player_id",""))
 		if not incoming_player.is_empty() and incoming_player != player_id:
 			revision = -1
@@ -168,7 +171,20 @@ func action(inputs: Dictionary) -> Dictionary:
 		previous.erase("revision")
 		if previous != inputs:
 			return {"ok":false,"error":"pending_action_required","uncertain":true}
-	var data: Dictionary = await send("/v1/action",HTTPClient.METHOD_POST,pending_body,pending_key)
+	var data: Dictionary = await send("/v1/jobs" if async_actions else "/v1/action",HTTPClient.METHOD_POST,pending_body,pending_key)
+	# Re-submit the exact original key/body after an interrupted poll. A
+	# renewed bearer can re-authorize a still-queued command, never rebase it.
+	if async_actions:
+		for i in range(8):
+			if data.get("error","") != "job_pending":
+				break
+			var job: String = str(data.get("job_id",""))
+			var valid := RegEx.new()
+			valid.compile("^[0-9a-f-]{36}$")
+			if valid.search(job)==null:
+				return {"ok":false,"error":"invalid_job","uncertain":true}
+			await get_tree().create_timer(0.75).timeout
+			data = await send("/v1/jobs/"+job)
 	if not data.get("uncertain",false) and data.get("error","") != "unauthorized":
 		pending_key = ""
 		pending_body.clear()

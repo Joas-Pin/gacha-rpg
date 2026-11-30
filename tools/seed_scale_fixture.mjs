@@ -1,5 +1,6 @@
 // CI-only synthetic players against the isolated loopback scale project.
-const base='http://127.0.0.1:8791';
+const base=process.env.ASTRAL_FIXTURE_URL||'http://127.0.0.1:8791';
+if(!/^http:\/\/(127\.0\.0\.1|localhost):[0-9]+$/.test(base))throw Error('loopback_only');
 import { randomUUID } from 'node:crypto';
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 async function post(path,body,token,key){

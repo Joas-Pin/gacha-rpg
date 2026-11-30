@@ -76,3 +76,6 @@ Schema v5, persistent rate limits in hardened mode, bounded read workers and sin
 
 ## v0.0.33 Production Data Architecture & Scalability
 Schema 6 removes lifetime full receipt quota by retaining permanent key/fingerprint tombstones; latest 256 full receipts per player. PostgreSQL shadow imports all 20 tables from a verified SQLite snapshot with matching row hashes and receipt order. Separate Redis preview admission, fenced PostgreSQL job leases, two Godot preview workers, Grafana, authenticated load tool and backup script. Live API remains SQLite/single writer, no authoritative cutover or public deployment. 89 captures unchanged. CI covers migration, concurrent worker claims, restore and receipt semantics.
+
+## v0.0.34 Authoritative Distributed Backend
+SQLite schema 6 remains default. Isolated PostgreSQL authority with explicit activation, verified schema-6 import, shared Redis admission, two API replicas and two durable-command workers, transactionally committed profile/receipt/outbox/job, Godot polling. Coarse global session advisory lock across all authoritative requests preserves existing domain invariants, not parallel mutation throughput. No production cutover, external outbox delivery, or public exposure. 89 visual captures unchanged. CI exercises migrated account and multi-replica command recovery.
