@@ -71,4 +71,34 @@ if(mode==='prepare'){
  assert.equal(success(await request('/v1/profile',{token:b.token})).revision,b.revision+1);
  assert.equal(replicas.size,2);
  console.log('Expired lease recovery, duplicate receipt and competing revisions verified');
-}else throw Error('usage: authority_http_test.mjs prepare|finish FILE [PLAYER_UUID]');
+}else if(mode==='social'){
+ const a=await login('a'),b=await login('b');
+ const c=success(await request('/v1/account/register',{body:{username:'scale_fixture_c',password:'synthetic-ci-password-c'}}),201);
+ async function act(who,inputs){
+  const r=await request('/v1/action',{body:{...inputs,revision:who.revision},token:who.token,key:randomUUID()});
+  const result=success(r);who.revision=result.revision;return result;
+ }
+ const duplicate=await request('/v1/action',{body:{op:'social_join',nickname:'scale alpha',revision:c.revision},token:c.token,key:randomUUID()});
+ assert.equal(duplicate.status,409);assert.equal(duplicate.data.error,'nickname_taken');
+ await act(c,{op:'social_join',nickname:'Scale Gamma'});
+ const av=success(await request('/v1/social',{token:a.token})).social;
+ await act(c,{op:'guild_apply',guild:av.guild.id});
+ await act(a,{op:'guild_accept',target:c.player_id});
+ await act(c,{op:'guild_contribute'});
+ const cv=success(await request('/v1/social',{token:c.token})).social;
+ assert.equal(cv.guild.points,200);
+ assert.equal(cv.membership.role,'member');
+ await act(c,{op:'defense_set',ids:[1,0,2,3]});
+ const prior=success(await request('/v1/social',{token:c.token})).social;
+ const key=randomUUID(),body={op:'arena_match',season:prior.season,revision:c.revision};
+ const r=await request('/v1/jobs',{body,token:c.token,key});
+ assert.equal(r.status,202);
+ const battle=success(await poll(r.data.job_id,c.token));
+ assert.equal(battle.result.mode,'arena');
+ assert.ok(battle.result.waves.length);
+ assert.deepEqual(success(await request('/v1/action',{body,token:c.token,key})),battle);
+ const ratings=[];
+ for(const player of [a,b,c])ratings.push(success(await request('/v1/social',{token:player.token})).social.arena.rating);
+ assert.equal(ratings.reduce((sum,x)=>sum+x,0),3000);
+ console.log('Case-insensitive nickname, guild transactions and cross-player arena rating conservation verified');
+}else throw Error('usage: authority_http_test.mjs prepare|finish|social FILE [PLAYER_UUID]');

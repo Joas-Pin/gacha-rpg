@@ -41,6 +41,9 @@ def main():
                     elif kind=="query":
                         cursor.execute(req["sql"],tuple(req.get("args",[])))
                         value={"rows":cursor.fetchall() if cursor.description else [],"changes":max(0,cursor.rowcount)}
+                        for row in value["rows"]:
+                            if any(type(v) is int and abs(v)>9007199254740991 for v in row.values()):
+                                raise ValueError("integer_out_of_range")
                     else:
                         raise ValueError("invalid_bridge_operation")
                     print(json.dumps({"ok":True,"value":value},ensure_ascii=False,separators=(",",":")),flush=True)

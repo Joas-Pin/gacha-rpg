@@ -46,6 +46,7 @@ compose exec -T postgres psql -X -v ON_ERROR_STOP=1 -U astral -d astral_authorit
 compose up -d --build --scale worker=2 worker
 node tools/authority_http_test.mjs finish "$scratch/jobs.json"
 compose run --no-deps --rm -T tools node server/authority/verify_runtime.mjs
+node tools/authority_http_test.mjs social "$scratch/jobs.json"
 # Actual Godot HTTP client must negotiate and poll the authority.
 ASTRAL_TEST_ENDPOINT=http://127.0.0.1:8792 bash tools/run_godot_test.sh res://tests/live_client_test.gd
 # Exercise a real restore in a different disposable database, with all workers
