@@ -1,5 +1,7 @@
 # Authoritative Distributed Backend v0.0.34
 
+For v0.0.35, follow [the mandatory operations upgrade](DISTRIBUTED_PERFORMANCE.md) before starting APIs/workers. The commands below describe the historical v0.0.34 lab.
+
 Release candidate for an isolated local laboratory, not a public deployment. SQLite schema 6 remains the default for development, staging, and the scale preview lab. PostgreSQL is authoritative only for the separately activated authority environment. No changes to offline saves or existing volumes.
 
 ## Architecture

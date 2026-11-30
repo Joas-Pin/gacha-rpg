@@ -35,3 +35,6 @@ Schema 6 receipt compaction, HTTP 410 receipt_compacted means the action was pre
 
 ## v0.0.34
 Optional ASTRAL_BACKEND=postgres uses the shared gameplay API via a bounded PostgreSQL compatibility repository; ASTRAL_ROLE=command-worker runs durable commands. The regular local runtime remains SQLite schema 6. See [authority guide](../docs/AUTHORITATIVE_BACKEND.md) for activation, async API, locks, recovery and limitations.
+
+## v0.0.35
+Existing authority instances require an explicit operator upgrade before restarting API/workers. See [upgrade and operational checks](../docs/DISTRIBUTED_PERFORMANCE.md). SQLite schema 6 unchanged.

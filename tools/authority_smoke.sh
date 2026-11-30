@@ -62,6 +62,8 @@ compose kill api-b
 compose up -d --force-recreate --wait api-b
 # Nginx re-resolves the service IP; both replicas must respond without restart.
 node tools/authority_http_test.mjs replicas "$scratch/jobs.json"
+# Use a fresh UTC minute if earlier fixture traffic exhausted guest admission.
+ASTRAL_LOAD_PLAYERS=2 ASTRAL_LOAD_BATTLES=2 node tools/authority_benchmark.mjs
 # Exercise a real restore in a different disposable database, with all workers
 # stopped for this test. Do not overwrite the active database.
 compose stop worker api-a api-b dispatcher observer
@@ -70,7 +72,7 @@ compose exec -T postgres pg_dump -U astral -d astral_authority -Fc > "$scratch/a
 compose exec -T postgres createdb -U astral -T template0 --locale=C --encoding=UTF8 astral_recovery
 compose exec -T postgres pg_restore --exit-on-error -U astral -d astral_recovery < "$scratch/authority.dump"
 for database in astral_authority astral_recovery; do
-  compose exec -T postgres psql -X -v ON_ERROR_STOP=1 -U astral -d "$database" -Atc "SELECT count(*) FROM astral_authority.outbox; SELECT count(*) FROM astral_authority.commands; SELECT count(*) FROM astral_authority.deliveries; SELECT count(*) FROM astral_data.receipts; SELECT id,revision,md5(profile) FROM astral_data.players ORDER BY id;" > "$scratch/$database.txt"
+  compose run --no-deps --rm -T -e PGDATABASE="$database" tools python server/authority/restore_manifest.py > "$scratch/$database.txt"
 done
 cmp "$scratch/astral_authority.txt" "$scratch/astral_recovery.txt"
 echo "Authority restore verified; isolated dump+restore+comparison seconds=$((SECONDS-restore_start))"

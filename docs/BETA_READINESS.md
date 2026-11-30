@@ -79,3 +79,6 @@ Schema 6 removes lifetime full receipt quota by retaining permanent key/fingerpr
 
 ## v0.0.34 Authoritative Distributed Backend
 SQLite schema 6 remains default. Isolated PostgreSQL authority with explicit activation, verified schema-6 import, shared Redis admission, two API replicas and two durable-command workers, transactionally committed profile/receipt/outbox/job, Godot polling. Coarse global session advisory lock across all authoritative requests preserves existing domain invariants, not parallel mutation throughput. No production cutover, external outbox delivery, or public exposure. 89 visual captures unchanged. CI exercises migrated account and multi-replica command recovery.
+
+## v0.0.35 Distributed Performance & Production Readiness
+Optional authority operations schema 1; SQLite schema 6 unchanged. PvE jobs prepare combat outside the shared lock and revalidate authorization, revision, exact snapshot, UTC day and fenced lease before commit. Redis Streams dispatcher with durable PG delivery journal, async operational services, worker/queue metrics, runtime role, dynamic DNS and private backup/benchmark tools. Global commit lock and synchronous gameplay SQL adapter remain; no public release or measured production capacity.
