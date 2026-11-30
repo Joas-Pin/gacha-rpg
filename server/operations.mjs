@@ -56,6 +56,8 @@ export function createMetrics({log=false}={}){
  const counts=new Map();let duration=0,total=0,rpc=0,rpcFailed=0,rpcSeconds=0;
  function route(url){
   const path=String(url||'').split('?')[0];
+  if(path.startsWith('/v1/jobs/'))return '/v1/jobs/:id';
+  if(path==='/v1/jobs')return path;
   if(['/health','/ready','/metrics','/v1/catalog','/v1/live','/v1/social','/v1/profile','/v1/action','/v1/session','/v1/session/refresh','/v1/logout'].includes(path))return path;
   return path.startsWith('/v1/account/')?'/v1/account/*':'other';
  }

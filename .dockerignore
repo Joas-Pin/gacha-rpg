@@ -13,3 +13,5 @@ server-data
 *.sqlite
 *.sqlite-wal
 *.sqlite-shm
+
+.env.authority

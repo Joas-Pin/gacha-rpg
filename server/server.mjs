@@ -98,7 +98,7 @@ export async function makeServer({ dataDir = process.env.DATA_DIR || resolve(roo
   function enqueue(fn){return writes.run(fn);}
   function respond(res,status,body) {
     res.writeHead(status,{'content-type':'application/json; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff'});
-    res.end(JSON.stringify(body));
+    res.end(JSON.stringify(distributed&&body.ok&&body.profile?{...body,async_actions:true}:body));
   }
   function authenticate(req) {
     const match = /^Bearer ([a-f0-9]{64})$/.exec(String(req.headers.authorization || ''));
@@ -106,6 +106,7 @@ export async function makeServer({ dataDir = process.env.DATA_DIR || resolve(roo
     return authenticateHash(digest(match[1]));
   }
   function authenticateHash(tokenHash) {
+    if(typeof tokenHash!=='string')throw new HttpError(401,'unauthorized');
     const row = db.prepare('SELECT p.*,s.family FROM sessions s JOIN players p ON p.id=s.player_id WHERE s.token_hash=? AND s.expires>?').get(tokenHash,Date.now());
     if (!row) throw new HttpError(401,'unauthorized');
     return {...row,tokenHash};

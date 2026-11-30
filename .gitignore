@@ -16,3 +16,5 @@
 *.sqlite
 *.sqlite-wal
 *.sqlite-shm
+
+.env.authority

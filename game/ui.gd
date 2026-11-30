@@ -2192,7 +2192,9 @@ func _cloud_finish(data: Dictionary) -> void:
 		cloud_message = "Operação confirmada pelo servidor." + (" | " + str(cloud_result["reward"]) if cloud_result.has("reward") else "")
 	else:
 		cloud_message = "Falha: " + str(data.get("error","unknown"))
-		if data.get("uncertain",false):
+		if data.get("error","") == "job_pending":
+			cloud_message = "Operação na fila do servidor. Consulte a pendência para receber o resultado."
+		elif data.get("uncertain",false):
 			cloud_message += " | Repita a pendência com a mesma chave."
 		elif data.get("error","") == "receipt_compacted":
 			cloud_message = "Operação anterior já confirmada. Sincronize o perfil; o replay antigo não está mais disponível."
