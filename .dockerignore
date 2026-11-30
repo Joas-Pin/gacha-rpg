@@ -17,3 +17,6 @@ server-data
 .env.authority
 
 release-evidence/
+
+infra/private-tls/
+server/native/node_modules/
