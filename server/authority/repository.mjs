@@ -2,6 +2,8 @@ import { AsyncLocalStorage } from 'node:async_hooks';
 import { createRequire } from 'node:module';
 import { digest } from '../store.mjs';
 import { CapacityError,boundedInt } from '../operations.mjs';
+import {CircuitBreaker} from '../resilience.mjs';
+import {tracer} from '../telemetry.mjs';
 const delay=ms=>new Promise(r=>setTimeout(r,ms));
 const LIMIT=`
 local t=redis.call('TIME')
@@ -19,6 +21,8 @@ export class PostgresRepository {
  context=new AsyncLocalStorage();
  constructor({pool,createClient}){
   this.pool=pool;this.createClient=createClient;this.cache=null;this.connecting=null;
+  this.pgCircuit=new CircuitBreaker();this.redisCircuit=new CircuitBreaker();
+  this.discarded=0;
   this.pool.on('error',()=>{}); // pool discards idle broken sockets
  }
  static async open(){
@@ -37,7 +41,11 @@ export class PostgresRepository {
   if(this.closed)throw Error('repository_closed');
   const scope=this.context.getStore();
   if(scope&&(!scope.active||scope.broken))throw Error('authority_session_lost');
-  const result=await (scope?.client||this.pool).query(sql,args);
+  const result=await tracer.span('postgres.query',async()=>{
+   if(scope)return scope.client.query(sql,args); // never gate or retry an active transaction
+   try{return await this.pgCircuit.run(()=>this.pool.query(sql,args));}
+   catch{throw new CapacityError('authority_database_unavailable');}
+  });
   return {rows:result.rows,changes:Math.max(0,result.rowCount||0)};
  }
  queryAsync(sql,args=[]){return this.query(sql,args);}
@@ -58,7 +66,7 @@ export class PostgresRepository {
  async withSession(fn){
   if(this.closed||this.context.getStore())throw Error('invalid_authority_session');
   let client;
-  try{client=await this.pool.connect();}catch{throw new CapacityError('authority_pool_unavailable');}
+  try{client=await tracer.span('postgres.acquire',()=>this.pgCircuit.run(()=>this.pool.connect()));}catch{throw new CapacityError('authority_pool_unavailable');}
   const scope={client,active:true,broken:false};
   const failed=()=>{scope.broken=true;};
   client.on('error',failed);
@@ -71,7 +79,7 @@ export class PostgresRepository {
     try{await client.query('ROLLBACK');await client.query('SELECT pg_advisory_unlock_all()');}
     catch{scope.broken=true;}
    }
-   client.removeListener('error',failed);client.release(scope.broken);
+   client.removeListener('error',failed);if(scope.broken)this.discarded++;client.release(scope.broken);
   }
  }
  async waitForLock(sql,args=[]){
@@ -115,16 +123,21 @@ export class PostgresRepository {
   try{return await this.connecting;}finally{this.connecting=null;}
  }
  async cacheCall(fn){
+  return tracer.span('redis.command',()=>this.redisCircuit.run(async()=>{
   const cache=await this.redisClient();let timer;
   try{return await Promise.race([fn(cache),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('redis_timeout')),2500);})]);}
   catch(err){if(cache.isOpen)await cache.disconnect().catch(()=>{});throw err;}
   finally{clearTimeout(timer);}
+  }));
  }
  async limit(scope,subject,limit){
   try{return Number(await this.cacheCall(cache=>cache.eval(LIMIT,{keys:['astral:api:'+scope+':'+digest(String(subject))],arguments:[String(limit)]})))===1;}
   catch{throw new CapacityError('rate_service_unavailable');}
  }
  async pingCacheAsync(){try{return await this.cacheCall(cache=>cache.ping())==='PONG';}catch{return false;}}
+ metrics(){
+  return {pool:{total:this.pool.totalCount,idle:this.pool.idleCount,waiting:this.pool.waitingCount,max:this.pool.options.max,discarded:this.discarded},circuits:{postgres:this.pgCircuit.snapshot(),redis:this.redisCircuit.snapshot()}};
+ }
  close(){
   if(this.closing)return this.closing;
   this.closed=true;
