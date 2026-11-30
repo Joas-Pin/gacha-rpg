@@ -35,7 +35,7 @@ export class PostgresRepository {
    .replace('FROM guilds WHERE name=?','FROM guilds WHERE lower(name)=lower(?::text)');
   // Preserve the old rowid result alias used by the receipt helper.
   sql=sql.replace('SELECT receipt_order,key,fingerprint','SELECT receipt_order AS rowid,key,fingerprint');
-  let index=0;sql=sql.replace(/\?/g,()=>'
+  let index=0;sql=sql.replace(/\?/g,()=>'$'+(++index));
   return {get:(...args)=>this.query(sql,args).rows[0],all:(...args)=>this.query(sql,args).rows,run:(...args)=>this.query(sql,args)};
  }
  exec(sql){return this.query(sql==='BEGIN IMMEDIATE'?'BEGIN':sql);}
@@ -83,49 +83,6 @@ export class PostgresRepository {
     if(global&&!this.query('SELECT '+globalUnlock+'(87234001) AS unlocked').rows[0].unlocked)process.exit(1);
     await this.callAsync({kind:'unpin'});
    }catch{process.exit(1);}
-  }
- }
- close(){
-  if(this.closed)return;
-  try{this.call({kind:'close'});}
-  finally{this.closed=true;this.port.close();void this.worker.terminate();}
- }
-}
-+(++index));
-  return {get:(...args)=>this.query(sql,args).rows[0],all:(...args)=>this.query(sql,args).rows,run:(...args)=>this.query(sql,args)};
- }
- exec(sql){return this.query(sql==='BEGIN IMMEDIATE'?'BEGIN':sql);}
- limit(scope,subject,limit){
-  try{return this.call({kind:'limit',scope,subject:digest(String(subject)),limit});}
-  catch{throw new CapacityError('rate_service_unavailable');}
- }
- pingCache(){try{return this.call({kind:'ping'});}catch{return false;}}
- async callAsync(request){
-  if(this.closed)throw Error('repository_closed');
-  Atomics.store(this.flag,0,0);this.port.postMessage(request);
-  const deadline=Date.now()+12000;
-  const wait=Atomics.waitAsync(this.flag,0,0,12000);
-  if((wait.async?await wait.value:wait.value)==='timed-out')process.exit(1);
-  let message;
-  while(!(message=receiveMessageOnPort(this.port))){
-   if(Date.now()>=deadline)process.exit(1);
-   await delay(1);
-  }
-  if(message.message.fatal)process.exit(1);
-  const result=message.message;
-  if(!result.ok){const e=new Error('repository_failure');e.code=result.sqlstate;throw e;}
-  return result.value;
- }
- async exclusive(fn){
-  const deadline=Date.now()+8000;
-  while(!(await this.callAsync({kind:'query',sql:'SELECT pg_try_advisory_lock(87234001) AS locked',args:[]})).rows[0].locked){
-   if(Date.now()>=deadline)throw new CapacityError('authority_busy');
-   await delay(75);
-  }
-  try{return await fn();}
-  finally{
-   try{if(!this.query('SELECT pg_advisory_unlock(87234001) AS unlocked').rows[0].unlocked)process.exit(1);}
-   catch{process.exit(1);}
   }
  }
  close(){
