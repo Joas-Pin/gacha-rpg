@@ -25,6 +25,17 @@ func _run() -> void:
 	root.add_child(scene)
 	await process_frame
 	check(scene.page == "gateway", "Mode gateway is initial screen")
+	scene._offline_entry()
+	check(scene.page == "tutorial","New offline user gets optional guide")
+	scene._tutorial_move(1)
+	var before_practice: Dictionary = scene.profile._config().get_value("profile","heroes").duplicate(true)
+	var practice_gold: int = scene.profile.gold
+	scene._practice_start()
+	check(scene.page == "practice","Isolated interactive combat practice")
+	scene._practice_step()
+	check(scene.practice_turns == 1 and scene.profile.gold == practice_gold and scene.profile.heroes == before_practice,"Practice never mutates progression")
+	scene._tutorial()
+	scene.tutorial_step = 0
 	scene._home()
 	check(scene.page == "home", "Offline home remains available")
 	check(scene.nav.get_index() > scene.body.get_index(),"Bottom navigation")
@@ -266,7 +277,7 @@ func _run() -> void:
 	scene._settings()
 	check(scene.page == "settings", "Settings open")
 	scene._diagnostics_page()
-	check(scene.page == "diagnostics" and scene._diagnostics_text().contains("0.0.39"),"Local diagnostics version")
+	check(scene.page == "diagnostics" and scene._diagnostics_text().contains("0.0.40"),"Local diagnostics version")
 	var saved_count: int = scene.battle.history.size()
 	scene._set_quality(1)
 	check(scene.low_power and Engine.max_fps == 30 and scene.battle.history.size() == saved_count,"Economy profile does not step battle")
@@ -287,7 +298,7 @@ func _run() -> void:
 	check(not scene.live.normalize_profile({"team":[1,0,2,3]}).is_empty(),"Legacy snapshot without progression arrays accepted")
 	check(scene.live.valid_endpoint("https://example.invalid") and scene.live.valid_endpoint("http://127.0.0.1:8787") and not scene.live.valid_endpoint("http://example.invalid") and not scene.live.valid_endpoint("https://example.invalid@evil.invalid"),"Endpoint validation")
 	scene._account_page()
-	check(scene.page == "account" and scene.account_password.secret and scene.account_recovery.secret,"Account UI masks secrets")
+	check(scene.page == "account" and scene.account_password.secret and scene.account_recovery.secret and scene.account_invite.secret and is_instance_valid(scene.account_scroll),"Account UI masks secrets")
 	scene.live.snapshot = {"gold":123,"gems":456,"stage":1,"cleared":0,"heroes":{"0":{"level":2,"gear":0,"rank":0,"shards":0}},"team":[0,1,2,3]}
 	scene.live.revision = 1
 	for tab in ["campaign","heroes","summon","team","missions","history","endgame","events","social"]:

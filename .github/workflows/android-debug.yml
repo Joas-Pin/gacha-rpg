@@ -164,8 +164,8 @@ jobs:
           "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify build/android/astral-debug.apk
           "$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging build/android/astral-debug.apk | tee /tmp/apk-badging.txt
           grep -q "application-icon-" /tmp/apk-badging.txt
-          grep -q "versionCode='39'" /tmp/apk-badging.txt
-          grep -q "versionName='0.0.39'" /tmp/apk-badging.txt
+          grep -q "versionCode='40'" /tmp/apk-badging.txt
+          grep -q "versionName='0.0.40'" /tmp/apk-badging.txt
           grep -q "package: name='tech.manjo.astral'" /tmp/apk-badging.txt
           python3 tools/release_manifest.py build/android android-debug
       - name: Smoke test release-mode export with disposable CI key
@@ -180,7 +180,7 @@ jobs:
           if grep -E "SCRIPT ERROR|Parse Error|ERROR:" /tmp/android-release-smoke.log; then exit 1; fi
           "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify "$RUNNER_TEMP/astral-release-smoke.apk"
           "$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging "$RUNNER_TEMP/astral-release-smoke.apk" > /tmp/android-release-smoke-badging.txt
-          grep -q "versionCode='39'" /tmp/android-release-smoke-badging.txt
+          grep -q "versionCode='40'" /tmp/android-release-smoke-badging.txt
           if grep -q '^application-debuggable' /tmp/android-release-smoke-badging.txt; then exit 1; fi
           rm -f "$RUNNER_TEMP/astral-release-smoke.apk"
       - name: Export signed release-mode beta APK
@@ -199,8 +199,8 @@ jobs:
           test -s build/android/astral-beta.apk
           "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --print-certs build/android/astral-beta.apk
           "$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging build/android/astral-beta.apk > /tmp/beta-badging.txt
-          grep -q "versionCode='39'" /tmp/beta-badging.txt
-          grep -q "versionName='0.0.39'" /tmp/beta-badging.txt
+          grep -q "versionCode='40'" /tmp/beta-badging.txt
+          grep -q "versionName='0.0.40'" /tmp/beta-badging.txt
           grep -q "package: name='tech.manjo.astral'" /tmp/beta-badging.txt
           if grep -q '^application-debuggable' /tmp/beta-badging.txt; then exit 1; fi
           python3 tools/release_manifest.py build/android android-beta

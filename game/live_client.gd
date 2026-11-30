@@ -71,7 +71,7 @@ static func normalize_profile(raw: Dictionary) -> Dictionary:
 func send(path: String, method: int = HTTPClient.METHOD_GET, body: Dictionary = {}, key: String = "") -> Dictionary:
 	if not valid_endpoint(endpoint) or request == null:
 		return {"ok":false,"error":"invalid_endpoint"}
-	var headers := PackedStringArray(["Accept: application/json","X-Astral-Client-Version: 39"])
+	var headers := PackedStringArray(["Accept: application/json","X-Astral-Client-Version: 40"])
 	if not token.is_empty():
 		headers.append("Authorization: Bearer " + token)
 	if method == HTTPClient.METHOD_POST:
@@ -88,7 +88,7 @@ func send(path: String, method: int = HTTPClient.METHOD_GET, body: Dictionary = 
 	if not parsed is Dictionary:
 		return {"ok":false,"error":"invalid_response","uncertain":true}
 	var data: Dictionary = parsed
-	if int(response[1]) >= 500 or int(response[1]) == 429:
+	if int(response[1]) >= 500 or int(response[1]) in [429,426] or data.get("error","") == "beta_access_denied":
 		data["uncertain"] = true
 	if data.get("ok",false) and data.has("profile") and data.has("revision"):
 		if not data["profile"] is Dictionary:

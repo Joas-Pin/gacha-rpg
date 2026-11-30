@@ -9,7 +9,7 @@ function command(args){return execFileSync('docker',[...compose,...args],{encodi
 function admin(...args){return JSON.parse(command(['run','--no-deps','--rm','-T','tools','python','server/authority/beta_admin.py',...args]));}
 let next=0;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-async function req(path,body,token,version='39',key){
+async function req(path,body,token,version='40',key){
  const at=Math.max(Date.now(),next);next=at+650;await sleep(Math.max(0,at-Date.now()));
  const res=await fetch(base+path,{method:body===undefined?'GET':'POST',headers:{...(body===undefined?{}:{'content-type':'application/json'}),...(token?{authorization:'Bearer '+token}:{}),...(version===null?{}:{'x-astral-client-version':version}),...(key?{'idempotency-key':key}:{})},...(body===undefined?{}:{body:JSON.stringify(body)}),signal:AbortSignal.timeout(30000)});
  return {status:res.status,data:await res.json()};
@@ -38,7 +38,7 @@ expect(await req('/v1/profile',undefined,actor.token),200);
 expect(await req('/v1/account/login',{username:'scale_fixture_a',password:'synthetic-ci-password-a'}),403,'beta_access_denied');
 admin('policy','social','0');
 expect(await req('/v1/social',undefined,actor.token),403,'feature_disabled');
-expect(await req('/v1/action',{op:'social_join',nickname:'Beta Alpha',revision:actor.revision},actor.token,'39',randomUUID()),403,'feature_disabled');
+expect(await req('/v1/action',{op:'social_join',nickname:'Beta Alpha',revision:actor.revision},actor.token,'40',randomUUID()),403,'feature_disabled');
 admin('policy','social','1');
 admin('policy','feedback','0');
 expect(await req('/v1/beta/feedback',{category:'bug',rating:3},actor.token),403,'feature_disabled');
@@ -48,7 +48,7 @@ const privacy=expect(await req('/v1/beta/privacy',{kind:'access'},actor.token),2
 assert.equal(expect(await req('/v1/beta/privacy',{kind:'access'},actor.token),200).id,privacy.id);
 admin('resolve-privacy',privacy.id,'resolved');
 const key=randomUUID(),body={op:'battle',stage:1,revision:actor.revision};
-const pending=expect(await req('/v1/jobs',body,actor.token,'39',key),202);
+const pending=expect(await req('/v1/jobs',body,actor.token,'40',key),202);
 admin('policy','maintenance','1');
 command(['up','-d','--wait','--scale','worker=2','worker']);
 await sleep(1500);
@@ -63,9 +63,9 @@ for(let i=0;i<35;i++){
  assert.ok([202,429,503].includes(r.status));await sleep(500);
 }
 assert.equal(battle?.revision,actor.revision+1);
-admin('policy','min_build','40');
+admin('policy','min_build','41');
 expect(await req('/v1/profile',undefined,actor.token),426,'client_update_required');
-admin('policy','min_build','39');
+admin('policy','min_build','40');
 admin('suspend',actor.player_id);
 expect(await req('/v1/profile',undefined,actor.token),401,'unauthorized');
 expect(await req('/v1/session/refresh',{refresh_token:actor.refresh_token}),401,'unauthorized');
