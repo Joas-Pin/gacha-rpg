@@ -74,7 +74,7 @@ export async function makeServer({ dataDir = process.env.DATA_DIR || resolve(roo
   catch(err){await db.close();throw err;}
   const authorityGate=new BoundedQueue({workers:distributed?boundedInt(process.env.ASTRAL_PG_POOL,4,2,8):1,capacity:16,waitMs:8000});
   const limit=(scope,subject,max,now)=>distributed?db.limit(scope,subject,max):consumeLimit(db,scope,subject,max,now);
-  const writes=new BoundedQueue({workers:1,capacity:MAX_QUEUE,waitMs:8000});
+  const writes=new BoundedQueue({workers:distributed?2:1,capacity:MAX_QUEUE,waitMs:8000});
   const reads=new BoundedQueue({workers:readWorkers,capacity:12,waitMs:4000});
   const engine=new BoundedQueue({workers:readWorkers+1,capacity:readWorkers+2,waitMs:4000});
   const metrics=createMetrics({log:structuredLogs});
@@ -196,7 +196,7 @@ export async function makeServer({ dataDir = process.env.DATA_DIR || resolve(roo
           const row=(await authenticateHash(current.session_hash));
           if(row.id!==job.player_id||row.revision!==job.revision||(await findReceipt(db,row.id,job.key)))return null;
           return row;
-        }));
+        },{readOnly:true}));
         // No SQL or economic mutations while the simulation runs.
         if(snapshot){
           metrics.parallel(1);
@@ -398,6 +398,9 @@ export async function makeServer({ dataDir = process.env.DATA_DIR || resolve(roo
       if(!/^[A-Za-z0-9_-]{16,96}$/.test(key)) throw new HttpError(400,'idempotency_key_required');
       if(!Number.isSafeInteger(body.revision) || body.revision<0) throw new HttpError(400,'revision_required');
       const fingerprint=digest(JSON.stringify([body.revision,operation]));
+      // Only single-player direct mutations use shared global + per-player
+      // locking. Admission, identity and social remain exclusive globally.
+      if(distributed&&req.url==='/v1/action'&&actions.has(operation.op))await db.lockPlayer(actor.id);
       const data=await enqueue(async()=>{
         const row=(await authenticate(req));
         if(distributed){
@@ -437,7 +440,8 @@ export async function makeServer({ dataDir = process.env.DATA_DIR || resolve(roo
       if(req.method==='GET'&&req.url==='/metrics')return handler(req,res);
       await authorityGate.run(()=>{
         if(req.method==='OPTIONS'||(req.method==='GET'&&['/health','/ready'].includes(req.url)))return handler(req,res);
-        return db.exclusive(()=>handler(req,res),{readOnly:req.method==='GET'});
+        const playerScoped=req.method==='POST'&&req.url==='/v1/action'&&actions.has(req[parsedBody]?.op);
+        return db.exclusive(()=>handler(req,res),{readOnly:req.method==='GET',shared:playerScoped});
       });
     }catch(err){
       if(!res.headersSent&&!res.destroyed){
