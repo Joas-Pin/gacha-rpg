@@ -57,11 +57,11 @@ function* socialViewSteps(db,id,now,query=''){
  // Public lists never include account login names, balances, credentials or defense snapshots.
  const progression=(yield* allSteps(db,`SELECT ${publicFields} FROM social_profiles p WHERE p.visible=1 AND ${excludeBlocked} ORDER BY p.cleared DESC,p.tower DESC,p.nickname LIMIT 20`,id,id));
  const rankings=(yield* allSteps(db,`SELECT ${publicFields},r.rating,r.wins,r.losses,r.draws FROM arena_ratings r JOIN social_profiles p ON p.player_id=r.player_id WHERE r.season=? AND p.visible=1 AND ${excludeBlocked} ORDER BY r.rating DESC,r.wins DESC,p.nickname LIMIT 20`,season,id,id));
- const guilds=(yield* allSteps(db,'SELECT g.id,g.name,g.points,(SELECT (yield* countSteps(*)) FROM guild_members m WHERE m.guild_id=g.id) AS members FROM guilds g ORDER BY g.points DESC,g.name LIMIT 20'));
+ const guilds=(yield* allSteps(db,'SELECT g.id,g.name,g.points,(SELECT count(*) FROM guild_members m WHERE m.guild_id=g.id) AS members FROM guilds g ORDER BY g.points DESC,g.name LIMIT 20'));
  const matches=(yield* allSteps(db,`SELECT m.id,CASE WHEN m.attacker=? THEN m.outcome WHEN m.outcome='Vitória' THEN 'Derrota' WHEN m.outcome='Derrota' THEN 'Vitória' ELSE 'Empate' END AS outcome,m.delta,m.created,CASE WHEN m.attacker=? THEN 'attack' ELSE 'defense' END AS side,CASE WHEN m.attacker=? THEN d.nickname ELSE a.nickname END AS opponent FROM arena_matches m JOIN social_profiles a ON a.player_id=m.attacker JOIN social_profiles d ON d.player_id=m.defender WHERE m.season=? AND (m.attacker=? OR m.defender=?) ORDER BY m.created DESC LIMIT 20`,id,id,id,season,id,id));
  const blocks=(yield* allSteps(db,'SELECT b.target AS id,p.nickname FROM social_blocks b JOIN social_profiles p ON p.player_id=b.target WHERE b.blocker=? ORDER BY p.nickname LIMIT 100',id));
  const arena=(yield* ratingSteps(db,id,season));
- return {enabled:true,registered:true,me:{id,nickname:me.nickname,cleared:me.cleared,tower:me.tower},season,day,friends,players,blocks,progression,rankings,guilds,guild,membership:membership?{role:membership.role,contributed:membership.contributed,last_day:(yield* oneSteps(db,'SELECT max(day) AS day FROM guild_daily WHERE player_id=?',id)).day??-1}:null,members,applicants,application:(yield* oneSteps(db,'SELECT guild_id FROM guild_requests WHERE player_id=?',id))?.guild_id??null,arena:{...arena,defense:me.defense?JSON.parse(me.defense).ids:[],used:(yield* countSteps(db,'SELECT (yield* countSteps(*)) AS n FROM arena_matches WHERE attacker=? AND day=?',id,day)),limit:5,matches}};
+ return {enabled:true,registered:true,me:{id,nickname:me.nickname,cleared:me.cleared,tower:me.tower},season,day,friends,players,blocks,progression,rankings,guilds,guild,membership:membership?{role:membership.role,contributed:membership.contributed,last_day:(yield* oneSteps(db,'SELECT max(day) AS day FROM guild_daily WHERE player_id=?',id)).day??-1}:null,members,applicants,application:(yield* oneSteps(db,'SELECT guild_id FROM guild_requests WHERE player_id=?',id))?.guild_id??null,arena:{...arena,defense:me.defense?JSON.parse(me.defense).ids:[],used:(yield* countSteps(db,'SELECT count(*) AS n FROM arena_matches WHERE attacker=? AND day=?',id,day)),limit:5,matches}};
 }
 // Called inside the service's serialized queue. Read/validate first; commit is
 // called only inside the same transaction as the profile revision and receipt.
@@ -90,7 +90,7 @@ function* planSocialSteps(db,id,op,now){
    case 'social_block':{
     const target=(yield* targetProfileSteps(db,id,op.target));
     if((yield* oneSteps(db,'SELECT 1 FROM social_blocks WHERE blocker=? AND target=?',id,target)))fail('already_blocked');
-    if((yield* countSteps(db,'SELECT (yield* countSteps(*)) AS n FROM social_blocks WHERE blocker=?',id))>=100)fail('block_limit');
+    if((yield* countSteps(db,'SELECT count(*) AS n FROM social_blocks WHERE blocker=?',id))>=100)fail('block_limit');
     commit=function*(){(yield* runSteps(db,'INSERT INTO social_blocks VALUES(?,?)',id,target));(yield* runSteps(db,'DELETE FROM friends WHERE (sender=? AND recipient=?) OR (sender=? AND recipient=?)',id,target,target,id));};break;
    }
    case 'social_unblock':
@@ -99,7 +99,7 @@ function* planSocialSteps(db,id,op,now){
    case 'social_report':{
     const target=(yield* targetProfileSteps(db,id,op.target));
     if(!['nickname','harassment','cheating','other'].includes(op.reason))fail('invalid_report_reason');
-    if((yield* countSteps(db,'SELECT (yield* countSteps(*)) AS n FROM social_reports WHERE reporter=? AND day=?',id,day))>=5)fail('report_limit');
+    if((yield* countSteps(db,'SELECT count(*) AS n FROM social_reports WHERE reporter=? AND day=?',id,day))>=5)fail('report_limit');
     if((yield* oneSteps(db,'SELECT 1 FROM social_reports WHERE reporter=? AND target=? AND day=?',id,target,day)))fail('report_exists');
     commit=function*(){return (yield* runSteps(db,'INSERT INTO social_reports(id,reporter,target,reason,day,created) VALUES(?,?,?,?,?,?)',randomUUID(),id,target,op.reason,day,now));};break;
    }
@@ -107,7 +107,7 @@ function* planSocialSteps(db,id,op,now){
     const target=(yield* targetProfileSteps(db,id,op.target));
     if((yield* blockedSteps(db,id,target)))fail('invalid_target');
     if((yield* relationSteps(db,id,target)))fail('friend_exists',409);
-    for(const player of [id,target])if((yield* countSteps(db,'SELECT (yield* countSteps(*)) AS n FROM friends WHERE sender=? OR recipient=?',player,player))>=100)fail('friend_limit');
+    for(const player of [id,target])if((yield* countSteps(db,'SELECT count(*) AS n FROM friends WHERE sender=? OR recipient=?',player,player))>=100)fail('friend_limit');
     commit=function*(){return (yield* runSteps(db,'INSERT INTO friends(sender,recipient) VALUES(?,?)',id,target));};break;
    }
    case 'friend_accept':{
@@ -137,7 +137,7 @@ function* planSocialSteps(db,id,op,now){
     if((yield* memberSteps(db,id)))fail('already_in_guild');
     if(!validId(op.guild)||!(yield* oneSteps(db,'SELECT 1 FROM guilds WHERE id=?',op.guild)))fail('invalid_guild');
     if((yield* oneSteps(db,'SELECT 1 FROM guild_requests WHERE player_id=?',id)))fail('application_exists');
-    if((yield* countSteps(db,'SELECT (yield* countSteps(*)) AS n FROM guild_requests WHERE guild_id=?',op.guild))>=30)fail('application_limit');
+    if((yield* countSteps(db,'SELECT count(*) AS n FROM guild_requests WHERE guild_id=?',op.guild))>=30)fail('application_limit');
     commit=function*(){return (yield* runSteps(db,'INSERT INTO guild_requests VALUES(?,?)',id,op.guild));};break;
    }
    case 'guild_cancel':
@@ -146,7 +146,7 @@ function* planSocialSteps(db,id,op,now){
    case 'guild_accept':case 'guild_reject':{
     const m=(yield* guildAuthoritySteps(db,id)),target=(yield* targetProfileSteps(db,id,op.target));
     if(!(yield* oneSteps(db,'SELECT 1 FROM guild_requests WHERE player_id=? AND guild_id=?',target,m.guild_id))||(yield* memberSteps(db,target)))fail('invalid_application');
-    if(op.op==='guild_accept'&&(yield* countSteps(db,'SELECT (yield* countSteps(*)) AS n FROM guild_members WHERE guild_id=?',m.guild_id))>=30)fail('guild_full');
+    if(op.op==='guild_accept'&&(yield* countSteps(db,'SELECT count(*) AS n FROM guild_members WHERE guild_id=?',m.guild_id))>=30)fail('guild_full');
     commit=function*(){
      (yield* runSteps(db,'DELETE FROM guild_requests WHERE player_id=?',target));
      if(op.op==='guild_accept')(yield* runSteps(db,"INSERT INTO guild_members(player_id,guild_id,role) VALUES(?,?,'member')",target,m.guild_id));
@@ -171,7 +171,7 @@ function* planSocialSteps(db,id,op,now){
    case 'guild_leave':{
     const m=(yield* memberSteps(db,id));
     if(!m)fail('guild_required');
-    if(m.role==='leader'&&(yield* countSteps(db,'SELECT (yield* countSteps(*)) AS n FROM guild_members WHERE guild_id=?',m.guild_id))>1)fail('transfer_leadership_first');
+    if(m.role==='leader'&&(yield* countSteps(db,'SELECT count(*) AS n FROM guild_members WHERE guild_id=?',m.guild_id))>1)fail('transfer_leadership_first');
     commit=function*(){
      (yield* runSteps(db,'DELETE FROM guild_members WHERE player_id=?',id));
      if(m.role==='leader'){
@@ -200,7 +200,7 @@ function* planSocialSteps(db,id,op,now){
    case 'arena_match':{
     if(op.season!==season)fail('season_conflict',409);
     if(!me.defense)fail('defense_required');
-    if((yield* countSteps(db,'SELECT (yield* countSteps(*)) AS n FROM arena_matches WHERE attacker=? AND day=?',id,day))>=5)fail('arena_daily_limit');
+    if((yield* countSteps(db,'SELECT count(*) AS n FROM arena_matches WHERE attacker=? AND day=?',id,day))>=5)fail('arena_daily_limit');
     const r=(yield* ratingSteps(db,id,season));
     const candidates=(yield* allSteps(db,`SELECT p.player_id,p.nickname,p.defense,COALESCE(r.rating,1000) AS rating FROM social_profiles p LEFT JOIN arena_ratings r ON r.player_id=p.player_id AND r.season=? WHERE p.visible=1 AND p.defense IS NOT NULL AND p.player_id<>? AND ${excludeBlocked} AND NOT EXISTS(SELECT 1 FROM arena_matches m WHERE m.day=? AND ((m.attacker=? AND m.defender=p.player_id) OR (m.defender=? AND m.attacker=p.player_id))) ORDER BY abs(COALESCE(r.rating,1000)-?),p.player_id LIMIT 5`,season,id,id,id,day,id,id,r.rating));
     if(!candidates.length)fail('no_opponent');
