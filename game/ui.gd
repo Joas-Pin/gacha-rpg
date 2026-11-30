@@ -1716,7 +1716,7 @@ func _account_page() -> void:
 		account_privacy_kind.add_item(option)
 	beta_panel.add_child(account_privacy_kind)
 	_button(beta_panel,"Solicitar análise de privacidade",func(): _account_request("beta-privacy"))
-	account_status = _label(panel,"Conta: " + (live.username if not live.username.is_empty() else "não autenticada"),14)
+	account_status = _label(beta_panel,"Conta: " + (live.username if not live.username.is_empty() else "não autenticada"),14)
 	account_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
 func _account_request(kind: String) -> void:
