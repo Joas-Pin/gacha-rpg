@@ -126,6 +126,10 @@ func renew() -> Dictionary:
 	var data: Dictionary = await send("/v1/session/refresh",HTTPClient.METHOD_POST,{"refresh_token":refresh_token})
 	if data.get("ok",false):
 		_adopt_tokens(data)
+	elif data.get("uncertain",false) or data.get("error","") == "unauthorized":
+		# A lost rotation response may already have consumed the refresh token.
+		refresh_token = ""
+		data["error"] = "login_required_after_refresh"
 	return data
 
 func sign_out() -> Dictionary:

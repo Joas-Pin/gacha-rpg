@@ -12,7 +12,7 @@ umask 077
 mkdir -p "$HOME/astral-backups"
 docker compose stop astral
 backup="$HOME/astral-backups/astral-v1-$(date +%Y%m%d-%H%M%S).tar.gz"
-docker compose run --rm --no-deps --entrypoint tar astral -czf - -C /data . > "$backup" && tar -tzf "$backup"
+docker compose run -T --rm --no-deps --entrypoint tar astral -czf - -C /data . > "$backup" && tar -tzf "$backup"
 ```
 Somente após conferir a cópia, troque a branch para feat/cloud-identity-account-management e rode docker compose up --build -d. GET /health deve retornar schema:2. O migration roda em transação, preserva players, sessions, receipts e acrescenta accounts/refresh_tokens. Imagem antiga não aceita schema 2; rollback exige restauração integral da cópia v1 em volume separado ou após parar todos os writers, perdendo alterações posteriores. Não restaure sobre serviço ativo.
 

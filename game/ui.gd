@@ -1587,6 +1587,7 @@ func _live_request(kind: String) -> void:
 		return
 	if endpoint != live.endpoint or (kind != "create" and entered != live.token):
 		live.clear_session()
+		issued_recovery = ""
 	live.endpoint = endpoint
 	if kind != "create":
 		var regex := RegEx.new()
@@ -1599,7 +1600,9 @@ func _live_request(kind: String) -> void:
 	_live_show("Consultando servidor...")
 	var data: Dictionary = {}
 	match kind:
-		"create": data = await live.create_session()
+		"create":
+			issued_recovery = ""
+			data = await live.create_session()
 		"refresh": data = await live.refresh()
 		"summon": data = await live.summon()
 	live_busy = false
