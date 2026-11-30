@@ -69,8 +69,10 @@ func send(path: String, method: int = HTTPClient.METHOD_GET, body: Dictionary = 
 			player_id = incoming_player
 		var incoming: int = int(data["revision"])
 		if incoming >= revision:
-			revision = incoming
-			snapshot = data["profile"]
+			# Old idempotency receipts may not include progression fields. Never erase a newer snapshot.
+			if incoming > revision or snapshot.is_empty() or data["profile"].has("daily_day"):
+				revision = incoming
+				snapshot = data["profile"]
 	return data
 
 func create_session() -> Dictionary:
@@ -88,6 +90,16 @@ func refresh() -> Dictionary:
 	return await send("/v1/profile")
 
 func summon() -> Dictionary:
+	return await action({"op":"summon"})
+
+func retry_pending() -> Dictionary:
+	if pending_key.is_empty():
+		return {"ok":false,"error":"no_pending_action"}
+	var inputs: Dictionary = pending_body.duplicate(true)
+	inputs.erase("revision")
+	return await action(inputs)
+
+func action(inputs: Dictionary) -> Dictionary:
 	if token.is_empty() or revision < 0:
 		return {"ok":false,"error":"session_required"}
 	if not refresh_token.is_empty() and Time.get_unix_time_from_system()*1000.0 >= expires_at - 10000:
@@ -96,11 +108,20 @@ func summon() -> Dictionary:
 			return renewed
 	if pending_key.is_empty():
 		pending_key = Crypto.new().generate_random_bytes(24).hex_encode()
-		pending_body = {"op":"summon","revision":revision}
+		pending_body = inputs.duplicate(true)
+		pending_body["revision"] = revision
+	else:
+		var previous: Dictionary = pending_body.duplicate(true)
+		previous.erase("revision")
+		if previous != inputs:
+			return {"ok":false,"error":"pending_action_required","uncertain":true}
 	var data: Dictionary = await send("/v1/action",HTTPClient.METHOD_POST,pending_body,pending_key)
-	if not data.get("uncertain",false):
+	if not data.get("uncertain",false) and data.get("error","") != "unauthorized":
 		pending_key = ""
 		pending_body.clear()
+		if data.get("error","") == "revision_conflict":
+			# Require a fresh snapshot and explicit new action, never auto-rebase a mutation.
+			revision = -1
 	return data
 
 func _adopt_tokens(data: Dictionary) -> void:

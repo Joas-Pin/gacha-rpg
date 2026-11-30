@@ -1,6 +1,8 @@
 extends SceneTree
 const Profile = preload("res://profile.gd")
 const Battle = preload("res://battle.gd")
+const Endgame = preload("res://endgame.gd")
+const Progression = preload("res://progression.gd")
 
 func _initialize() -> void:
 	var args: PackedStringArray = OS.get_cmdline_user_args()
@@ -46,6 +48,27 @@ func _initialize() -> void:
 			if not p.set_team(ids):
 				_reply({"ok":false,"error":"invalid_formation"})
 				return
+		"equip":
+			var hero: int = _number(request.get("id"))
+			var raw_relic: Variant = request.get("relic")
+			var relic: int = -2
+			if (raw_relic is int or raw_relic is float) and raw_relic == -1:
+				relic = -1
+			else:
+				relic = _number(raw_relic)
+				if relic < 0:
+					relic = -2
+			if not p.equip(hero,relic):
+				_reply({"ok":false,"error":"invalid_relic"})
+				return
+		"claim_daily":
+			if _number(request.get("day")) != Progression.day() or not p.claim_daily(_number(request.get("index"))):
+				_reply({"ok":false,"error":"invalid_daily_claim"})
+				return
+		"claim_achievement":
+			if not p.claim_achievement(_number(request.get("index"))):
+				_reply({"ok":false,"error":"invalid_achievement_claim"})
+				return
 		"battle":
 			var stage: int = _number(request.get("stage"))
 			if stage < 1 or stage > p.stage:
@@ -54,19 +77,30 @@ func _initialize() -> void:
 			var lv: Array[int] = []
 			var gear: Array[int] = []
 			var ranks: Array[int] = []
+			var relics: Array[Dictionary] = []
+			var bonds: Array[int] = []
 			for id in p.team:
 				lv.append(p.heroes[id]["level"])
 				gear.append(p.heroes[id]["gear"])
 				ranks.append(p.heroes[id]["rank"])
+				relics.append(p.relic_bonus(id))
+				bonds.append(p.affinity_shield(id,p.team))
 			var b = Battle.new()
-			if not b.reset(p.team, lv, stage, gear, ranks, _number(request.get("seed"))):
+			if not b.reset(p.team, lv, stage, gear, ranks, _number(request.get("seed")),relics,Endgame.modifiers("campaign",stage),[],bonds):
 				_reply({"ok":false,"error":"invalid_battle"})
 				return
 			var steps: int = 0
 			while b.actor() >= 0 and steps < 400:
 				b.step()
 				steps += 1
-			result = {"outcome":b.outcome,"history":b.history,"reward":p.reward(stage,b.outcome == "Vitória")}
+			if b.outcome.is_empty():
+				_reply({"ok":false,"error":"invalid_battle"})
+				return
+			var reward: String = p.reward(stage,b.outcome == "Vitória")
+			p.record_battle(stage,b.outcome,b.history.size(),"campaign",stage)
+			if b.outcome == "Vitória":
+				p.gain_affinity(p.team)
+			result = {"outcome":b.outcome,"history":b.history,"reward":reward,"stage":stage}
 		_:
 			_reply({"ok":false,"error":"unknown_action"})
 			return
@@ -81,7 +115,8 @@ func _number(value: Variant) -> int:
 	return -1
 
 func _snapshot(p: RefCounted) -> Dictionary:
-	return {"gold":p.gold,"gems":p.gems,"pity":p.pity,"stage":p.stage,"cleared":p.cleared,"heroes":p.heroes,"team":p.team}
+	p.sync_day()
+	return {"gold":p.gold,"gems":p.gems,"pity":p.pity,"stage":p.stage,"cleared":p.cleared,"heroes":p.heroes,"team":p.team,"daily_day":p.daily_day,"daily_counts":p.daily_counts,"daily_claimed":p.daily_claimed,"achievements":p.achievements,"equipped":p.equipped,"records":p.records,"totals":p.totals,"affinity":p.affinity}
 
 func _reply(data: Dictionary) -> void:
 	print("RPC_RESULT:" + JSON.stringify(data))

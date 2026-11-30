@@ -24,7 +24,9 @@ func _run() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(scene.save_path + ".settings"))
 	root.add_child(scene)
 	await process_frame
-	check(scene.page == "home", "Home is initial screen")
+	check(scene.page == "gateway", "Mode gateway is initial screen")
+	scene._home()
+	check(scene.page == "home", "Offline home remains available")
 	check(scene.nav.get_index() > scene.body.get_index(),"Bottom navigation")
 	for key in scene.nav_buttons:
 		var button: Button = scene.nav_buttons[key]
@@ -264,7 +266,7 @@ func _run() -> void:
 	scene._settings()
 	check(scene.page == "settings", "Settings open")
 	scene._diagnostics_page()
-	check(scene.page == "diagnostics" and scene._diagnostics_text().contains("0.0.27"),"Local diagnostics version")
+	check(scene.page == "diagnostics" and scene._diagnostics_text().contains("0.0.28"),"Local diagnostics version")
 	var saved_count: int = scene.battle.history.size()
 	scene._set_quality(1)
 	check(scene.low_power and Engine.max_fps == 30 and scene.battle.history.size() == saved_count,"Economy profile does not step battle")
@@ -280,7 +282,13 @@ func _run() -> void:
 	check(scene.live.valid_endpoint("https://example.invalid") and scene.live.valid_endpoint("http://127.0.0.1:8787") and not scene.live.valid_endpoint("http://example.invalid") and not scene.live.valid_endpoint("https://example.invalid@evil.invalid"),"Endpoint validation")
 	scene._account_page()
 	check(scene.page == "account" and scene.account_password.secret and scene.account_recovery.secret,"Account UI masks secrets")
+	scene.live.snapshot = {"gold":123,"gems":456,"stage":1,"cleared":0,"heroes":{"0":{"level":2,"gear":0,"rank":0,"shards":0}},"team":[0,1,2,3]}
+	scene.live.revision = 1
+	for tab in ["campaign","heroes","summon","team","missions","history"]:
+		scene._cloud_page(tab)
+		check(scene.page == "cloud" and scene.cloud_tab == tab and scene.gold_label.text.contains("123"),"Remote tab: " + tab)
 	check(scene.profile.export_code() == offline_before,"Online lab preserves offline profile")
+	scene.live.clear_session()
 	scene._settings()
 	scene._set_motion(true)
 	scene._music_volume(25.0)

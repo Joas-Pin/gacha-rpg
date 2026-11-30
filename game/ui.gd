@@ -55,6 +55,12 @@ var account_password: LineEdit
 var account_recovery: LineEdit
 var account_status: Label
 var issued_recovery: String = ""
+var cloud_tab: String = "campaign"
+var cloud_message: String = ""
+var cloud_result: Dictionary = {}
+var cloud_hero: int = 0
+var cloud_picks: Array[OptionButton] = []
+var cloud_stage: OptionButton
 var backdrop: TextureRect
 var scrim: ColorRect
 var nav_buttons: Dictionary = {}
@@ -225,7 +231,7 @@ func _ready() -> void:
 	live = LiveClient.new()
 	add_child(live)
 	_load_settings()
-	_home()
+	_gateway()
 	startup_ui_ms = Time.get_ticks_msec() - started
 	if profile.recovered:
 		note.text = "Progresso recuperado da cópia local de segurança."
@@ -314,7 +320,7 @@ func _screen(name: String, heading: String) -> void:
 	_clear_cutin()
 	page = name
 	scrim.color = Color("#0B102026") if page == "battle" else Color("#0B102077")
-	nav.visible = page != "battle"
+	nav.visible = page not in ["battle","gateway","cloud","account","live"]
 	for key in nav_buttons:
 		var btn: Button = nav_buttons[key]
 		if key == name:
@@ -334,6 +340,11 @@ func _screen(name: String, heading: String) -> void:
 	_wallet()
 
 func _wallet() -> void:
+	if page in ["gateway","live","account","cloud"]:
+		var remote: Dictionary = live.snapshot
+		gold_label.text = "Ouro online %d" % int(remote.get("gold",0)) if page == "cloud" else "Perfil separado"
+		crystal_label.text = "Cristais %d" % int(remote.get("gems",0)) if page == "cloud" else ""
+		return
 	wallet.text = "Ouro %d  |  Cristais %d" % [profile.gold, profile.gems]
 	gold_label.text = "Ouro %d" % profile.gold
 	crystal_label.text = "Cristais %d" % profile.gems
@@ -421,6 +432,7 @@ func _home() -> void:
 	menu.add_child(extras)
 	_button(extras,"Histórico",_history_page)
 	_button(extras,"Guia",_tutorial)
+	_button(extras,"Modo online",_gateway)
 	_button(extras,"Desafios",_endgame_page)
 
 func _progress(parent: Container, value: int, maximum: int) -> ProgressBar:
@@ -1544,6 +1556,8 @@ func _settings() -> void:
 	_button(actions,"Voltar",_home)
 
 func _live_page() -> void:
+	if live_busy:
+		return
 	_screen("live","Online experimental")
 	var panel := _panel(body)
 	var warning := _label(panel,"Laboratório opcional: perfil remoto separado do offline. Sem importação de saves. Sessão anônima de teste; guarde a chave em local seguro se desejar retornar.",14)
@@ -1563,10 +1577,11 @@ func _live_page() -> void:
 	_button(actions,"Consultar",func(): _live_request("refresh"))
 	_button(actions,"Invocar / repetir",func(): _live_request("summon"))
 	_button(actions,"Conta",_account_page)
+	_button(actions,"Jogar online",_enter_cloud)
 	_button(actions,"Copiar chave",func():
 		if not live.token.is_empty() and live.refresh_token.is_empty():
 			DisplayServer.clipboard_set(live.token))
-	_button(actions,"Voltar",_settings)
+	_button(actions,"Offline",_home)
 	live_status = _label(panel,"Nenhuma conexão automática.",14)
 	live_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_live_show("Sessão local do laboratório")
@@ -1611,6 +1626,8 @@ func _live_request(kind: String) -> void:
 		_live_show("Operação concluída" if data.get("ok",false) else "Falha: " + str(data.get("error","unknown")) + (" | repita a mesma operação se necessário" if data.get("uncertain",false) else ""))
 
 func _account_page() -> void:
+	if live_busy:
+		return
 	_screen("account","Conta online")
 	var panel := _panel(body)
 	var warning := _label(panel,"Conta experimental separada do offline. Use uma senha exclusiva de teste. Guarde o código de recuperação fora do jogo.",14)
@@ -1646,6 +1663,7 @@ func _account_page() -> void:
 			DisplayServer.clipboard_set(issued_recovery)
 			account_status.text = "Código copiado, se permitido. Guarde-o com segurança.")
 	_button(secondary,"Sair",func(): _account_request("logout"))
+	_button(secondary,"Jogar online",_enter_cloud)
 	_button(secondary,"Voltar",_live_page)
 	account_status = _label(panel,"Conta: " + (live.username if not live.username.is_empty() else "não autenticada"),14)
 	account_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -1681,6 +1699,206 @@ func _account_request(kind: String) -> void:
 			issued_recovery = str(data["recovery_code"])
 	if page == "account" and is_instance_valid(account_status):
 		account_status.text = ("Operação concluída | " + live.username + (" | Copie e guarde o código de recuperação." if data.has("recovery_code") else "")) if data.get("ok",false) else "Falha: " + str(data.get("error","unknown"))
+
+func _gateway() -> void:
+	_screen("gateway","Escolha sua jornada")
+	var panel := _panel(body)
+	var title := _label(panel,"A S T R A L  •  CRÔNICAS",28)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var description := _label(panel,"Duas jornadas independentes. Offline usa seu progresso neste aparelho; online usa exclusivamente o perfil remoto. Nenhum recurso é transferido entre elas.",16)
+	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_feature(panel,"astra",PremiumUI.GOLD,90,true)
+	_button(panel,"Jogar offline",_home)
+	_button(panel,"Jogar online • conta",_account_page)
+	_button(panel,"Sessão de convidado / chave",_live_page)
+
+func _enter_cloud() -> void:
+	if live_busy:
+		return
+	if live.token.is_empty():
+		_account_page()
+		account_status.text = "Autentique-se ou crie uma sessão antes de jogar online."
+		return
+	live_busy = true
+	var data: Dictionary = await live.refresh()
+	live_busy = false
+	if not data.get("ok",false):
+		_account_page()
+		account_status.text = "Falha: " + str(data.get("error","unknown"))
+		return
+	cloud_result = {}
+	cloud_message = "Perfil sincronizado."
+	_cloud_page("campaign")
+
+func _cloud_page(tab: String = "campaign") -> void:
+	cloud_tab = tab
+	_screen("cloud","ONLINE • " + {"campaign":"Campanha","heroes":"Heróis","summon":"Invocação","team":"Formação","missions":"Missões","history":"Histórico"}.get(tab,"Jornada"))
+	var remote: Dictionary = live.snapshot
+	var menu := HBoxContainer.new()
+	body.add_child(menu)
+	for pair in [["campaign","Campanha"],["heroes","Heróis"],["summon","Invocar"],["team","Formação"],["missions","Missões"],["history","Histórico"]]:
+		var b := _button(menu,pair[1],_cloud_page.bind(pair[0]))
+		if tab == pair[0]:
+			_accent(b,PremiumUI.GOLD)
+	var controls := HBoxContainer.new()
+	body.add_child(controls)
+	_button(controls,"Sincronizar",_cloud_refresh).disabled = live_busy
+	_button(controls,"Repetir pendência",_cloud_retry).disabled = live_busy or live.pending_key.is_empty()
+	_button(controls,"Conta",_account_page)
+	_button(controls,"Offline",_home)
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	body.add_child(scroll)
+	var panel := _panel(scroll)
+	var status := _label(panel,cloud_message,14)
+	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	if remote.is_empty():
+		_label(panel,"Sem perfil remoto. Entre na sua conta.",20)
+		return
+	var heroes: Dictionary = remote.get("heroes",{})
+	match tab:
+		"campaign":
+			var stage: int = clampi(int(remote.get("stage",1)),1,12)
+			backdrop.texture = Art.background(stage)
+			_label(panel,"Campanha • %d/12 concluídas" % int(remote.get("cleared",0)),22)
+			cloud_stage = OptionButton.new()
+			panel.add_child(cloud_stage)
+			for i in range(1,13):
+				cloud_stage.add_item("Fase %02d" % i,i)
+				cloud_stage.set_item_disabled(i-1,i>stage)
+			cloud_stage.select(stage-1)
+			_button(panel,"Batalhar no servidor",_cloud_battle).disabled = _cloud_blocked()
+			_label(panel,"O servidor resolve o combate e confirma a recompensa. O relatório abaixo é o resultado real, não uma simulação local.",14).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			if cloud_result.has("history"):
+				_label(panel,str(cloud_result.get("outcome","")) + " | " + str(cloud_result.get("reward","")),22)
+				var log := _label(panel,"\n".join(PackedStringArray(cloud_result["history"])),14)
+				log.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		"heroes":
+			var ids := heroes.keys()
+			ids.sort_custom(func(a,b): return int(a)<int(b))
+			for key in ids:
+				var id: int = int(key)
+				if id < 0 or id >= Roster.HEROES.size():
+					continue
+				var h: Dictionary = heroes[key]
+				var row := HBoxContainer.new()
+				panel.add_child(row)
+				var pic := TextureRect.new()
+				pic.texture = Art.thumbnail(Roster.HEROES[id][0])
+				pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+				pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+				pic.custom_minimum_size = Vector2(64,64)
+				row.add_child(pic)
+				var label := _label(row,"%s • %s\nNv %d | Equip %d | Rank %d | Fragmentos %d" % [Roster.HEROES[id][1],Roster.RARITY[id],int(h["level"]),int(h["gear"]),int(h["rank"]),int(h["shards"])],14)
+				label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				for kind in [["level","Nível"],["gear","Equip."],["rank","Rank"]]:
+					_button(row,kind[1],_cloud_action.bind({"op":"upgrade","id":id,"kind":kind[0]})).disabled = _cloud_blocked()
+				var relic := OptionButton.new()
+				row.add_child(relic)
+				relic.add_item("Sem relíquia")
+				for i in range(Progression.RELICS.size()):
+					relic.add_item(Progression.RELICS[i][0])
+					relic.set_item_disabled(i+1,int(remote.get("cleared",0))<int(Progression.RELICS[i][5]))
+				relic.select(clampi(int(remote.get("equipped",{}).get(str(id),-1))+1,0,Progression.RELICS.size()))
+				relic.disabled = _cloud_blocked()
+				relic.item_selected.connect(func(index: int): _cloud_action({"op":"equip","id":id,"relic":index-1}))
+		"summon":
+			_label(panel,"Portal celestial • 100 cristais",22)
+			_feature(panel,"astra",PremiumUI.GOLD,100,true)
+			_label(panel,"SSR 5% • SR 25% • R 70% • garantia SSR em até 30 invocações | Pity %d/30" % int(remote.get("pity",0)),14).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			_button(panel,"Invocar 1 vez",_cloud_action.bind({"op":"summon"})).disabled = _cloud_blocked() or int(remote.get("gems",0))<100
+			if cloud_result.has("id"):
+				var id: int = int(cloud_result["id"])
+				if id >= 0 and id < Roster.HEROES.size():
+					_label(panel,"%s • %s%s" % [Roster.HEROES[id][1],str(cloud_result.get("rarity",""))," • fragmento" if cloud_result.get("duplicate",false) else ""],22)
+		"team":
+			_label(panel,"Quatro heróis distintos • frente e retaguarda",20)
+			cloud_picks.clear()
+			var team: Array = remote.get("team",[])
+			for slot in range(4):
+				var pick := OptionButton.new()
+				panel.add_child(pick)
+				for key in heroes.keys():
+					var id: int = int(key)
+					if id >= 0 and id < Roster.HEROES.size():
+						pick.add_item(Roster.HEROES[id][1],id)
+						if slot < team.size() and id == int(team[slot]):
+							pick.select(pick.item_count-1)
+				cloud_picks.append(pick)
+			_button(panel,"Salvar formação online",_cloud_formation).disabled = _cloud_blocked()
+		"missions":
+			_label(panel,"Missões diárias • UTC do servidor",20)
+			var counts: Dictionary = remote.get("daily_counts",{})
+			var claimed: Array = remote.get("daily_claimed",[])
+			for i in range(Progression.DAILY.size()):
+				var mission: Array = Progression.DAILY[i]
+				var count: int = int(counts.get(mission[0],0))
+				_button(panel,"%s • %d/%d%s" % [mission[1],count,mission[2]," • resgatado" if i in claimed else " • resgatar"],_cloud_action.bind({"op":"claim_daily","index":i,"day":int(remote.get("daily_day",0))})).disabled = _cloud_blocked() or i in claimed or count<int(mission[2])
+			_label(panel,"Conquistas",20)
+			var awards: Array = remote.get("achievements",[])
+			for i in range(Progression.ACHIEVEMENTS.size()):
+				var task: Array = Progression.ACHIEVEMENTS[i]
+				var progress: int = heroes.size() if i == 3 else int(remote.get("cleared",0))
+				_button(panel,"%s • %d/%d%s" % [task[1],progress,task[2]," • resgatado" if i in awards else " • resgatar"],_cloud_action.bind({"op":"claim_achievement","index":i})).disabled = _cloud_blocked() or i in awards or progress<int(task[2])
+		"history":
+			_label(panel,"Últimas batalhas remotas",22)
+			for record in remote.get("records",[]):
+				_label(panel,"Fase %d | %s | %d turnos" % [int(record["stage"]),str(record["result"]),int(record["turns"])],16)
+	note.text = "ONLINE • revisão %d | servidor autoritativo" % live.revision
+
+func _cloud_blocked() -> bool:
+	return live_busy or not live.pending_key.is_empty() or live.revision < 0
+
+func _cloud_battle() -> void:
+	if is_instance_valid(cloud_stage):
+		_cloud_action({"op":"battle","stage":cloud_stage.get_selected_id()})
+
+func _cloud_formation() -> void:
+	var ids: Array[int] = []
+	for pick in cloud_picks:
+		ids.append(pick.get_selected_id())
+	_cloud_action({"op":"formation","ids":ids})
+
+func _cloud_action(inputs: Dictionary) -> void:
+	if _cloud_blocked() or page != "cloud":
+		return
+	live_busy = true
+	note.text = "Processando no servidor..."
+	var data: Dictionary = await live.action(inputs)
+	live_busy = false
+	_cloud_finish(data)
+
+func _cloud_retry() -> void:
+	if live_busy or page != "cloud":
+		return
+	live_busy = true
+	var data: Dictionary = await live.retry_pending()
+	live_busy = false
+	_cloud_finish(data)
+
+func _cloud_refresh() -> void:
+	if live_busy or page != "cloud":
+		return
+	live_busy = true
+	var data: Dictionary = await live.refresh()
+	live_busy = false
+	cloud_message = "Perfil sincronizado." if data.get("ok",false) else "Falha: " + str(data.get("error","unknown"))
+	if page == "cloud":
+		_cloud_page(cloud_tab)
+
+func _cloud_finish(data: Dictionary) -> void:
+	if data.get("ok",false):
+		cloud_result = data.get("result",{})
+		cloud_message = "Operação confirmada pelo servidor."
+	else:
+		cloud_message = "Falha: " + str(data.get("error","unknown"))
+		if data.get("uncertain",false):
+			cloud_message += " | Repita a pendência com a mesma chave."
+		elif data.get("error","") == "revision_conflict":
+			cloud_message += " | Sincronize antes de escolher uma nova ação."
+	if page == "cloud":
+		_cloud_page(cloud_tab)
 
 func _diagnostics_page() -> void:
 	_screen("diagnostics","Desempenho")
