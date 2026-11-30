@@ -41,3 +41,6 @@ Existing authority instances require an explicit operator upgrade before restart
 
 ## v0.0.36
 Stop the authority stack and back up before upgrading to operations schema 2. New consumer and Grafana credentials; native pg/Redis driver target. See [upgrade instructions](../docs/NATIVE_PERSISTENCE.md). SQLite schema 6 unchanged.
+
+## v0.0.39
+Use a new astral-beta project and explicit beta_admin.py init; lab mode refuses a beta-initialized database. See [closed beta procedures](../docs/CLOSED_BETA.md).

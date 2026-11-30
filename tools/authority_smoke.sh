@@ -186,6 +186,25 @@ compose up -d --wait dispatcher consumer
 compose run --no-deps --rm -T tools python server/authority/check_operations.py recovery
 compose up -d --wait grafana
 curl -fsS http://127.0.0.1:3002/api/health
+# The synthetic fixture may be converted to beta ONLY after ordinary lab tests.
+# Never initialize beta on the user's persistent authority database.
+compose stop gateway api-a api-b worker
+beta() { compose -f compose.authority.beta.yaml "$@"; }
+beta run --no-deps --rm -T tools python server/authority/beta_admin.py init
+beta run --no-deps --rm -T tools python server/authority/beta_admin.py init
+# No fallback to open lab access against an initialized beta database.
+if compose run --no-deps --rm -T -e PGUSER=astral_runtime -e PGPASSWORD="$AUTHORITY_RUNTIME_PASSWORD" tools node server/server.mjs > "$scratch/beta-lab.stdout" 2> "$scratch/beta-lab.stderr"; then
+  echo "Open lab started against closed-beta database" >&2; exit 1
+fi
+grep -q beta_channel_database_mismatch "$scratch/beta-lab.stderr"
+beta up -d --wait --wait-timeout 180 api-a api-b gateway
+for i in $(seq 1 30); do
+  if curl -fsS http://127.0.0.1:8794/health >/dev/null; then break; fi
+  sleep 1
+done
+curl -fsS http://127.0.0.1:8794/health
+node tools/beta_http_test.mjs
+beta run --no-deps --rm -T -e PGUSER=astral_runtime -e PGPASSWORD="$AUTHORITY_RUNTIME_PASSWORD" tools python server/authority/check_beta_privileges.py
 # Exercise a real restore in a different disposable database, with all workers
 # stopped for this test. Do not overwrite the active database.
 compose stop worker api-a api-b dispatcher observer consumer

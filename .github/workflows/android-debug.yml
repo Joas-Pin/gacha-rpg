@@ -168,7 +168,7 @@ jobs:
           grep -q "versionName='0.0.39'" /tmp/apk-badging.txt
           grep -q "package: name='tech.manjo.astral'" /tmp/apk-badging.txt
           python3 tools/release_manifest.py build/android android-debug
-      - name: Re-sign explicitly requested beta APK
+      - name: Export signed release-mode beta APK
         if: github.event_name == 'workflow_dispatch' && inputs.persistent_beta && github.ref == 'refs/heads/main'
         shell: bash
         env:
@@ -176,9 +176,18 @@ jobs:
           BETA_KEY_ALIAS: ${{ secrets.ASTRAL_BETA_KEY_ALIAS }}
         run: |
           set -euo pipefail
-          signer="$ANDROID_HOME/build-tools/34.0.0/apksigner"
-          "$signer" sign --ks "$RUNNER_TEMP/astral-beta.keystore" --ks-key-alias "$BETA_KEY_ALIAS" --ks-pass env:BETA_KEYSTORE_PASSWORD --key-pass env:BETA_KEYSTORE_PASSWORD --out build/android/astral-beta.apk build/android/astral-debug.apk
-          "$signer" verify --print-certs build/android/astral-beta.apk
+          export GODOT_ANDROID_KEYSTORE_RELEASE_PATH="$RUNNER_TEMP/astral-beta.keystore"
+          export GODOT_ANDROID_KEYSTORE_RELEASE_USER="$BETA_KEY_ALIAS"
+          export GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD="$BETA_KEYSTORE_PASSWORD"
+          godot --headless --path game --export-release Android "$PWD/build/android/astral-beta.apk" 2>&1 | tee /tmp/android-beta-export.log
+          if grep -E "SCRIPT ERROR|Parse Error|ERROR:" /tmp/android-beta-export.log; then exit 1; fi
+          test -s build/android/astral-beta.apk
+          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --print-certs build/android/astral-beta.apk
+          "$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging build/android/astral-beta.apk > /tmp/beta-badging.txt
+          grep -q "versionCode='39'" /tmp/beta-badging.txt
+          grep -q "versionName='0.0.39'" /tmp/beta-badging.txt
+          grep -q "package: name='tech.manjo.astral'" /tmp/beta-badging.txt
+          if grep -q '^application-debuggable' /tmp/beta-badging.txt; then exit 1; fi
           python3 tools/release_manifest.py build/android android-beta
       - name: Reject beta signing outside main
         if: github.event_name == 'workflow_dispatch' && inputs.persistent_beta && github.ref != 'refs/heads/main'

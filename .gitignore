@@ -25,3 +25,7 @@ release-evidence/
 infra/private-tls/
 server/native/node_modules/
 release-evidence/
+
+.env.beta
+.env.beta.*
+!.env.beta.example

@@ -9,7 +9,7 @@ export function routeLabel(url){
  const path=String(url||'').split('?')[0];
  if(path.startsWith('/v1/jobs/'))return '/v1/jobs/:id';
  if(path.startsWith('/v1/account/'))return '/v1/account/*';
- return ['/health','/ready','/metrics','/v1/jobs','/v1/catalog','/v1/live','/v1/social','/v1/profile','/v1/action','/v1/session','/v1/session/refresh','/v1/logout'].includes(path)?path:'other';
+ return ['/health','/ready','/metrics','/v1/jobs','/v1/catalog','/v1/live','/v1/social','/v1/profile','/v1/action','/v1/session','/v1/session/refresh','/v1/logout','/v1/beta/status','/v1/beta/feedback','/v1/beta/privacy'].includes(path)?path:'other';
 }
 const attr=(key,value)=>({key,value:typeof value==='number'?{intValue:String(value)}:{stringValue:value}});
 export function createTracer({enabled=false,sample=0.1,send=payload=>fetch('http://otel:4318/v1/traces',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload),signal:AbortSignal.timeout(2000)}),capacity=256,batch=32,service='astral-api',instance=hex(8)}={}){
