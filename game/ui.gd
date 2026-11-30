@@ -2099,7 +2099,7 @@ func _cloud_social(panel: Container,remote: Dictionary) -> void:
 				_button(panel,"Rever última partida",_start_cloud_replay)
 			for match_row in arena.get("matches",[]):
 				var delta: int = int(match_row["delta"]) * (1 if match_row["side"]=="attack" else -1)
-				_label(panel,"%s • %s • %+d pontos" % [match_row["opponent"],"Ataque" if match_row["side"]=="attack" else "Defesa",delta],14)
+				_label(panel,"%s • %s • %s • %d pontos" % [match_row["opponent"],"Ataque" if match_row["side"]=="attack" else "Defesa",match_row["outcome"],delta],14)
 		"rank":
 			_label(panel,"Classificação da arena • "+str(state["season"]),20)
 			var position: int = 1

@@ -109,7 +109,7 @@ jobs:
           python3 tools/generate_audio.py
           godot --headless --path game --editor --import
       - name: Exercise real HTTP API and Godot rules
-        run: node --test server/server.test.mjs server/identity.test.mjs server/progression.test.mjs server/replay.test.mjs server/live.test.mjs
+        run: node --test server/server.test.mjs server/identity.test.mjs server/progression.test.mjs server/replay.test.mjs server/live.test.mjs server/social.test.mjs
       - name: Godot client HTTP integration
         shell: bash
         run: |

@@ -27,6 +27,16 @@ func _run() -> void:
 	invalid = parsed.duplicate(true)
 	invalid["version"] = 99
 	check(not Replay.valid_wave(invalid),"Reject unknown version")
+	var pvp = Battle.new()
+	var allies: Array = sim.units.slice(0,4)
+	# Build fresh heroes (not final combat state).
+	var fresh = Battle.new()
+	fresh.reset([0,1,2,3],[8,8,8,8],1,[2,2,2,2],[0,0,0,0],42)
+	allies = fresh.units.slice(0,4)
+	check(pvp.reset_pvp(allies,allies,99),"Arena initializes both sides")
+	check(pvp.units[0]["hp"]==pvp.units[4]["hp"] and pvp.units[0]["atk"]==pvp.units[4]["atk"],"Symmetric arena attributes")
+	var arena_wave: Dictionary = Replay.record(pvp,"arena",1,1)
+	check(Replay.valid_bundle([JSON.parse_string(JSON.stringify(arena_wave))]),"Arena wire replay")
 	var scene = load("res://main.tscn").instantiate()
 	scene.save_path = "user://replay-test.cfg"
 	scene.muted = true
