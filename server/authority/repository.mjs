@@ -1,95 +1,127 @@
-import { Worker,MessageChannel,receiveMessageOnPort } from 'node:worker_threads';
+import { AsyncLocalStorage } from 'node:async_hooks';
+import { createRequire } from 'node:module';
 import { digest } from '../store.mjs';
-import { CapacityError } from '../operations.mjs';
+import { CapacityError,boundedInt } from '../operations.mjs';
 const delay=ms=>new Promise(r=>setTimeout(r,ms));
-// Native Node PostgreSQL/Redis transport. Domain calls retain the synchronous
-// contract inside the bounded local gate; the driver owns a small async pool.
-// A pinned session is held until all advisory locks are released.
+const LIMIT=`
+local t=redis.call('TIME')
+local minute=math.floor(tonumber(t[1])/60)
+local key=KEYS[1]..':'..minute
+local n=tonumber(redis.call('GET',key) or '0')
+if n>=tonumber(ARGV[1]) then return 0 end
+redis.call('INCR',key)
+redis.call('EXPIRE',key,120)
+return 1
+`;
+// Lazy imports preserve the dependency-free local SQLite build.
 export class PostgresRepository {
- constructor(){
-  const {port1,port2}=new MessageChannel();
-  this.port=port1;this.signal=new SharedArrayBuffer(4);this.flag=new Int32Array(this.signal);
-  this.worker=new Worker(new URL('./native_worker.mjs',import.meta.url),{workerData:{port:port2,signal:this.signal},transferList:[port2]});
-  this.worker.on('error',()=>{process.exit(1);});
-  this.worker.on('exit',()=>{if(!this.closed)process.exit(1);});
-  this.query('SELECT 1');
+ isAsync=true;
+ context=new AsyncLocalStorage();
+ constructor({pool,createClient}){
+  this.pool=pool;this.createClient=createClient;this.cache=null;this.connecting=null;
+  this.pool.on('error',()=>{}); // pool discards idle broken sockets
  }
- call(request){
+ static async open(){
+  const require=createRequire('/opt/astral-native/package.json');
+  const {Pool,types}=require('pg'),{createClient}=require('redis');
+  types.setTypeParser(20,v=>{const n=Number(v);if(!Number.isSafeInteger(n))throw Error('integer_out_of_range');return n;});
+  const db=new PostgresRepository({pool:new Pool({max:boundedInt(process.env.ASTRAL_PG_POOL,4,2,8),connectionTimeoutMillis:3000,idleTimeoutMillis:30000,statement_timeout:5000,lock_timeout:3000,options:'-c search_path=astral_data,public'}),createClient});
+  try{
+   if((await db.query('SELECT current_database() AS name')).rows[0].name!=='astral_authority')throw Error('authority_database_required');
+   if(!(await db.query('SELECT 1 FROM astral_authority.control WHERE singleton=1')).rows.length)throw Error('authority_not_activated');
+   if(!(await db.query('SELECT 1 FROM astral_authority.ops_version WHERE singleton=1 AND version=2')).rows.length)throw Error('authority_upgrade_required');
+   return db;
+  }catch(err){await db.close();throw err;}
+ }
+ async query(sql,args=[]){
   if(this.closed)throw Error('repository_closed');
-  Atomics.store(this.flag,0,0);this.port.postMessage(request);
-  if(Atomics.wait(this.flag,0,0,12000)==='timed-out')process.exit(1);
-  let message=receiveMessageOnPort(this.port);
-  // Notification is sent after postMessage; tolerate brief delivery latency.
-  for(let i=0;!message&&i<100;i++){Atomics.wait(this.flag,0,1,1);message=receiveMessageOnPort(this.port);}
-  if(!message||message.message.fatal)process.exit(1);
-  const result=message.message;
-  if(!result.ok){const e=new Error('repository_failure');e.code=result.sqlstate;throw e;}
-  return result.value;
+  const scope=this.context.getStore();
+  if(scope&&(!scope.active||scope.broken))throw Error('authority_session_lost');
+  const result=await (scope?.client||this.pool).query(sql,args);
+  return {rows:result.rows,changes:Math.max(0,result.rowCount||0)};
  }
- query(sql,args=[]){return this.call({kind:'query',sql,args});}
- async queryAsync(sql,args=[]){return this.callAsync({kind:'query',sql,args});}
- async pingCacheAsync(){try{return await this.callAsync({kind:'ping'});}catch{return false;}}
+ queryAsync(sql,args=[]){return this.query(sql,args);}
  prepare(statement){
   let sql=statement==='PRAGMA user_version'?'SELECT 6 AS user_version':statement;
-  // Explicit portability adaptations of the existing finite SQL vocabulary.
   sql=sql.replaceAll('rowid','receipt_order').replace('instr(lower(p.nickname),lower(?))','strpos(lower(p.nickname),lower(?::text))')
    .replace('WHERE nickname=? AND player_id<>?','WHERE lower(nickname)=lower(?::text) AND player_id<>?')
    .replace('FROM guilds WHERE name=?','FROM guilds WHERE lower(name)=lower(?::text)');
-  // Preserve the old rowid result alias used by the receipt helper.
   sql=sql.replace('SELECT receipt_order,key,fingerprint','SELECT receipt_order AS rowid,key,fingerprint');
   let index=0;sql=sql.replace(/\?/g,()=>'$'+(++index));
-  return {get:(...args)=>this.query(sql,args).rows[0],all:(...args)=>this.query(sql,args).rows,run:(...args)=>this.query(sql,args)};
+  return {get:async(...args)=>(await this.query(sql,args)).rows[0],all:async(...args)=>(await this.query(sql,args)).rows,run:(...args)=>this.query(sql,args)};
  }
- exec(sql){return this.query(sql==='BEGIN IMMEDIATE'?'BEGIN':sql);}
- limit(scope,subject,limit){
-  try{return this.call({kind:'limit',scope,subject:digest(String(subject)),limit});}
+ exec(sql){
+  if(!this.context.getStore()?.active)throw Error('transaction_requires_session');
+  return this.query(sql==='BEGIN IMMEDIATE'?'BEGIN':sql);
+ }
+ invalidate(){const scope=this.context.getStore();if(scope)scope.broken=true;}
+ async withSession(fn){
+  if(this.closed||this.context.getStore())throw Error('invalid_authority_session');
+  let client;
+  try{client=await this.pool.connect();}catch{throw new CapacityError('authority_pool_unavailable');}
+  const scope={client,active:true,broken:false};
+  const failed=()=>{scope.broken=true;};
+  client.on('error',failed);
+  try{return await this.context.run(scope,fn);}
+  finally{
+   scope.active=false;
+   // Never return a connection with an open transaction or advisory lock.
+   // A broken or uncertain session is discarded rather than reconnected.
+   if(!scope.broken){
+    try{await client.query('ROLLBACK');await client.query('SELECT pg_advisory_unlock_all()');}
+    catch{scope.broken=true;}
+   }
+   client.removeListener('error',failed);client.release(scope.broken);
+  }
+ }
+ async exclusive(fn,{player=null,readOnly=false}={}){
+  if(readOnly&&player!==null)throw Error('invalid_lock_mode');
+  return this.withSession(async()=>{
+   const deadline=Date.now()+8000,shared=player!==null||readOnly;
+   const attempt=async(sql,args=[])=>{
+    while(!(await this.query(sql,args)).rows[0].locked){
+     if(Date.now()>=deadline)throw new CapacityError('authority_busy');
+     await delay(75);
+    }
+   };
+   await attempt('SELECT '+(shared?'pg_try_advisory_lock_shared':'pg_try_advisory_lock')+'(87234001) AS locked');
+   if(player!==null)await attempt('SELECT pg_try_advisory_lock(87236,hashtext($1)) AS locked',[player]);
+   if(readOnly)await this.exec('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');
+   const value=await fn();
+   if(readOnly)await this.exec('COMMIT');
+   return value;
+  });
+ }
+ async redisClient(){
+  if(this.closed)throw Error('repository_closed');
+  if(this.cache?.isReady)return this.cache;
+  if(this.connecting)return this.connecting;
+  this.connecting=(async()=>{
+   if(this.cache?.isOpen)await this.cache.disconnect().catch(()=>{});
+   const cache=this.createClient({socket:{host:process.env.REDIS_HOST||'redis',port:6379,connectTimeout:2000,reconnectStrategy:false},password:process.env.REDIS_PASSWORD,disableOfflineQueue:true});
+   this.cache=cache;cache.on('error',()=>{});
+   await cache.connect();return cache;
+  })();
+  try{return await this.connecting;}finally{this.connecting=null;}
+ }
+ async cacheCall(fn){
+  const cache=await this.redisClient();let timer;
+  try{return await Promise.race([fn(cache),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('redis_timeout')),2500);})]);}
+  catch(err){if(cache.isOpen)await cache.disconnect().catch(()=>{});throw err;}
+  finally{clearTimeout(timer);}
+ }
+ async limit(scope,subject,limit){
+  try{return Number(await this.cacheCall(cache=>cache.eval(LIMIT,{keys:['astral:api:'+scope+':'+digest(String(subject))],arguments:[String(limit)]})))===1;}
   catch{throw new CapacityError('rate_service_unavailable');}
  }
- pingCache(){try{return this.call({kind:'ping'});}catch{return false;}}
- async callAsync(request){
-  if(this.closed)throw Error('repository_closed');
-  Atomics.store(this.flag,0,0);this.port.postMessage(request);
-  const deadline=Date.now()+12000;
-  const wait=Atomics.waitAsync(this.flag,0,0,12000);
-  if((wait.async?await wait.value:wait.value)==='timed-out')process.exit(1);
-  let message;
-  while(!(message=receiveMessageOnPort(this.port))){
-   if(Date.now()>=deadline)process.exit(1);
-   await delay(1);
-  }
-  if(message.message.fatal)process.exit(1);
-  const result=message.message;
-  if(!result.ok){const e=new Error('repository_failure');e.code=result.sqlstate;throw e;}
-  return result.value;
- }
- async exclusive(fn,{player=null}={}){
-  const deadline=Date.now()+8000;
-  const shared=player!==null;
-  const globalLock=shared?'pg_try_advisory_lock_shared':'pg_try_advisory_lock';
-  const globalUnlock=shared?'pg_advisory_unlock_shared':'pg_advisory_unlock';
-  let global=false,personal=false;
-  await this.callAsync({kind:'pin'});
-  const attempt=async(sql,args=[])=>{
-   while(!(await this.callAsync({kind:'query',sql,args})).rows[0].locked){
-    if(Date.now()>=deadline)throw new CapacityError('authority_busy');
-    await delay(75);
-   }
-  };
-  try{
-   await attempt('SELECT '+globalLock+'(87234001) AS locked');global=true;
-   if(shared){await attempt('SELECT pg_try_advisory_lock(87236,hashtext($1)) AS locked',[player]);personal=true;}
-   return await fn();
-  }finally{
-   try{
-    if(personal&&!this.query('SELECT pg_advisory_unlock(87236,hashtext($1)) AS unlocked',[player]).rows[0].unlocked)process.exit(1);
-    if(global&&!this.query('SELECT '+globalUnlock+'(87234001) AS unlocked').rows[0].unlocked)process.exit(1);
-    await this.callAsync({kind:'unpin'});
-   }catch{process.exit(1);}
-  }
- }
+ async pingCacheAsync(){try{return await this.cacheCall(cache=>cache.ping())==='PONG';}catch{return false;}}
  close(){
-  if(this.closed)return;
-  try{this.call({kind:'close'});}
-  finally{this.closed=true;this.port.close();void this.worker.terminate();}
+  if(this.closing)return this.closing;
+  this.closed=true;
+  this.closing=(async()=>{
+   if(this.connecting)await this.connecting.catch(()=>{});
+   if(this.cache?.isOpen)await this.cache.disconnect().catch(()=>{});
+   await this.pool.end();
+  })();return this.closing;
  }
 }
