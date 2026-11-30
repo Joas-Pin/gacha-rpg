@@ -7,6 +7,7 @@ var spin: float = 0.8
 var elapsed: float = 0.0
 var duration: float = 0.55
 var boss_intro: bool = false
+var sigil_points: int = 6
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -39,6 +40,12 @@ func _draw() -> void:
 		draw_circle(center,radius*(0.78+float(j)*0.12),halo)
 	for ring in range(3):
 		draw_arc(center,radius*(0.70+ring*0.16+t*0.10),0.0,TAU,64,c,1.5,true)
+	if mode != "portal" and not boss_intro:
+		var vertices := PackedVector2Array()
+		for i in range(sigil_points+1):
+			var angle: float = TAU*float(i)/sigil_points+t*spin
+			vertices.append(center+Vector2.from_angle(angle)*radius*(0.82+0.25*t))
+		draw_polyline(vertices,Color(tint,0.44*envelope),2.0,true)
 	if boss_intro:
 		var edge: Color = Color(tint,0.55*envelope)
 		var bar_height: float = 16.0+12.0*envelope

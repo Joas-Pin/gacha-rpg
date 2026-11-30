@@ -5,6 +5,8 @@ const Roster = preload("res://roster.gd")
 const Battle = preload("res://battle.gd")
 const Rig = preload("res://astra_rig.gd")
 const Cutout = preload("res://hero_cutout_rig.gd")
+const Joint = preload("res://joint_pilot.gd")
+const Motion = preload("res://character_motion.gd")
 var failures: int = 0
 
 func _initialize() -> void:
@@ -78,6 +80,25 @@ func _run() -> void:
 			rig.rest()
 			check(is_zero_approx(rig.cloth_angle) and is_zero_approx(rig.blade_angle),"Cutout rest")
 			rig.queue_free()
+	check(Motion.PROFILES.size() == Roster.HEROES.size(),"Individual motion coverage")
+	for hero in Roster.HEROES:
+		check(Motion.PROFILES.has(hero[0]),"Individual motion ID")
+	if OS.get_environment("ASTRAL_PREMIUM_ART") == "1":
+		check(Art.splash("aurel").get_size() == Vector2(1024,1024),"Independent premium splash")
+		for id in ["kael","rune"]:
+			check(Joint.available(id),"Joint pilot available")
+			var joint := Joint.new()
+			joint.hero_id = id
+			root.add_child(joint)
+			joint.size = Vector2(200,200)
+			joint.pose(1.0)
+			check(is_instance_valid(joint.joint) and joint.angle > 0.0,"Independent joint rotation")
+			joint.rest()
+			check(is_zero_approx(joint.angle),"Joint reset")
+			var data: Array = Joint.DATA[id]
+			var rect: Rect2 = data[1]
+			check(joint.joint.texture.get_size() == rect.size,"Cropped moving texture")
+			joint.queue_free()
 	var s = Sound.new()
 	root.add_child(s)
 	await process_frame
