@@ -16,7 +16,12 @@ with connect() as conn:
     assert table("astral_data.accounts","SELECT") == (role=="astral_runtime")
     assert table("astral_authority.deliveries","INSERT") == (role=="astral_dispatcher")
     assert table("astral_authority.consumed_events","INSERT") == (role=="astral_consumer")
+    if role=="astral_runtime":
+        assert not table("astral_authority.deliveries","SELECT")
+        assert not conn.execute("SELECT has_column_privilege(current_user,'astral_authority.deliveries','event_id','SELECT')").fetchone()[0]
     if role=="astral_observer":
+        assert conn.execute("SELECT has_column_privilege(current_user,'astral_authority.deliveries','event_id','SELECT')").fetchone()[0]
+        assert not table("astral_data.receipts","SELECT")
         assert not conn.execute("SELECT has_column_privilege(current_user,'astral_authority.commands','session_hash','SELECT')").fetchone()[0]
         assert conn.execute("SELECT has_column_privilege(current_user,'astral_authority.commands','status','SELECT')").fetchone()[0]
 print("Privilege boundaries verified:",role)
