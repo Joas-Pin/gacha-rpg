@@ -35,6 +35,31 @@ func clear_session() -> void:
 	pending_key = ""
 	pending_body.clear()
 
+# JSON numbers arrive as floats in Godot 4.4. Normalize discrete ID lists
+# before Array.has()/in checks; keep JSON dictionary keys as strings.
+static func normalize_profile(raw: Dictionary) -> Dictionary:
+	var normalized: Dictionary = raw.duplicate(true)
+	var limits: Dictionary = {"team":13,"daily_claimed":2,"achievements":3}
+	for field in limits:
+		if not raw.has(field):
+			continue # Older server receipts lack the progression fields.
+		var values: Variant = raw[field]
+		if not values is Array:
+			return {}
+		var ids: Array[int] = []
+		for value in values:
+			if not (value is int or value is float):
+				return {}
+			var number: float = float(value)
+			if not is_finite(number) or number < 0.0 or number > float(limits[field]) or number != floorf(number):
+				return {}
+			var id: int = int(number)
+			if ids.has(id):
+				return {}
+			ids.append(id)
+		normalized[field] = ids
+	return normalized
+
 func send(path: String, method: int = HTTPClient.METHOD_GET, body: Dictionary = {}, key: String = "") -> Dictionary:
 	if not valid_endpoint(endpoint) or request == null:
 		return {"ok":false,"error":"invalid_endpoint"}
@@ -60,6 +85,10 @@ func send(path: String, method: int = HTTPClient.METHOD_GET, body: Dictionary = 
 	if data.get("ok",false) and data.has("profile") and data.has("revision"):
 		if not data["profile"] is Dictionary:
 			return {"ok":false,"error":"invalid_profile","uncertain":true}
+		var normalized: Dictionary = normalize_profile(data["profile"])
+		if normalized.is_empty():
+			return {"ok":false,"error":"invalid_profile","uncertain":true}
+		data["profile"] = normalized
 		var incoming_player: String = str(data.get("player_id",""))
 		if not incoming_player.is_empty() and incoming_player != player_id:
 			revision = -1
