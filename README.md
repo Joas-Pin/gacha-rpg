@@ -30,3 +30,5 @@ Veja [Beta readiness](docs/BETA_READINESS.md) para escopo, histórico e critéri
 [Persistência nativa e critérios de publicação](docs/NATIVE_PERSISTENCE.md): transporte Node PostgreSQL/Redis, locks PvE por jogador, consumer, reconciliação, Grafana e gates de evidência.
 
 [Persistência assíncrona e segurança](docs/ASYNC_PERSISTENCE.md): pool nativo, transações assíncronas, leitura concorrente com snapshot, TLS privado e evidências da cadeia de dependências.
+
+[Observabilidade, resiliência e supply chain](docs/PRODUCTION_OBSERVABILITY.md): circuit breakers, métricas de pool, OTLP privado, SLOs, testes de indisponibilidade e entradas imutáveis de build.
