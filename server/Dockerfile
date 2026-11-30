@@ -20,7 +20,7 @@ FROM runtime AS scale-tools
 USER root
 RUN apt-get update && apt-get install -y --no-install-recommends python3 python3-venv && rm -rf /var/lib/apt/lists/* \
     && python3 -m venv /opt/astral-scale \
-    && /opt/astral-scale/bin/pip install --no-cache-dir -r /app/server/scale/requirements.txt
+    && if [ -f /app/server/scale/requirements.lock ]; then /opt/astral-scale/bin/pip install --no-cache-dir --only-binary=:all: --require-hashes -r /app/server/scale/requirements.lock; else /opt/astral-scale/bin/pip install --no-cache-dir -r /app/server/scale/requirements.txt; fi
 ENV PATH=/opt/astral-scale/bin:$PATH PYTHONDONTWRITEBYTECODE=1
 USER node
 HEALTHCHECK NONE
@@ -29,9 +29,7 @@ CMD ["python","server/scale/jobs.py","worker"]
 FROM scale-tools AS authority-tools
 USER root
 COPY server/native/package*.json /opt/astral-native/
-# CI generates a reviewable candidate until a transitive lock is committed.
-# A private lab can still build without it; the release gate rejects that case.
-RUN chmod 0644 /opt/astral-native/package*.json && if [ -f /opt/astral-native/package-lock.json ]; then npm ci --prefix /opt/astral-native --omit=dev --ignore-scripts --no-audit --no-fund; else npm install --prefix /opt/astral-native --omit=dev --ignore-scripts --no-audit --no-fund; fi && npm cache clean --force
+RUN chmod 0644 /opt/astral-native/package*.json && npm ci --prefix /opt/astral-native --omit=dev --ignore-scripts --no-audit --no-fund && npm cache clean --force
 USER node
 
 FROM runtime AS default
