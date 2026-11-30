@@ -23,7 +23,7 @@ test('authoritative API: persistence, revision, replay and isolation',{timeout:1
   const action=(token,revision,body,key='test-action-key-'+(++seq))=>call('/v1/action',{token,body:{...body,revision},key});
   try{
     await start();
-    assert.equal((await call('/health')).data.schema,3);
+    assert.equal((await call('/health')).data.schema,4);
     assert.equal((await call('/v1/catalog')).data.banners[0].pity,30);
     assert.equal((await call('/v1/profile')).status,401);
     assert.equal((await call('/health',{origin:'https://untrusted.invalid'})).status,403);

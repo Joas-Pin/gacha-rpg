@@ -31,11 +31,12 @@ export function openStore(path) {
       PRAGMA user_version=3;`);
   });
   if (version < 4) transaction(db,()=>{
-    db.exec(`CREATE TABLE social_profiles(player_id TEXT PRIMARY KEY REFERENCES players(id), nickname TEXT NOT NULL COLLATE NOCASE UNIQUE, cleared INTEGER NOT NULL DEFAULT 0, tower INTEGER NOT NULL DEFAULT 0, defense TEXT);
+    db.exec(`CREATE TABLE social_profiles(player_id TEXT PRIMARY KEY REFERENCES players(id), nickname TEXT NOT NULL COLLATE NOCASE UNIQUE, cleared INTEGER NOT NULL DEFAULT 0, tower INTEGER NOT NULL DEFAULT 0, defense TEXT, visible INTEGER NOT NULL DEFAULT 1);
       CREATE TABLE friends(sender TEXT NOT NULL REFERENCES social_profiles(player_id),recipient TEXT NOT NULL REFERENCES social_profiles(player_id), accepted INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(sender,recipient),CHECK(sender<>recipient));
       CREATE TABLE guilds(id TEXT PRIMARY KEY,name TEXT NOT NULL COLLATE NOCASE UNIQUE,points INTEGER NOT NULL DEFAULT 0);
       CREATE TABLE guild_members(player_id TEXT PRIMARY KEY REFERENCES social_profiles(player_id),guild_id TEXT NOT NULL REFERENCES guilds(id),role TEXT NOT NULL CHECK(role IN ('leader','officer','member')),contributed INTEGER NOT NULL DEFAULT 0,last_day INTEGER NOT NULL DEFAULT -1);
       CREATE TABLE guild_requests(player_id TEXT PRIMARY KEY REFERENCES social_profiles(player_id),guild_id TEXT NOT NULL REFERENCES guilds(id));
+      CREATE TABLE guild_daily(player_id TEXT NOT NULL REFERENCES social_profiles(player_id),day INTEGER NOT NULL,PRIMARY KEY(player_id,day));
       CREATE TABLE arena_ratings(season TEXT NOT NULL,player_id TEXT NOT NULL REFERENCES social_profiles(player_id),rating INTEGER NOT NULL DEFAULT 1000,wins INTEGER NOT NULL DEFAULT 0,losses INTEGER NOT NULL DEFAULT 0,draws INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(season,player_id));
       CREATE TABLE arena_matches(id TEXT PRIMARY KEY,season TEXT NOT NULL,day INTEGER NOT NULL,attacker TEXT NOT NULL REFERENCES social_profiles(player_id),defender TEXT NOT NULL REFERENCES social_profiles(player_id),outcome TEXT NOT NULL,delta INTEGER NOT NULL,created INTEGER NOT NULL,UNIQUE(day,attacker,defender));
       CREATE INDEX arena_attacker_day ON arena_matches(attacker,day);
