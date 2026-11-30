@@ -97,6 +97,7 @@ curl -fsS http://127.0.0.1:8792/health
 # Exercise the actual loopback-only TLS ingress and ensure the old plaintext
 # port disappears. Trust the ephemeral fixture CA explicitly; never use -k.
 mkdir -p "$scratch/tls"
+chmod 755 "$scratch/tls"
 openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj '/CN=localhost' -addext 'subjectAltName=DNS:localhost,IP:127.0.0.1' -keyout "$scratch/tls/privkey.pem" -out "$scratch/tls/fullchain.pem" >/dev/null 2>&1
 chmod 644 "$scratch/tls/fullchain.pem"
 sudo chown 101:101 "$scratch/tls/privkey.pem"
