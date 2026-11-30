@@ -94,6 +94,32 @@ for i in $(seq 1 30); do
   sleep 1
 done
 curl -fsS http://127.0.0.1:8792/health
+# Exercise the actual loopback-only TLS ingress and ensure the old plaintext
+# port disappears. Trust the ephemeral fixture CA explicitly; never use -k.
+mkdir -p "$scratch/tls"
+openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj '/CN=localhost' -addext 'subjectAltName=DNS:localhost,IP:127.0.0.1' -keyout "$scratch/tls/privkey.pem" -out "$scratch/tls/fullchain.pem" >/dev/null 2>&1
+chmod 644 "$scratch/tls/fullchain.pem"
+sudo chown 101:101 "$scratch/tls/privkey.pem"
+sudo chmod 640 "$scratch/tls/privkey.pem"
+export ASTRAL_TLS_DIR="$scratch/tls"
+compose -f compose.authority.tls.yaml config --format json | node -e 'let s="";process.stdin.on("data",x=>s+=x);process.stdin.on("end",()=>{const p=JSON.parse(s).services.gateway.ports;if(p.length!==1||p[0].host_ip!=="127.0.0.1"||String(p[0].published)!=="8793"||Number(p[0].target)!==8443)process.exit(1)})'
+compose -f compose.authority.tls.yaml up -d --force-recreate --no-deps gateway
+for i in $(seq 1 20); do
+  if curl -fsS --cacert "$scratch/tls/fullchain.pem" https://127.0.0.1:8793/health >/dev/null; then break; fi
+  sleep 1
+done
+curl -fsS --cacert "$scratch/tls/fullchain.pem" -D "$scratch/tls-headers" https://127.0.0.1:8793/health
+grep -qi '^Strict-Transport-Security:' "$scratch/tls-headers"
+test "$(curl -sS --cacert "$scratch/tls/fullchain.pem" -o /dev/null -w '%{http_code}' https://127.0.0.1:8793/metrics)" = 404
+test "$(curl -sS --cacert "$scratch/tls/fullchain.pem" -o /dev/null -w '%{http_code}' https://127.0.0.1:8793/ready)" = 404
+if curl -fsS --max-time 3 http://127.0.0.1:8792/health; then echo 'Plaintext port remains exposed' >&2; exit 1; fi
+if curl -fsS --max-time 3 https://127.0.0.1:8793/health; then echo 'Untrusted TLS certificate accepted' >&2; exit 1; fi
+compose up -d --force-recreate --no-deps gateway
+for i in $(seq 1 20); do
+  if curl -fsS http://127.0.0.1:8792/health >/dev/null; then break; fi
+  sleep 1
+done
+curl -fsS http://127.0.0.1:8792/health
 ASTRAL_LOAD_PLAYERS=2 ASTRAL_LOAD_BATTLES=2 node tools/authority_benchmark.mjs
 compose run --no-deps --rm -T tools python server/authority/check_operations.py
 # Recover a lost stream in the isolated fixture (never FLUSHDB).
