@@ -1,0 +1,35 @@
+groups:
+  - name: astral-authority-slo
+    rules:
+      # Provisional 99.5% availability target over a rolling 30 days.
+      # 429, aborted requests and 5xx are bad; no traffic produces NaN.
+      - record: astral:api_availability:ratio30d
+        expr: sum(increase(astral_api_sli_requests_total{job="authority-api",outcome="good"}[30d])) / sum(increase(astral_api_sli_requests_total{job="authority-api"}[30d]))
+      - record: astral:api_error_budget_remaining:ratio30d
+        expr: 1 - (1 - astral:api_availability:ratio30d) / 0.005
+      - record: astral:api_latency:p95_5m
+        expr: histogram_quantile(0.95, sum by (le) (rate(astral_api_request_duration_seconds_bucket{job="authority-api"}[5m])))
+      - record: astral:api_burn:ratio5m
+        expr: sum(rate(astral_api_sli_requests_total{job="authority-api",outcome="bad"}[5m])) / sum(rate(astral_api_sli_requests_total{job="authority-api"}[5m])) / 0.005
+      - record: astral:api_burn:ratio1h
+        expr: sum(rate(astral_api_sli_requests_total{job="authority-api",outcome="bad"}[1h])) / sum(rate(astral_api_sli_requests_total{job="authority-api"}[1h])) / 0.005
+      - alert: AuthorityFastErrorBudgetBurn
+        expr: astral:api_burn:ratio5m > 14.4 and astral:api_burn:ratio1h > 14.4
+        for: 2m
+        labels:
+          severity: critical
+      - alert: AuthorityPoolSaturated
+        expr: astral_pg_pool_connections{state="waiting"} > 0
+        for: 1m
+        labels:
+          severity: warning
+      - alert: AuthorityDependencyCircuitOpen
+        expr: astral_dependency_circuit_state == 2
+        for: 30s
+        labels:
+          severity: warning
+      - alert: AuthorityTraceExportFailures
+        expr: increase(astral_trace_export_errors_total[5m]) > 0
+        for: 1m
+        labels:
+          severity: warning

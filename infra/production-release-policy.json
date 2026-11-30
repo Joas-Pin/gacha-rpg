@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "min_soak_seconds": 300,
   "min_completed": 50,
   "min_battles_per_s": 0.2,
@@ -15,5 +15,6 @@
     "capacity_and_operating_cost_review",
     "owner_release_approval"
   ],
-  "require_committed_lockfile": true
+  "require_committed_lockfile": true,
+  "require_immutable_build_inputs": true
 }

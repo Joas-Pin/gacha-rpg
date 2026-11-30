@@ -2,7 +2,7 @@
   "title": "Astral Authority",
   "uid": "astral-authority",
   "schemaVersion": 39,
-  "version": 1,
+  "version": 2,
   "refresh": "10s",
   "time": {
     "from": "now-1h",
@@ -269,6 +269,132 @@
       "targets": [
         {
           "expr": "astral_process_rss_bytes{job=\"authority-workers\"}/1048576",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "astral-prometheus"
+          }
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "title": "API p95 latency (seconds)",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 48,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "astral:api_latency:p95_5m",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "astral-prometheus"
+          }
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "title": "30-day availability",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 12,
+        "y": 48,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "astral:api_availability:ratio30d",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "astral-prometheus"
+          }
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "title": "30-day error budget remaining",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 56,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "astral:api_error_budget_remaining:ratio30d",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "astral-prometheus"
+          }
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "title": "PG pool by state",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 12,
+        "y": 56,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "astral_pg_pool_connections",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "astral-prometheus"
+          }
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "title": "Dependency circuit state (0 closed, 1 probe, 2 open)",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 64,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "astral_dependency_circuit_state",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "astral-prometheus"
+          }
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "title": "Trace export errors/s",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 12,
+        "y": 64,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "sum(rate(astral_trace_export_errors_total[5m]))",
           "refId": "A",
           "datasource": {
             "type": "prometheus",

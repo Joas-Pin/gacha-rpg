@@ -88,3 +88,6 @@ Authority ops schema 2; SQLite schema 6 unchanged. Native Node transport with pi
 
 ## v0.0.37 Fully Asynchronous Persistence & Production Security
 Native async PostgreSQL/Redis gameplay pool, shared SQLite/PG domain flows, pinned session ownership across bounded queues, concurrent snapshot reads and per-player direct mutations. Private TLS ingress override, dependency audit and SBOM candidate lock pipeline, exact-commit CI evidence collector and production policy v2. SQLite schema 6 / authority ops schema 2 unchanged. Committed transitive lock, image digests, capacity testing and independent security review remain blockers. No public deployment.
+
+## v0.0.38 Production Observability, Resilience & Supply Chain
+Optional private OTLP collector with bounded custom exporter, PostgreSQL/Redis circuit admission, API latency histogram and availability/error-budget rules, pool metrics, query-plan summaries, actual dependency/collector failure fixtures, measured disposable restore, optional sustained soak, SHA-pinned direct workflow actions and CI-generated image/Python lock candidates. Release policy v3 rejects uncommitted pins. SQLite schema 6 and PostgreSQL ops schema 2 unchanged. Target capacity, end-to-end durable trace correlation, final committed image/Python locks and independent audit remain blockers. No public deployment.

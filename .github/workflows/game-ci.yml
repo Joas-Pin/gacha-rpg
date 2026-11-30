@@ -16,7 +16,7 @@ jobs:
     env:
       GODOT_VERSION: 4.4.1
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Install Godot and web export templates
         shell: bash
         run: |
@@ -132,7 +132,7 @@ jobs:
           set -euo pipefail
           timeout --kill-after=10s 90s godot --headless --path game --script res://tests/relic_audit.gd -- "$PWD/build/balance/relics.csv" 2>&1 | tee /tmp/relics.log
           if grep -E 'SCRIPT ERROR|Parse Error|ERROR:' /tmp/relics.log; then exit 1; fi
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: balance-audit
           path: build/balance/
@@ -159,7 +159,7 @@ jobs:
           timeout --kill-after=10s 100s xvfb-run -a --server-args="-screen 0 1280x720x24" env LIBGL_ALWAYS_SOFTWARE=1 godot --path game --rendering-method gl_compatibility --audio-driver Dummy --resolution 960x540 --script res://tests/capture_preview.gd -- "$PWD/build/screenshots" 2>&1 | tee /tmp/capture.log
           if grep -E 'SCRIPT ERROR|Parse Error|ERROR:' /tmp/capture.log; then exit 1; fi
           test "$(find build/screenshots -name '*.png' | wc -l)" -eq 89
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: game-screenshots
           path: build/screenshots/
@@ -175,7 +175,7 @@ jobs:
           test -s build/web/index.wasm
           test -s build/web/index.pck
           python3 tools/release_manifest.py build/web web
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: web-playtest
           path: build/web/
@@ -184,7 +184,7 @@ jobs:
 
       - name: Package GitHub Pages preview
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
         with:
           path: build/web/
   deploy-preview:
@@ -202,4 +202,4 @@ jobs:
     steps:
       - name: Deploy tested web build
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4

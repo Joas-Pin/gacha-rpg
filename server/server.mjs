@@ -8,6 +8,7 @@ import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { digest, openStore, SESSION_TTL } from './store.mjs';
 import { transactionFlow } from './flow.mjs';
+import {tracer} from './telemetry.mjs';
 import { IdentityError, credentials, passwordHash, verifyPassword, recoveryCode, tokenFormat, revokePlayer, issue, rotate, logout } from './identity.mjs';
 
 import { active,utcDay,publicCatalog,readLive,writeLive,eventState,countEvents,loadCatalog,publish } from './live.mjs';
@@ -81,7 +82,7 @@ export async function makeServer({ dataDir = process.env.DATA_DIR || resolve(roo
   let stopping=false;
   const rate = new Map();
   const identityRate = new Map();
-  async function rpc(profile, request) { return engine.run(async()=>{
+  async function rpc(profile, request) { return engine.run(()=>tracer.span('engine.rpc',async()=>{
     const start=performance.now();let failed=true;
     const dir = await mkdtemp(join(dataDir,'rpc-'));
     try {
@@ -96,7 +97,7 @@ export async function makeServer({ dataDir = process.env.DATA_DIR || resolve(roo
       const value={result,profile:result.ok && request.op !== 'profile' ? await readFile(path,'utf8') : profile};
       failed=false;return value;
     } finally { metrics.engine((performance.now()-start)/1000,failed);await rm(dir,{recursive:true,force:true}); }
-  });}
+  }));}
   function enqueue(fn){return writes.run(fn);}
   function respond(res,status,body) {
     res.writeHead(status,{'content-type':'application/json; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff'});
@@ -236,19 +237,17 @@ export async function makeServer({ dataDir = process.env.DATA_DIR || resolve(roo
     return true;
   }
   const handler=async(req,res)=>{
-    const requestId=randomUUID(),start=performance.now();
-    res.setHeader('x-request-id',requestId);
+    const requestId=res.getHeader('x-request-id');
     if(distributed)res.setHeader('x-astral-replica',process.env.ASTRAL_REPLICA||'authority');
     res.setHeader('x-frame-options','DENY');
     res.setHeader('referrer-policy','no-referrer');
     res.setHeader('x-content-type-options','nosniff');
-    res.on('finish',()=>metrics.observe(req,res.statusCode,start,requestId));
     try {
       if(String(req.url||'').length>512)throw new HttpError(414,'uri_too_long');
       if(req.method==='GET'&&req.url==='/metrics'){
         if(!metricsEnabled)throw new HttpError(404,'not_found');
         res.writeHead(200,{'content-type':'text/plain; version=0.0.4','cache-control':'no-store'});
-        res.end(metrics.render(distributed?{writes,reads,engine,authority:authorityGate}:{writes,reads,engine}));return;
+        res.end(metrics.render(distributed?{writes,reads,engine,authority:authorityGate}:{writes,reads,engine},{repository:distributed?db.metrics():null,trace:tracer.snapshot()}));return;
       }
       if(req.method==='GET'&&req.url==='/ready'){
         (await db.prepare('SELECT 1').get());
@@ -431,7 +430,7 @@ export async function makeServer({ dataDir = process.env.DATA_DIR || resolve(roo
       if(!res.headersSent && !res.destroyed) respond(res,(err instanceof HttpError||err instanceof IdentityError||err instanceof SocialError||err instanceof CapacityError)?err.status:500,{ok:false,error:(err instanceof HttpError||err instanceof IdentityError||err instanceof SocialError||err instanceof CapacityError)?err.message:'internal_error'});
     }
   };
-  const server=createServer({maxHeaderSize:8192},async(req,res)=>{
+  const dispatch=async(req,res)=>{
     if(process.env.ASTRAL_ROLE==='command-worker'&&!(req.method==='GET'&&req.url==='/metrics')){respond(res,404,{ok:false,error:'not_found'});return;}
     if(!distributed)return handler(req,res);
     try{
@@ -449,8 +448,17 @@ export async function makeServer({ dataDir = process.env.DATA_DIR || resolve(roo
         respond(res,err instanceof HttpError||err instanceof CapacityError?err.status:500,{ok:false,error:err instanceof HttpError||err instanceof CapacityError?err.message:'internal_error'});
       }
     }
+  };
+  const server=createServer({maxHeaderSize:8192},(req,res)=>{
+    const requestId=randomUUID(),start=performance.now();let observed=false;
+    res.setHeader('x-request-id',requestId);
+    const observe=status=>{if(!observed){observed=true;metrics.observe(req,status,start,requestId);}};
+    res.once('finish',()=>observe(res.statusCode));res.once('close',()=>observe(499));
+    const execute=()=>dispatch(req,res);
+    const pending=req.url==='/metrics'?execute():tracer.span('http.request',execute,{root:true,route:req.url,status:()=>res.writableFinished?res.statusCode:499});
+    Promise.resolve(pending).catch(()=>{if(!res.headersSent&&!res.destroyed)respond(res,500,{ok:false,error:'internal_error'});else if(!res.writableEnded)res.destroy();});
   });
-  server.processCommand=processCommand;
+  server.processCommand=()=>tracer.span('command.process',processCommand,{root:true});
   server.closeAuthority=async()=>{stopping=true;authorityGate.close();await authorityGate.idle();await db.close();};
   server.requestTimeout=20000;
   server.headersTimeout=10000;
@@ -463,6 +471,7 @@ export async function makeServer({ dataDir = process.env.DATA_DIR || resolve(roo
 if(process.argv[1] && resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   process.umask(0o077);
   const server=await makeServer();
+  server.once('close',()=>{void tracer.close();});
   const host=process.env.HOST || '127.0.0.1',port=Number(process.env.PORT || 8787);
   if(process.env.ASTRAL_ROLE==='command-worker'){
     if(process.env.ASTRAL_BACKEND!=='postgres')throw Error('postgres_worker_required');

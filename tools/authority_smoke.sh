@@ -9,7 +9,10 @@ export AUTHORITY_DISPATCH_PASSWORD="$(openssl rand -hex 24)"
 export AUTHORITY_OBSERVER_PASSWORD="$(openssl rand -hex 24)"
 export AUTHORITY_CONSUMER_PASSWORD="$(openssl rand -hex 24)"
 export AUTHORITY_GRAFANA_PASSWORD="$(openssl rand -hex 24)"
-compose() { docker compose --profile dashboard -p astral-ci-authority -f compose.authority.yaml "$@"; }
+export ASTRAL_TRACE_SAMPLE=1
+compose() { docker compose --profile dashboard -p astral-ci-authority -f compose.authority.yaml -f compose.authority.observability.yaml "$@"; }
+evidence="${ASTRAL_CI_EVIDENCE_DIR:-/tmp/astral-authority-ci-evidence}"
+mkdir -p "$evidence"
 scratch="$(mktemp -d)"
 source_pid=""
 cleanup(){
@@ -45,7 +48,7 @@ grep -Fxq "migration_failed:authority_already_activated" "$scratch/active.stderr
 # Start only the API services. Worker is intentionally absent until the
 # expired lease fixture is installed; scaling an unselected service to zero
 # is rejected by some Compose releases.
-compose up -d --build --wait --wait-timeout 180 api-a api-b gateway prometheus dispatcher observer consumer
+compose up -d --build --wait --wait-timeout 180 api-a api-b gateway prometheus dispatcher observer consumer otel
 for i in $(seq 1 30); do
   if curl -fsS http://127.0.0.1:8792/health >/dev/null; then break; fi
   sleep 1
@@ -76,6 +79,11 @@ compose exec -T observer python server/authority/check_privileges.py
 compose exec -T consumer python server/authority/check_privileges.py
 compose run --no-deps --rm -T -e PGUSER=astral_runtime -e PGPASSWORD="$AUTHORITY_RUNTIME_PASSWORD" tools node server/authority/locks_test.mjs
 compose exec -T prometheus promtool check config /etc/prometheus/prometheus.yml
+compose exec -T prometheus promtool check rules /etc/prometheus/slo-authority.yml
+compose run --no-deps --rm -T -e PGUSER=astral_runtime -e PGPASSWORD="$AUTHORITY_RUNTIME_PASSWORD" tools python server/authority/query_plans.py > "$scratch/query-runtime.json"
+compose exec -T observer python server/authority/query_plans.py > "$scratch/query-observer.json"
+compose exec -T dispatcher python server/authority/query_plans.py > "$scratch/query-dispatcher.json"
+node --input-type=module -e 'import {readFileSync} from "node:fs";import assert from "node:assert/strict";const expected=["receipt_order","command_backlog","pending_outbox"];const plans={};for(const [i,path] of process.argv.slice(1).entries()){const part=JSON.parse(readFileSync(path));assert.deepEqual(Object.keys(part),[expected[i]],"unexpected role query plan");Object.assign(plans,part);}assert.equal(Object.keys(plans).length,3);console.log(JSON.stringify(plans,null,2))' "$scratch/query-runtime.json" "$scratch/query-observer.json" "$scratch/query-dispatcher.json" > "$evidence/query-plans-ci.json"
 # Actual Godot HTTP client must negotiate and poll the authority.
 ASTRAL_TEST_ENDPOINT=http://127.0.0.1:8792 bash tools/run_godot_test.sh res://tests/live_client_test.gd
 # Check durable dispatch, worker metrics and actual gateway DNS recovery.
@@ -84,8 +92,51 @@ compose kill api-b
 compose up -d --force-recreate --wait api-b
 # Nginx re-resolves the service IP; both replicas must respond without restart.
 node tools/authority_http_test.mjs replicas "$scratch/jobs.json"
+# Actual trace delivery and collector outage: telemetry may be lost, never gameplay.
+metric() {
+  compose exec -T api-a node -e 'fetch("http://127.0.0.1:8787/metrics",{signal:AbortSignal.timeout(5000)}).then(r=>r.text()).then(s=>{const l=s.split("\n").find(x=>x.startsWith(process.argv[1]+" "));if(!l)process.exit(1);console.log(Number(l.split(" ").at(-1)))})' "$1"
+}
+api_health() {
+  compose exec -T api-a node -e 'fetch("http://127.0.0.1:8787/health",{signal:AbortSignal.timeout(10000)}).then(r=>console.log(r.status)).catch(()=>process.exit(1))'
+}
+for i in $(seq 1 20); do
+  test "$(api_health)" = 200
+  if [ "$(metric astral_trace_exported_total)" -gt 0 ]; then break; fi
+  sleep 1
+done
+test "$(metric astral_trace_exported_total)" -gt 0
+trace_errors="$(metric astral_trace_export_errors_total)"
+compose stop otel
+for i in $(seq 1 15); do
+  test "$(api_health)" = 200
+  if [ "$(metric astral_trace_export_errors_total)" -gt "$trace_errors" ]; then break; fi
+  sleep 1
+done
+test "$(metric astral_trace_export_errors_total)" -gt "$trace_errors"
+compose up -d otel
+trace_exported="$(metric astral_trace_exported_total)"
+for i in $(seq 1 20); do
+  test "$(api_health)" = 200
+  if [ "$(metric astral_trace_exported_total)" -gt "$trace_exported" ]; then break; fi
+  sleep 1
+done
+test "$(metric astral_trace_exported_total)" -gt "$trace_exported"
+# Actual PostgreSQL outage. No writes accepted while unavailable; recover
+# without replacing the database or resetting player state.
+compose stop postgres
+for i in $(seq 1 4); do test "$(api_health)" = 503; done
+test "$(metric 'astral_dependency_circuit_opened_total{dependency="postgres"}')" -gt 0
+compose up -d --wait postgres
+for i in $(seq 1 30); do
+  if [ "$(api_health)" = 200 ]; then break; fi
+  sleep 1
+done
+test "$(api_health)" = 200
+compose up -d --wait dispatcher observer consumer
 # Actual dependency failure: no request may bypass distributed admission.
 compose stop redis
+for i in $(seq 1 4); do test "$(api_health)" = 503; done
+test "$(metric 'astral_dependency_circuit_opened_total{dependency="redis"}')" -gt 0
 test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8792/health)" = 503
 test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8792/v1/catalog)" = 503
 compose up -d --wait redis
@@ -121,7 +172,10 @@ for i in $(seq 1 20); do
   sleep 1
 done
 curl -fsS http://127.0.0.1:8792/health
-ASTRAL_LOAD_PLAYERS=2 ASTRAL_LOAD_BATTLES=2 node tools/authority_benchmark.mjs
+ASTRAL_LOAD_PLAYERS=2 ASTRAL_LOAD_BATTLES=2 node tools/authority_benchmark.mjs | tee "$evidence/benchmark-ci.json"
+if [ "${ASTRAL_CI_SOAK_SECONDS:-0}" != 0 ]; then
+  ASTRAL_LOAD_PLAYERS=4 ASTRAL_LOAD_DURATION_SECONDS="$ASTRAL_CI_SOAK_SECONDS" node tools/authority_benchmark.mjs | tee "$evidence/soak-ci.json"
+fi
 compose run --no-deps --rm -T tools python server/authority/check_operations.py
 # Recover a lost stream in the isolated fixture (never FLUSHDB).
 compose stop api-a api-b worker dispatcher consumer
@@ -143,4 +197,6 @@ for database in astral_authority astral_recovery; do
   compose run --no-deps --rm -T -e PGDATABASE="$database" tools python server/authority/restore_manifest.py > "$scratch/$database.txt"
 done
 cmp "$scratch/astral_authority.txt" "$scratch/astral_recovery.txt"
-echo "Authority restore verified; isolated dump+restore+comparison seconds=$((SECONDS-restore_start))"
+restore_elapsed=$((SECONDS-restore_start))
+COMMIT="$(git rev-parse HEAD)" RESTORE_SECONDS="$restore_elapsed" node -e 'console.log(JSON.stringify({commit:process.env.COMMIT,verified:true,scope:"ci_disposable_quiesced_restore",dump_restore_compare_seconds:Number(process.env.RESTORE_SECONDS),rto_seconds:null,rpo_seconds:null},null,2))' > "$evidence/recovery-ci.json"
+echo "Authority restore verified; isolated dump+restore+comparison seconds=$restore_elapsed"

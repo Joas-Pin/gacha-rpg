@@ -2,18 +2,23 @@ name: Live Service CI
 on:
   push:
     branches: [main]
-    paths: ['server/**','game/**','infra/**','compose*.yaml','tools/scale_smoke.sh','tools/compare_scale_manifests.mjs','tools/authority_smoke.sh','tools/authority_benchmark.mjs','tools/release_gate.mjs','tools/release_gate.test.mjs','infra/production-release-policy.json','tools/backup_authority.sh','tools/authority_http_test.mjs','tools/seed_scale_fixture.mjs','tools/load_authenticated.mjs','tools/backup_scale.sh','tools/import_media_bundle.py','tools/test_import_media_bundle.py','astral_media_v006.zip','astral_enemies_v009.zip','astral_splash_v013.zip','astral_heroes_v019.zip','astral_visual_v020.zip','astral_premium_v022.zip','tools/import_premium_v022.py','tools/test_import_premium_v022.py','tools/import_visual_v020.py','tools/test_import_visual_v020.py','tools/import_heroes_v019.py','tools/test_import_heroes_v019.py','tools/import_splash_bundle.py','tools/test_import_splash_bundle.py','tools/import_enemy_bundle.py','tools/test_import_enemy_bundle.py','.github/workflows/server-test.yml']
+    paths: ['server/**','game/**','infra/**','compose*.yaml','tools/scale_smoke.sh','tools/compare_scale_manifests.mjs','tools/authority_smoke.sh','tools/authority_benchmark.mjs','tools/supply_chain.py','tools/test_supply_chain.py','tools/assemble_release_evidence.mjs','tools/assemble_release_evidence.test.mjs','tools/release_gate.mjs','tools/release_gate.test.mjs','infra/production-release-policy.json','tools/backup_authority.sh','tools/authority_http_test.mjs','tools/seed_scale_fixture.mjs','tools/load_authenticated.mjs','tools/backup_scale.sh','tools/import_media_bundle.py','tools/test_import_media_bundle.py','astral_media_v006.zip','astral_enemies_v009.zip','astral_splash_v013.zip','astral_heroes_v019.zip','astral_visual_v020.zip','astral_premium_v022.zip','tools/import_premium_v022.py','tools/test_import_premium_v022.py','tools/import_visual_v020.py','tools/test_import_visual_v020.py','tools/import_heroes_v019.py','tools/test_import_heroes_v019.py','tools/import_splash_bundle.py','tools/test_import_splash_bundle.py','tools/import_enemy_bundle.py','tools/test_import_enemy_bundle.py','.github/workflows/server-test.yml']
   pull_request:
-    paths: ['server/**','game/**','infra/**','compose*.yaml','tools/scale_smoke.sh','tools/compare_scale_manifests.mjs','tools/authority_smoke.sh','tools/authority_benchmark.mjs','tools/release_gate.mjs','tools/release_gate.test.mjs','infra/production-release-policy.json','tools/backup_authority.sh','tools/authority_restore_check.py','tools/authority_http_test.mjs','tools/seed_scale_fixture.mjs','tools/load_authenticated.mjs','tools/backup_scale.sh','tools/import_media_bundle.py','tools/test_import_media_bundle.py','astral_media_v006.zip','astral_enemies_v009.zip','astral_splash_v013.zip','astral_heroes_v019.zip','astral_visual_v020.zip','astral_premium_v022.zip','tools/import_premium_v022.py','tools/test_import_premium_v022.py','tools/import_visual_v020.py','tools/test_import_visual_v020.py','tools/import_heroes_v019.py','tools/test_import_heroes_v019.py','tools/import_splash_bundle.py','tools/test_import_splash_bundle.py','tools/import_enemy_bundle.py','tools/test_import_enemy_bundle.py','.github/workflows/server-test.yml']
+    paths: ['server/**','game/**','infra/**','compose*.yaml','tools/scale_smoke.sh','tools/compare_scale_manifests.mjs','tools/authority_smoke.sh','tools/authority_benchmark.mjs','tools/supply_chain.py','tools/test_supply_chain.py','tools/assemble_release_evidence.mjs','tools/assemble_release_evidence.test.mjs','tools/release_gate.mjs','tools/release_gate.test.mjs','infra/production-release-policy.json','tools/backup_authority.sh','tools/authority_restore_check.py','tools/authority_http_test.mjs','tools/seed_scale_fixture.mjs','tools/load_authenticated.mjs','tools/backup_scale.sh','tools/import_media_bundle.py','tools/test_import_media_bundle.py','astral_media_v006.zip','astral_enemies_v009.zip','astral_splash_v013.zip','astral_heroes_v019.zip','astral_visual_v020.zip','astral_premium_v022.zip','tools/import_premium_v022.py','tools/test_import_premium_v022.py','tools/import_visual_v020.py','tools/test_import_visual_v020.py','tools/import_heroes_v019.py','tools/test_import_heroes_v019.py','tools/import_splash_bundle.py','tools/test_import_splash_bundle.py','tools/import_enemy_bundle.py','tools/test_import_enemy_bundle.py','.github/workflows/server-test.yml']
   workflow_dispatch:
+    inputs:
+      authority_soak_seconds:
+        description: 'Optional disposable authority soak (0 or 300-1800 seconds)'
+        type: string
+        default: '0'
 permissions:
   contents: read
 jobs:
   server:
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 75
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Import verified art bundle
         shell: bash
         run: |
@@ -97,7 +102,7 @@ jobs:
           else
             echo "PREMIUM ART PENDING: do not merge" >> "$GITHUB_STEP_SUMMARY"
           fi
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '22'
       - name: Resolve native dependency lock, audit and SBOM
@@ -128,7 +133,7 @@ jobs:
           NODE
       - name: Publish native dependency evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: astral-native-supply-chain
           path: |
@@ -136,6 +141,18 @@ jobs:
             /tmp/astral-supply-chain/audit.json
             /tmp/astral-supply-chain/sbom.json
             /tmp/astral-supply-chain/supply-chain.json
+          if-no-files-found: error
+      - name: Resolve immutable container and Python inputs
+        run: |
+          set -euo pipefail
+          python3 tools/test_supply_chain.py
+          python3 tools/supply_chain.py /tmp/astral-build-chain --apply-ci
+      - name: Publish reviewed-input candidates
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: astral-build-chain
+          path: /tmp/astral-build-chain/
+          include-hidden-files: true
           if-no-files-found: error
       - name: Install Godot
         run: |
@@ -146,7 +163,7 @@ jobs:
           python3 tools/generate_audio.py
           godot --headless --path game --editor --import
       - name: Exercise real HTTP API and Godot rules
-        run: node --test server/server.test.mjs server/identity.test.mjs server/progression.test.mjs server/replay.test.mjs server/live.test.mjs server/social.test.mjs server/operations.test.mjs server/receipts.test.mjs server/authority/parallel.test.mjs server/flow.test.mjs tools/release_gate.test.mjs tools/collect_ci_evidence.test.mjs
+        run: node --test server/server.test.mjs server/identity.test.mjs server/progression.test.mjs server/replay.test.mjs server/live.test.mjs server/social.test.mjs server/operations.test.mjs server/receipts.test.mjs server/authority/parallel.test.mjs server/flow.test.mjs server/resilience.test.mjs tools/release_gate.test.mjs tools/assemble_release_evidence.test.mjs tools/collect_ci_evidence.test.mjs
       - name: Godot client HTTP integration
         shell: bash
         run: |
@@ -200,4 +217,20 @@ jobs:
         run: bash tools/scale_smoke.sh
       - name: PostgreSQL authoritative replicas, durable command recovery and restore
         shell: bash
-        run: bash tools/authority_smoke.sh
+        env:
+          ASTRAL_CI_SOAK_SECONDS: ${{ inputs.authority_soak_seconds || '0' }}
+          ASTRAL_CI_EVIDENCE_DIR: /tmp/astral-authority-ci-evidence
+        run: |
+          set -euo pipefail
+          [[ "$ASTRAL_CI_SOAK_SECONDS" =~ ^[0-9]+$ ]]
+          if [ "$ASTRAL_CI_SOAK_SECONDS" != 0 ]; then
+            test "$ASTRAL_CI_SOAK_SECONDS" -ge 300 && test "$ASTRAL_CI_SOAK_SECONDS" -le 1800
+          fi
+          bash tools/authority_smoke.sh
+      - name: Publish disposable authority validation evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: astral-authority-ci-evidence
+          path: /tmp/astral-authority-ci-evidence/
+          if-no-files-found: warn

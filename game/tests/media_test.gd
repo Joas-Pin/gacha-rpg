@@ -110,6 +110,11 @@ func _run() -> void:
 	check(Art.thumbnail(first_id) == first_thumb and Art.thumbnails.keys().back() == first_id,"Thumbnail reuse and recency")
 	check(Art.thumbnails.size() <= Art.THUMB_LIMIT,"Thumbnail cache bound")
 	Art.thumbnails.clear()
+	# Release visual-test locals before the separate audio lifecycle finishes.
+	await _test_audio()
+	call_deferred("_finish")
+
+func _test_audio() -> void:
 	var s = Sound.new()
 	root.add_child(s)
 	await process_frame
@@ -137,19 +142,33 @@ func _run() -> void:
 	check(s.cache.has("music_chronicle") and not s.cache.has("music_endgame"),"Music LRU recency")
 	s.select_music("battle")
 	s.unlock()
-	check(s.playing_theme == "battle", "Battle music selected")
+	# AudioStreamPlayer starts playback on a later frame. Do not start and
+	# cancel it in the same frame: the dummy audio driver still owns playback.
+	await process_frame
+	await create_timer(0.15).timeout
+	check(s.playing_theme == "battle" and s.music.playing, "Battle music selected")
 	s.toggle_music()
 	check(not s.music_enabled, "Independent music mute")
 	s.toggle_effects()
 	check(not s.effects_enabled, "Independent effects mute")
+	# Let the audio mixer consume stop requests before releasing the streams.
 	s.music.stop()
 	s.effects.stop()
+	await process_frame
+	await create_timer(0.25).timeout
+	check(not s.music.playing and not s.effects.playing, "Audio players stopped")
 	s.music.stream = null
 	s.effects.stream = null
 	s.cache.clear()
-	await create_timer(0.25).timeout
+	recent = null
 	s.queue_free()
 	await process_frame
+	check(not is_instance_valid(s), "Audio node released")
+
+func _finish() -> void:
+	# Run outside the resource-owning coroutine and allow deferred destruction
+	# and mixer cleanup to finish before SceneTree shutdown.
 	await process_frame
+	await create_timer(0.5).timeout
 	print("Media test failures: ", failures)
 	quit(1 if failures else 0)

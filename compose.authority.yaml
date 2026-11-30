@@ -200,10 +200,11 @@ services:
       retries: 12
   prometheus:
     image: prom/prometheus:v3.5.0
-    command: ["--config.file=/etc/prometheus/prometheus.yml","--storage.tsdb.path=/prometheus","--storage.tsdb.retention.time=7d","--storage.tsdb.retention.size=512MB"]
+    command: ["--config.file=/etc/prometheus/prometheus.yml","--storage.tsdb.path=/prometheus","--storage.tsdb.retention.time=31d","--storage.tsdb.retention.size=512MB"]
     volumes:
       - ./infra/prometheus-authority.yml:/etc/prometheus/prometheus.yml:ro
       - ./infra/alerts-authority.yml:/etc/prometheus/alerts-authority.yml:ro
+      - ./infra/slo-authority.yml:/etc/prometheus/slo-authority.yml:ro
       - authority-metrics:/prometheus
     networks: [backend,edge]
     ports: ["127.0.0.1:9092:9090"]

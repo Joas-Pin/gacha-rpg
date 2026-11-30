@@ -7,7 +7,7 @@ if(!/^http:\/\/(127\.0\.0\.1|localhost):[0-9]+$/.test(base))throw Error('loopbac
 const players=Number(process.env.ASTRAL_LOAD_PLAYERS||2),battles=Number(process.env.ASTRAL_LOAD_BATTLES||3);
 if(!Number.isInteger(players)||players<1||players>4||!Number.isInteger(battles)||battles<1||battles>5)throw Error('invalid_parameters');
 const duration=Number(process.env.ASTRAL_LOAD_DURATION_SECONDS||0);
-if(!Number.isInteger(duration)||duration<0||duration>300||(duration>0&&duration<10))throw Error('invalid_duration');
+if(!Number.isInteger(duration)||duration<0||duration>1800||(duration>0&&duration<10))throw Error('invalid_duration');
 let nextAt=0;const status={},latency=[],admission=[],replicas=new Set();
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function request(path,body,token,key){

@@ -12,7 +12,7 @@ class ReleaseManifestTests(unittest.TestCase):
                 (folder / name).write_bytes(b"astral")
             (folder / "manifest-web.json").write_text("old")
             result = make_manifest(folder, "web")
-            self.assertEqual(result["version"], "0.0.37")
+            self.assertEqual(result["version"], "0.0.38")
             self.assertEqual(len(result["files"]), 4)
             for file in result["files"]:
                 self.assertEqual(file["bytes"], 6)
