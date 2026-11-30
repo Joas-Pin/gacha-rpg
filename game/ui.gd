@@ -1719,9 +1719,12 @@ func _enter_cloud() -> void:
 		_account_page()
 		account_status.text = "Autentique-se ou crie uma sessão antes de jogar online."
 		return
+	var origin_page: String = page
 	live_busy = true
 	var data: Dictionary = await live.refresh()
 	live_busy = false
+	if page != origin_page:
+		return
 	if not data.get("ok",false):
 		_account_page()
 		account_status.text = "Falha: " + str(data.get("error","unknown"))
@@ -1743,7 +1746,7 @@ func _cloud_page(tab: String = "campaign") -> void:
 	var controls := HBoxContainer.new()
 	body.add_child(controls)
 	_button(controls,"Sincronizar",_cloud_refresh).disabled = live_busy
-	_button(controls,"Repetir pendência",_cloud_retry).disabled = live_busy or live.pending_key.is_empty()
+	_button(controls,"Repetir pendência",_cloud_retry).disabled = live_busy or live.pending_key.is_empty() or live.revision < 0
 	_button(controls,"Conta",_account_page)
 	_button(controls,"Offline",_home)
 	var scroll := ScrollContainer.new()
@@ -1806,7 +1809,7 @@ func _cloud_page(tab: String = "campaign") -> void:
 		"summon":
 			_label(panel,"Portal celestial • 100 cristais",22)
 			_feature(panel,"astra",PremiumUI.GOLD,100,true)
-			_label(panel,"SSR 5% • SR 25% • R 70% • garantia SSR em até 30 invocações | Pity %d/30" % int(remote.get("pity",0)),14).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			_label(panel,"SSR 5%% • SR 25%% • R 70%% • garantia SSR em até 30 invocações | Pity %d/30" % int(remote.get("pity",0)),14).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			_button(panel,"Invocar 1 vez",_cloud_action.bind({"op":"summon"})).disabled = _cloud_blocked() or int(remote.get("gems",0))<100
 			if cloud_result.has("id"):
 				var id: int = int(cloud_result["id"])
