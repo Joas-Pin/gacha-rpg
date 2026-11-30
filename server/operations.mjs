@@ -78,14 +78,15 @@ export function createMetrics({log=false}={}){
    const extra=[];
    if(repository){
     const {pool,circuits}=repository;
+    extra.push('# TYPE astral_pg_pool_connections gauge','# TYPE astral_pg_pool_discarded_total counter','# TYPE astral_dependency_circuit_state gauge','# TYPE astral_dependency_circuit_rejected_total counter','# TYPE astral_dependency_circuit_opened_total counter');
     for(const key of ['total','idle','waiting','max'])extra.push('astral_pg_pool_connections{state="'+key+'"} '+pool[key]);
     extra.push('astral_pg_pool_discarded_total '+pool.discarded);
     for(const [name,c] of Object.entries(circuits))extra.push('astral_dependency_circuit_state{dependency="'+name+'"} '+c.state,'astral_dependency_circuit_rejected_total{dependency="'+name+'"} '+c.rejected,'astral_dependency_circuit_opened_total{dependency="'+name+'"} '+c.opened);
    }
-   if(trace)extra.push('astral_trace_queue_size '+trace.queued,'astral_trace_dropped_total '+trace.dropped,'astral_trace_exported_total '+trace.exported,'astral_trace_export_errors_total '+trace.failed);
+   if(trace)extra.push('# TYPE astral_trace_queue_size gauge','# TYPE astral_trace_dropped_total counter','# TYPE astral_trace_exported_total counter','# TYPE astral_trace_export_errors_total counter','astral_trace_queue_size '+trace.queued,'astral_trace_dropped_total '+trace.dropped,'astral_trace_exported_total '+trace.exported,'astral_trace_export_errors_total '+trace.failed);
    return ['# TYPE astral_http_requests_total counter',...Array.from(counts,([labels,n])=>'astral_http_requests_total{'+labels+'} '+n),
     '# TYPE astral_api_request_duration_seconds histogram',...buckets.map((b,i)=>'astral_api_request_duration_seconds_bucket{le="'+b+'"} '+hist[i]),'astral_api_request_duration_seconds_bucket{le="+Inf"} '+apiTotal,'astral_api_request_duration_seconds_count '+apiTotal,'astral_api_request_duration_seconds_sum '+apiSeconds,
-    '# TYPE astral_api_sli_requests_total counter','astral_api_sli_requests_total{outcome="good"} '+good,'astral_api_sli_requests_total{outcome="bad"} '+bad,'astral_api_aborted_total '+aborted,...extra,
+    '# TYPE astral_api_aborted_total counter','# TYPE astral_api_sli_requests_total counter','astral_api_sli_requests_total{outcome="good"} '+good,'astral_api_sli_requests_total{outcome="bad"} '+bad,'astral_api_aborted_total '+aborted,...extra,
     '# TYPE astral_http_duration_seconds summary','astral_http_duration_seconds_sum '+duration,'astral_http_duration_seconds_count '+total,
     '# TYPE astral_engine_calls_total counter','astral_engine_calls_total '+rpc,'astral_engine_failures_total '+rpcFailed,'astral_engine_duration_seconds_sum '+rpcSeconds,
     '# TYPE astral_queue_depth gauge',...Object.entries(queues).map(([name,q])=>'astral_queue_depth{queue="'+name+'"} '+q.size),
