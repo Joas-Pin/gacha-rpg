@@ -1,4 +1,4 @@
-"""Private aggregate metrics, using a persistent async PostgreSQL connection."""
+"""Private aggregate metrics, using bounded async PostgreSQL connections."""
 import asyncio
 import os
 import psycopg

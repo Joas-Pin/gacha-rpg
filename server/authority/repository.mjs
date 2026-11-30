@@ -46,9 +46,24 @@ export class PostgresRepository {
   catch{throw new CapacityError('rate_service_unavailable');}
  }
  pingCache(){try{return this.call({kind:'ping'});}catch{return false;}}
+ async callAsync(request){
+  if(this.closed)throw Error('repository_closed');
+  Atomics.store(this.flag,0,0);this.port.postMessage(request);
+  const deadline=Date.now()+12000;
+  let message;
+  while(!(message=receiveMessageOnPort(this.port))){
+   if(Date.now()>=deadline)process.exit(1);
+   await delay(5);
+  }
+  while(Atomics.load(this.flag,0)===0){if(Date.now()>=deadline)process.exit(1);await delay(1);}
+  if(message.message.fatal)process.exit(1);
+  const result=message.message;
+  if(!result.ok){const e=new Error('repository_failure');e.code=result.sqlstate;throw e;}
+  return result.value;
+ }
  async exclusive(fn){
   const deadline=Date.now()+8000;
-  while(!this.query('SELECT pg_try_advisory_lock(87234001) AS locked').rows[0].locked){
+  while(!(await this.callAsync({kind:'query',sql:'SELECT pg_try_advisory_lock(87234001) AS locked',args:[]})).rows[0].locked){
    if(Date.now()>=deadline)throw new CapacityError('authority_busy');
    await delay(75);
   }

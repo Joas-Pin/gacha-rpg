@@ -45,7 +45,7 @@ async def main():
                 try:
                     n=await dispatch(conn,cache)
                     if n:print(json.dumps({"event":"outbox_batch","count":n}),flush=True)
-                except (psycopg.Error,Exception) as exc:
+                except Exception as exc:
                     # No parameters or credentials in diagnostic logs.
                     print(json.dumps({"event":"dispatch_error","category":type(exc).__name__}),flush=True)
                     if conn.closed:raise

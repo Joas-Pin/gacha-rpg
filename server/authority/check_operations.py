@@ -1,0 +1,38 @@
+"""Synthetic CI integration assertions; no secret or profile output."""
+import time
+import os
+import sys
+import urllib.request
+from pathlib import Path
+import redis
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scale"))
+from data import connect
+with connect() as conn, redis.Redis(host=os.environ["REDIS_HOST"],password=os.environ["REDIS_PASSWORD"],decode_responses=True,socket_timeout=3) as cache:
+    for _ in range(60):
+        total=conn.execute("SELECT count(*) FROM astral_authority.outbox").fetchone()[0]
+        done=conn.execute("SELECT count(*) FROM astral_authority.deliveries").fetchone()[0]
+        if total>0 and total==done:
+            break
+        time.sleep(1)
+    assert total>0 and total==done,(total,done)
+    stream="astral:authority:events"
+    events=cache.xrange(stream)
+    assert len(events)==total
+    assert len({data["event_id"] for _,data in events})==total
+    for event_id,stream_id in conn.execute("SELECT event_id,stream_id FROM astral_authority.deliveries"):
+        assert cache.hget(stream+":ids",event_id)==stream_id
+    # Simulate publish succeeded but PG acknowledgement rolled back.
+    event_id=conn.execute("SELECT event_id FROM astral_authority.deliveries LIMIT 1").fetchone()[0]
+    conn.execute("DELETE FROM astral_authority.deliveries WHERE event_id=%s",(event_id,))
+    for _ in range(20):
+        if conn.execute("SELECT 1 FROM astral_authority.deliveries WHERE event_id=%s",(event_id,)).fetchone():break
+        time.sleep(1)
+    assert conn.execute("SELECT 1 FROM astral_authority.deliveries WHERE event_id=%s",(event_id,)).fetchone()
+    assert cache.xlen(stream)==total
+with urllib.request.urlopen("http://observer:9101/metrics",timeout=10) as r:
+    body=r.read().decode()
+    assert "astral_authority_postgres_up 1" in body and "astral_authority_redis_up 1" in body
+    assert "astral_authority_outbox_pending 0" in body
+with urllib.request.urlopen("http://worker:8787/metrics",timeout=10) as r:
+    assert "astral_parallel_battles_total" in r.read().decode()
+print("Outbox replay deduplication, delivery journal and private worker metrics verified")
