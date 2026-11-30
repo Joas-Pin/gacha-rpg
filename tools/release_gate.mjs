@@ -1,0 +1,47 @@
+// Evidence checker, never deploys. Manual attestations are not independent audits.
+import {readFileSync,realpathSync} from 'node:fs';
+import {resolve,relative,isAbsolute} from 'node:path';
+import {createHash} from 'node:crypto';
+import {execFileSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
+
+const sha=b=>createHash('sha256').update(b).digest('hex');
+const number=x=>typeof x==='number'&&Number.isFinite(x)&&x>=0;
+export function evaluate(policy,evidence,commit,readEvidence){
+ const failures=[];
+ const require=(test,code)=>{if(!test)failures.push(code);};
+ require(evidence?.commit===commit,'commit_mismatch');
+ require(evidence?.policy_version===policy.version,'policy_mismatch');
+ const load=(name)=>{
+  const item=evidence?.artifacts?.[name];
+  try{
+   if(!item||typeof item.path!=='string'||!/^[a-f0-9]{64}$/.test(item.sha256))throw Error();
+   const bytes=readEvidence(item.path);
+   if(sha(bytes)!==item.sha256)throw Error();
+   return JSON.parse(bytes.toString('utf8'));
+  }catch{failures.push('missing_or_invalid_evidence:'+name);return {};}
+ };
+ const ci=load('ci'),bench=load('benchmark'),recovery=load('recovery'),review=load('review');
+ require(ci.commit===commit&&['game','android','live'].every(k=>ci[k]==='success'),'ci_not_approved');
+ require(bench.backend==='postgres'&&number(bench.target_duration_s)&&bench.target_duration_s>=policy.min_soak_seconds&&number(bench.elapsed_s)&&bench.elapsed_s>=policy.min_soak_seconds&&number(bench.completed)&&bench.completed>=policy.min_completed&&number(bench.battles_per_s)&&bench.battles_per_s>=policy.min_battles_per_s&&number(bench.end_to_end?.p95_ms)&&bench.end_to_end.p95_ms<=policy.max_p95_ms&&Array.isArray(bench.failures)&&bench.failures.length===0&&Array.isArray(bench.replicas)&&['api-a','api-b'].every(k=>bench.replicas.includes(k)),'soak_thresholds_not_met');
+ require(Object.entries(bench.status||{}).every(([code,n])=>number(n)&&((/^2\d\d$/.test(code)||code==='429')||n===0)),'unexpected_http_failures');
+ require(recovery.verified===true&&number(recovery.rto_seconds)&&recovery.rto_seconds<=policy.max_rto_seconds&&number(recovery.rpo_seconds)&&recovery.rpo_seconds<=policy.max_rpo_seconds,'recovery_thresholds_not_met');
+ for(const name of policy.manual)require(review[name]?.approved===true&&typeof review[name]?.reviewer==='string'&&review[name].reviewer.trim().length>0&&typeof review[name]?.reference==='string'&&review[name].reference.trim().length>0,'review_required:'+name);
+ return {ok:failures.length===0,commit,failures,meaning:'Evidence checklist only; does not verify the truth of human attestations or authorize deployment.'};
+}
+if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
+ try{
+  const root=realpathSync(process.argv[2]||'.');
+  const manifest=JSON.parse(readFileSync(resolve(root,'evidence.json'),'utf8'));
+  const policy=JSON.parse(readFileSync(new URL('../infra/production-release-policy.json',import.meta.url),'utf8'));
+  const commit=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
+  const report=evaluate(policy,manifest,commit,path=>{
+   if(isAbsolute(path))throw Error('absolute_path');
+   const file=realpathSync(resolve(root,path)),rel=relative(root,file);
+   if(rel.startsWith('..')||isAbsolute(rel))throw Error('outside_evidence_directory');
+   return readFileSync(file);
+  });
+  console.log(JSON.stringify(report,null,2));
+  if(!report.ok)process.exitCode=1;
+ }catch{console.error('release_gate_blocked:missing_or_invalid_evidence');process.exitCode=1;}
+}

@@ -1,0 +1,26 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {evaluate} from './release_gate.mjs';
+const policy={version:1,min_soak_seconds:300,min_completed:50,min_battles_per_s:.2,max_p95_ms:6000,max_rto_seconds:300,max_rpo_seconds:3600,manual:['audit']};
+const commit='a'.repeat(40);
+function fixture(){
+ const files=new Map(),artifacts={};
+ for(const [name,value] of Object.entries({ci:{commit,game:'success',android:'success',live:'success'},benchmark:{backend:'postgres',target_duration_s:300,elapsed_s:310,completed:100,battles_per_s:.32,end_to_end:{p95_ms:5000},failures:[],replicas:['api-a','api-b'],status:{200:100,202:100}},recovery:{verified:true,rto_seconds:180,rpo_seconds:300},review:{audit:{approved:true,reviewer:'fixture only',reference:'synthetic test'}}})){
+  const bytes=Buffer.from(JSON.stringify(value));files.set(name,bytes);artifacts[name]={path:name,sha256:createHash('sha256').update(bytes).digest('hex')};
+ }
+ return {files,evidence:{commit,policy_version:1,artifacts}};
+}
+test('gate requires exact evidence and commit, rejects missing/changed artifacts',()=>{
+ const f=fixture(),read=p=>f.files.get(p);
+ assert.equal(evaluate(policy,f.evidence,commit,read).ok,true);
+ assert.equal(evaluate(policy,f.evidence,'b'.repeat(40),read).ok,false);
+ f.files.delete('review');assert.equal(evaluate(policy,f.evidence,commit,read).ok,false);
+ f.files.set('benchmark',Buffer.from('{}'));assert.equal(evaluate(policy,f.evidence,commit,read).ok,false);
+ assert.equal(evaluate(policy,{},commit,read).ok,false);
+});
+test('attested thresholds still fail when evidence hashes match but results fail',()=>{
+ const f=fixture(),bad=Buffer.from(JSON.stringify({verified:true,rto_seconds:301,rpo_seconds:100}));
+ f.files.set('recovery',bad);f.evidence.artifacts.recovery.sha256=createHash('sha256').update(bad).digest('hex');
+ assert.ok(evaluate(policy,f.evidence,commit,p=>f.files.get(p)).failures.includes('recovery_thresholds_not_met'));
+});

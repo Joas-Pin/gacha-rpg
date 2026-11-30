@@ -9,7 +9,7 @@ export AUTHORITY_DISPATCH_PASSWORD="$(openssl rand -hex 24)"
 export AUTHORITY_OBSERVER_PASSWORD="$(openssl rand -hex 24)"
 export AUTHORITY_CONSUMER_PASSWORD="$(openssl rand -hex 24)"
 export AUTHORITY_GRAFANA_PASSWORD="$(openssl rand -hex 24)"
-compose() { docker compose -p astral-ci-authority -f compose.authority.yaml "$@"; }
+compose() { docker compose --profile dashboard -p astral-ci-authority -f compose.authority.yaml "$@"; }
 scratch="$(mktemp -d)"
 source_pid=""
 cleanup(){

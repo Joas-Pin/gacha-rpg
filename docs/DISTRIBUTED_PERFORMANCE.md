@@ -1,5 +1,7 @@
 # Distributed Performance & Production Readiness v0.0.35
 
+Historical instructions. For v0.0.36 use [the operations schema 2 upgrade](NATIVE_PERSISTENCE.md); stop all authority runtime services before the upgrade.
+
 Release candidate for the isolated Authority Lab. Not approved for public production. SQLite schema 6 remains unchanged. PostgreSQL authority data tables remain compatible, with additive operations schema 1. Do not re-import or re-activate the existing database.
 
 ## Upgrade existing authority

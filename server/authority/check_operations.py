@@ -34,9 +34,11 @@ with connect() as conn, redis.Redis(host=os.environ["REDIS_HOST"],password=os.en
         consumed=conn.execute('SELECT count(*) FROM astral_authority.consumed_events').fetchone()[0]
         try:pending=cache.xpending(stream,'astral-authority-consumers')['pending']
         except redis.exceptions.ResponseError:pending=-1
-        if consumed==total and pending==0:break
+        groups=cache.xinfo_groups(stream)
+        lag=next((g.get('lag') for g in groups if g['name']=='astral-authority-consumers'),None)
+        if consumed==total and pending==0 and lag==0:break
         time.sleep(1)
-    assert consumed==total and pending==0,(consumed,total,pending)
+    assert consumed==total and pending==0 and lag==0,(consumed,total,pending,lag)
 # A Prometheus scrape or health probe can occupy the observer's bounded
 # connection. Retry only that transient contention; still require all metrics.
 for _ in range(10):
