@@ -36,8 +36,7 @@ if(mode==='prepare'){
  assert.ok(!query.players.some(p=>p.id===b.player_id));
  // Existing synchronous route remains compatible and idempotent.
  const syncKey=randomUUID(),syncBody={op:'upgrade',id:0,kind:'level',revision:a.revision};
- const sync=success(await request('/v1/action',{body:syncBody,token:a.token,key:syncKey}));
- const replay=success(await request('/v1/action',{body:syncBody,token:a.token,key:syncKey}));
+ const [sync,replay]=(await Promise.all([0,1].map(()=>request('/v1/action',{body:syncBody,token:a.token,key:syncKey,immediate:true})))).map(r=>success(r));
  assert.deepEqual(sync,replay);assert.equal(sync.revision,a.revision+1);
  const before=sync.profile;
  const key=randomUUID(),body={op:'battle',stage:1,revision:sync.revision};

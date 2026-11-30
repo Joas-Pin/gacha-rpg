@@ -1,4 +1,5 @@
-import { digest,transaction } from './store.mjs';
+import {runFlow,transactionSteps} from './flow.mjs';
+import { digest } from './store.mjs';
 const ID=/^[a-z][a-z0-9_-]{2,39}$/;
 const SSR=[10,11,13];
 export const STANDARD={id:'standard',label:'Invocação padrão',cost:100,rarity:{R:0.7,SR:0.25,SSR:0.05},pity:30};
@@ -31,23 +32,23 @@ export function validateCatalog(input){
  if(!unique(events))fail('duplicate_event');
  return {version:input.version,banners,events,login_reward:reward(input.login_reward)};
 }
-export function publish(db,input){
+function* publishSteps(db,input){
  const catalog=validateCatalog(input);
- transaction(db,()=>{
-  const previous=db.prepare('SELECT version FROM live_catalog WHERE singleton=1').get();
+ (yield* transactionSteps(db,function*(){
+  const previous=(yield db.prepare('SELECT version FROM live_catalog WHERE singleton=1').get());
   if(previous&&catalog.version<=previous.version)fail('catalog_version_must_increase');
   for(const [kind,items] of [['banner',catalog.banners],['event',catalog.events]])for(const item of items){
    const fingerprint=digest(JSON.stringify(item));
-   const old=db.prepare('SELECT fingerprint FROM live_definitions WHERE kind=? AND id=?').get(kind,item.id);
+   const old=(yield db.prepare('SELECT fingerprint FROM live_definitions WHERE kind=? AND id=?').get(kind,item.id));
    if(old&&old.fingerprint!==fingerprint)fail('definition_id_immutable:'+item.id);
-   if(!old)db.prepare('INSERT INTO live_definitions VALUES(?,?,?)').run(kind,item.id,fingerprint);
+   if(!old)(yield db.prepare('INSERT INTO live_definitions VALUES(?,?,?)').run(kind,item.id,fingerprint));
   }
-  db.prepare('INSERT INTO live_catalog VALUES(1,?,?) ON CONFLICT(singleton) DO UPDATE SET version=excluded.version,payload=excluded.payload').run(catalog.version,JSON.stringify(catalog));
- });
+  (yield db.prepare('INSERT INTO live_catalog VALUES(1,?,?) ON CONFLICT(singleton) DO UPDATE SET version=excluded.version,payload=excluded.payload').run(catalog.version,JSON.stringify(catalog)));
+ }));
  return catalog;
 }
-export function loadCatalog(db){
- const row=db.prepare('SELECT payload FROM live_catalog WHERE singleton=1').get();
+function* loadCatalogSteps(db){
+ const row=(yield db.prepare('SELECT payload FROM live_catalog WHERE singleton=1').get());
  return row?JSON.parse(row.payload):null;
 }
 export const active=(item,now)=>item.id==='standard'||(Date.parse(item.starts_at)<=now&&now<Date.parse(item.ends_at));
@@ -55,12 +56,12 @@ export const utcDay=now=>Math.floor(now/86400000);
 export function publicCatalog(catalog,now){
  return {...catalog,server_time:now,day:utcDay(now),banners:catalog.banners.filter(b=>active(b,now)),events:catalog.events.filter(e=>active(e,now))};
 }
-export function readLive(db,player){
- const row=db.prepare('SELECT state FROM live_players WHERE player_id=?').get(player);
+function* readLiveSteps(db,player){
+ const row=(yield db.prepare('SELECT state FROM live_players WHERE player_id=?').get(player));
  return row?JSON.parse(row.state):{pity:{},events:{},login_day:-1};
 }
-export function writeLive(db,player,state){
- db.prepare('INSERT INTO live_players VALUES(?,?) ON CONFLICT(player_id) DO UPDATE SET state=excluded.state').run(player,JSON.stringify(state));
+function* writeLiveSteps(db,player,state){
+ (yield db.prepare('INSERT INTO live_players VALUES(?,?) ON CONFLICT(player_id) DO UPDATE SET state=excluded.state').run(player,JSON.stringify(state)));
 }
 export const eventState=(state,id)=>Object.hasOwn(state.events,id)?state.events[id]:{count:0,claimed:false};
 export function countEvents(catalog,state,operation,result,now){
@@ -72,3 +73,8 @@ export function countEvents(catalog,state,operation,result,now){
   if(amount>0){const current=eventState(state,e.id);state.events[e.id]={...current,count:Math.min(e.target,current.count+amount)};}
  }
 }
+
+export function publish(db,...args){return runFlow(db,publishSteps(db,...args));}
+export function loadCatalog(db,...args){return runFlow(db,loadCatalogSteps(db,...args));}
+export function readLive(db,...args){return runFlow(db,readLiveSteps(db,...args));}
+export function writeLive(db,...args){return runFlow(db,writeLiveSteps(db,...args));}

@@ -1,3 +1,4 @@
+import { AsyncResource } from 'node:async_hooks';
 import { digest,transaction } from './store.mjs';
 export class CapacityError extends Error {
  constructor(code,status=503){super(code);this.status=status;}
@@ -13,7 +14,8 @@ export class BoundedQueue {
  run(fn){
   if(this.closed||this.size>=this.capacity)return Promise.reject(new CapacityError('busy'));
   return new Promise((resolve,reject)=>{
-   const job={fn,resolve,reject,timer:null};
+   // Preserve the submitting request's pinned database session when draining.
+   const job={fn:AsyncResource.bind(fn),resolve,reject,timer:null};
    job.timer=setTimeout(()=>{
     const i=this.waiting.indexOf(job);
     if(i>=0){this.waiting.splice(i,1);reject(new CapacityError('queue_timeout'));}

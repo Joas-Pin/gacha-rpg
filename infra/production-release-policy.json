@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "min_soak_seconds": 300,
   "min_completed": 50,
   "min_battles_per_s": 0.2,
@@ -14,5 +14,6 @@
     "offsite_backup_restore_review",
     "capacity_and_operating_cost_review",
     "owner_release_approval"
-  ]
+  ],
+  "require_committed_lockfile": true
 }

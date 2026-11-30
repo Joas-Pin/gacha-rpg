@@ -24,3 +24,13 @@ test('attested thresholds still fail when evidence hashes match but results fail
  f.files.set('recovery',bad);f.evidence.artifacts.recovery.sha256=createHash('sha256').update(bad).digest('hex');
  assert.ok(evaluate(policy,f.evidence,commit,p=>f.files.get(p)).failures.includes('recovery_thresholds_not_met'));
 });
+test('v2 blocks missing committed lock or mismatched audit evidence',()=>{
+ const f=fixture(),p={...policy,version:2,require_committed_lockfile:true},lock='c'.repeat(64);
+ f.evidence.policy_version=2;
+ const value={commit,committed_lockfile:true,audit_exit:0,high:0,critical:0,lock_sha256:lock,audit_sha256:'d'.repeat(64),sbom_sha256:'e'.repeat(64)};
+ const bytes=Buffer.from(JSON.stringify(value));f.files.set('supply',bytes);f.evidence.artifacts.supply_chain={path:'supply',sha256:createHash('sha256').update(bytes).digest('hex')};
+ const read=p=>f.files.get(p);
+ assert.ok(evaluate(p,f.evidence,commit,read).failures.includes('committed_lockfile_required'));
+ assert.equal(evaluate(p,f.evidence,commit,read,'f'.repeat(64)).ok,false);
+ assert.equal(evaluate(p,f.evidence,commit,read,lock).ok,true);
+});
