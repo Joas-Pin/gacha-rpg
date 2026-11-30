@@ -9,7 +9,7 @@ const check=path=>{
   const integrity=db.prepare('PRAGMA integrity_check').all();
   if(integrity.length!==1||integrity[0].integrity_check!=='ok'||db.prepare('PRAGMA foreign_key_check').all().length)throw Error('integrity_failed');
   const schema=db.prepare('PRAGMA user_version').get().user_version;
-  if(schema<1||schema>5)throw Error('unsupported_schema');
+  if(schema<1||schema>6)throw Error('unsupported_schema');
   const players=db.prepare('SELECT count(*) AS n FROM players').get().n;
   return {ok:true,schema,players,bytes:statSync(path).size};
  }finally{db.close();}

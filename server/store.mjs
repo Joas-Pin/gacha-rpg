@@ -13,7 +13,7 @@ export function openStore(path) {
       CREATE TABLE receipts(player_id TEXT NOT NULL REFERENCES players(id), key TEXT NOT NULL, fingerprint TEXT NOT NULL, response TEXT NOT NULL, PRIMARY KEY(player_id,key));
       PRAGMA user_version=1;
       COMMIT;`);
-  } else if (version !== 1 && version !== 2 && version !== 3 && version !== 4 && version !== 5) { db.close(); throw new Error('unsupported_schema'); }
+  } else if (version !== 1 && version !== 2 && version !== 3 && version !== 4 && version !== 5 && version !== 6) { db.close(); throw new Error('unsupported_schema'); }
   if (version < 2) {
     transaction(db,()=>{
       db.exec(`ALTER TABLE sessions ADD COLUMN family TEXT;
@@ -50,6 +50,10 @@ export function openStore(path) {
       CREATE TABLE rate_windows(scope TEXT NOT NULL,subject TEXT NOT NULL,window INTEGER NOT NULL,hits INTEGER NOT NULL,PRIMARY KEY(scope,subject));
       CREATE INDEX rate_window_expiry ON rate_windows(window);
       PRAGMA user_version=5;`);
+  });
+  if (version < 6) transaction(db,()=>{
+    db.exec(`CREATE TABLE receipt_tombstones(player_id TEXT NOT NULL REFERENCES players(id),key TEXT NOT NULL,fingerprint TEXT NOT NULL,PRIMARY KEY(player_id,key));
+      PRAGMA user_version=6;`);
   });
   return db;
 }
