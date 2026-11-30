@@ -18,3 +18,6 @@
 *.sqlite-shm
 
 .env.authority
+
+# Private release evidence (never commit operational logs or audit documents)
+release-evidence/

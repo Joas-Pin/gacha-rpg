@@ -17,7 +17,9 @@ async def main():
     async with await psycopg.AsyncConnection.connect(autocommit=True,connect_timeout=5) as conn:
         if (await (await conn.execute("SELECT current_database()")).fetchone())[0]!="astral_authority":
             raise ValueError("authority_database_required")
-        # Coordinate with dispatcher; intended for stopped APIs/workers/consumer.
+        # Freeze gameplay mutations while scanning the journal, then exclude dispatcher.
+        if not (await (await conn.execute('SELECT pg_try_advisory_lock(87234001)')).fetchone())[0]:
+            raise ValueError('stop_authority_writers_first')
         if not (await (await conn.execute("SELECT pg_try_advisory_lock(87235001)")).fetchone())[0]:
             raise ValueError("stop_dispatcher_first")
         async with Redis(host=os.environ.get("REDIS_HOST","redis"),password=os.environ["REDIS_PASSWORD"],decode_responses=True,socket_connect_timeout=2,socket_timeout=3) as cache:

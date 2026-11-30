@@ -36,7 +36,7 @@ authority stop api-a api-b worker dispatcher consumer
 authority run --no-deps --rm -T tools python server/authority/reconcile.py repair
 authority up -d --wait --scale worker=3 api-a api-b worker dispatcher consumer
 ```
-Repair checks mapped stream entries, republishes missing ones, and updates PG delivery acknowledgements in batches; safe to rerun after interruption. No Redis flush or deletion on real deployments. Existing consumed receipts deduplicate replay. Does not recover rate-limit counters or guarantee historical ordering; external consumers need their own reconciliation contract. CI deletes only the two event keys in a disposable lab then verifies reconstruction, redelivery and unchanged receipt cardinality.
+Repair holds the shared gameplay gate exclusively and the dispatcher lock, checks mapped stream entry fields, republishes missing ones, and updates PG delivery acknowledgements in batches; safe to rerun after interruption. No Redis flush or deletion on real deployments. Existing consumed receipts deduplicate replay. Does not recover rate-limit counters or guarantee historical ordering; external consumers need their own reconciliation contract. CI deletes only the two event keys in a disposable lab then verifies reconstruction, redelivery and unchanged receipt cardinality.
 
 ## Observability and benchmark
 Grafana: http://127.0.0.1:3002, user astral_admin, password from .env.authority; optional dashboard profile, provisioned datasource and dashboard. Prometheus http://127.0.0.1:9092. Metrics include astral_authority_events_consumed. Existing health and worker metrics remain.
