@@ -13,7 +13,7 @@ export function openStore(path) {
       CREATE TABLE receipts(player_id TEXT NOT NULL REFERENCES players(id), key TEXT NOT NULL, fingerprint TEXT NOT NULL, response TEXT NOT NULL, PRIMARY KEY(player_id,key));
       PRAGMA user_version=1;
       COMMIT;`);
-  } else if (version !== 1 && version !== 2) { db.close(); throw new Error('unsupported_schema'); }
+  } else if (version !== 1 && version !== 2 && version !== 3) { db.close(); throw new Error('unsupported_schema'); }
   if (version < 2) {
     transaction(db,()=>{
       db.exec(`ALTER TABLE sessions ADD COLUMN family TEXT;
@@ -24,6 +24,12 @@ export function openStore(path) {
         PRAGMA user_version=2;`);
     });
   }
+  if (version < 3) transaction(db,()=>{
+    db.exec(`CREATE TABLE live_catalog(singleton INTEGER PRIMARY KEY CHECK(singleton=1),version INTEGER NOT NULL,payload TEXT NOT NULL);
+      CREATE TABLE live_definitions(kind TEXT NOT NULL,id TEXT NOT NULL,fingerprint TEXT NOT NULL,PRIMARY KEY(kind,id));
+      CREATE TABLE live_players(player_id TEXT PRIMARY KEY REFERENCES players(id),state TEXT NOT NULL);
+      PRAGMA user_version=3;`);
+  });
   return db;
 }
 export function transaction(db, fn) {

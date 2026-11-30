@@ -8,12 +8,14 @@ import { promisify } from 'node:util';
 import { digest, openStore, transaction, SESSION_TTL } from './store.mjs';
 import { IdentityError, credentials, passwordHash, verifyPassword, recoveryCode, tokenFormat, revokePlayer, issue, rotate, logout } from './identity.mjs';
 
+import { active,utcDay,publicCatalog,readLive,writeLive,eventState,countEvents,loadCatalog,publish } from './live.mjs';
+
 const exec = promisify(execFile);
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const MAX_BODY = 8192;
 const MAX_QUEUE = 16;
 const MAX_RECEIPTS = 2048;
-const actions = new Set(['summon','upgrade','formation','battle','equip','claim_daily','claim_achievement','summon_multi','challenge']);
+const actions = new Set(['summon','upgrade','formation','battle','equip','claim_daily','claim_achievement','summon_multi','challenge','banner_pull','event_claim','event_battle','login_claim']);
 class HttpError extends Error {
   constructor(status, code) { super(code); this.status = status; }
 }
@@ -37,6 +39,9 @@ function actionInput(body) {
   switch(body.op) {
     case 'summon': return {op:'summon'};
     case 'summon_multi': return {op:'summon_multi'};
+    case 'banner_pull': return {op:'banner_pull',banner:body.banner,count:body.count,catalog_version:body.catalog_version};
+    case 'event_claim': case 'event_battle': return {op:body.op,event:body.event,catalog_version:body.catalog_version};
+    case 'login_claim': return {op:'login_claim',day:body.day,catalog_version:body.catalog_version};
     case 'challenge': return {op:'challenge',mode:body.mode,index:body.index};
     case 'upgrade': return {op:'upgrade',id:body.id,kind:body.kind};
     case 'formation': return {op:'formation',ids:body.ids};
@@ -49,9 +54,9 @@ function actionInput(body) {
 export async function makeServer({ dataDir = process.env.DATA_DIR || resolve(root,'server-data'), godot = process.env.GODOT_BIN || 'godot', allowedOrigin = process.env.ALLOWED_ORIGIN || '', gameDir = resolve(root,'game'), catalogPath = resolve(root,'server/catalog.json') } = {}) {
   dataDir = resolve(dataDir);
   await mkdir(dataDir,{recursive:true,mode:0o700});
-  const catalog = JSON.parse(await readFile(catalogPath,'utf8'));
-  if (!Number.isInteger(catalog.version) || !Array.isArray(catalog.banners) || !Array.isArray(catalog.events)) throw new Error('invalid_catalog');
   const db = openStore(join(dataDir,'astral.sqlite'));
+  try { if(!loadCatalog(db))publish(db,JSON.parse(await readFile(catalogPath,'utf8'))); }
+  catch(err){db.close();throw err;}
   let queue = Promise.resolve(); let pending = 0;
   const rate = new Map();
   const identityRate = new Map();
@@ -100,7 +105,7 @@ export async function makeServer({ dataDir = process.env.DATA_DIR || resolve(roo
       }
       if(req.method==='OPTIONS'){res.writeHead(204);res.end();return;}
       if(req.method==='GET' && req.url==='/health'){
-        db.prepare('SELECT 1').get();respond(res,200,{ok:true,api:1,schema:2});return;
+        db.prepare('SELECT 1').get();respond(res,200,{ok:true,api:1,schema:3});return;
       }
       const ip=req.socket.remoteAddress || 'unknown', now=Date.now();
       if(rate.size>1024) for(const [key,value] of rate) if(now-value.start>60000) rate.delete(key);
@@ -109,8 +114,11 @@ export async function makeServer({ dataDir = process.env.DATA_DIR || resolve(roo
       if(!entry || now-entry.start>60000){entry={start:now,count:0};rate.set(ip,entry);}
       if(++entry.count>60) throw new HttpError(429,'rate_limited');
       if(req.method==='GET' && req.url==='/v1/catalog'){
-        const events=catalog.events.filter(e=>Number.isFinite(Date.parse(e.starts_at)) && Number.isFinite(Date.parse(e.ends_at)) && Date.parse(e.starts_at)<=now && now<Date.parse(e.ends_at));
-        respond(res,200,{ok:true,version:catalog.version,banners:catalog.banners,events});return;
+        respond(res,200,{ok:true,...publicCatalog(loadCatalog(db),now)});return;
+      }
+      if(req.method==='GET' && req.url==='/v1/live'){
+        const row=authenticate(req);
+        respond(res,200,{ok:true,player_id:row.id,revision:row.revision,catalog:publicCatalog(loadCatalog(db),now),live:readLive(db,row.id)});return;
       }
       if(req.method==='POST' && req.url==='/v1/session'){
         const token=randomBytes(32).toString('hex'), id=randomUUID(), expires=now+SESSION_TTL;
@@ -213,12 +221,42 @@ export async function makeServer({ dataDir = process.env.DATA_DIR || resolve(roo
         }
         if(row.revision!==body.revision) return {status:409,body:{ok:false,error:'revision_conflict',revision:row.revision}};
         if(db.prepare('SELECT count(*) AS n FROM receipts WHERE player_id=?').get(row.id).n>=MAX_RECEIPTS) throw new HttpError(409,'receipt_limit');
-        const next=await rpc(row.profile,{...operation,seed:randomInt(1,2147483647)});
+        const acceptedAt=Date.now(),catalog=loadCatalog(db),live=readLive(db,row.id);
+        let request={...operation,seed:randomInt(1,2147483647)};
+        if(['banner_pull','event_claim','event_battle','login_claim'].includes(operation.op)){
+          if(operation.catalog_version!==catalog.version)throw new HttpError(409,'catalog_conflict');
+          if(operation.op==='banner_pull'){
+            const banner=catalog.banners.find(b=>b.id===operation.banner&&b.id!=='standard'&&active(b,acceptedAt));
+            if(!banner||![1,10].includes(operation.count))throw new HttpError(400,'invalid_banner');
+            request={op:'featured_pull',count:operation.count,featured:banner.featured,pity:Object.hasOwn(live.pity,banner.id)?live.pity[banner.id]:0};
+          }else if(operation.op==='login_claim'){
+            const day=utcDay(acceptedAt);
+            if(operation.day!==day||live.login_day>=day)throw new HttpError(400,'invalid_login_claim');
+            request={op:'live_reward',...catalog.login_reward};
+            live.login_day=day;
+          }else{
+            const event=catalog.events.find(e=>e.id===operation.event&&active(e,acceptedAt));
+            if(!event)throw new HttpError(400,'inactive_event');
+            const progress=eventState(live,event.id);
+            if(operation.op==='event_claim'){
+              if(progress.claimed||progress.count<event.target)throw new HttpError(400,'invalid_event_claim');
+              request={op:'live_reward',...event.reward};
+              live.events[event.id]={...progress,claimed:true};
+            }else{
+              if(event.metric!=='challenge_wins'||progress.claimed||progress.count>=event.target)throw new HttpError(400,'invalid_event_challenge');
+              request={op:'event_battle',stage:event.stage,seed:request.seed};
+            }
+          }
+        }
+        const next=await rpc(row.profile,request);
         if(!next.result.ok) return {status:['save_failed','profile_unavailable'].includes(next.result.error)?500:400,body:next.result};
-        const response={...next.result,revision:row.revision+1,player_id:row.id};
+        if(operation.op==='banner_pull')live.pity[operation.banner]=next.result.result.banner_pity;
+        countEvents(catalog,live,operation,next.result.result||{},acceptedAt);
+        const response={...next.result,revision:row.revision+1,player_id:row.id,live};
         transaction(db,()=>{
           const updated=db.prepare('UPDATE players SET profile=?,revision=revision+1 WHERE id=? AND revision=?').run(next.profile,row.id,row.revision);
           if(updated.changes!==1) throw new HttpError(409,'revision_conflict');
+          writeLive(db,row.id,live);
           db.prepare('INSERT INTO receipts(player_id,key,fingerprint,response) VALUES(?,?,?,?)').run(row.id,key,fingerprint,JSON.stringify(response));
         });
         return {status:200,body:response};
