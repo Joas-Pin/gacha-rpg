@@ -76,19 +76,25 @@ expect(await req('/v1/profile',undefined,actor.token),401,'unauthorized');
 expect(await req('/v1/session/refresh',{refresh_token:actor.refresh_token}),401,'unauthorized');
 expect(await req('/v1/account/login',{username:actor.username,password}),403,'beta_access_denied');
 admin('restore',actor.player_id);
-expect(await req('/v1/account/login',{username:actor.username,password}),200);
-const deletion=expect(await req('/v1/beta/privacy',{kind:'deletion'},(await req('/v1/account/login',{username:actor.username,password})).data.token),200);
+const restored=expect(await req('/v1/account/login',{username:actor.username,password}),200);
+const deletion=expect(await req('/v1/beta/privacy',{kind:'deletion'},restored.token),200);
 assert.equal(admin('plan-deletion',deletion.id).eligible_pristine,false);
+assert.throws(()=>admin('delete-pristine',deletion.id,'--confirm',deletion.id),/deletion_requires_manual_review/);
 const cleanInvite=admin('invite','--hours','1').invite;
 const clean=expect(await req('/v1/account/register',{username:'beta_pristine',password,invite:cleanInvite,notice_version:1}),201);
 const erase=expect(await req('/v1/beta/privacy',{kind:'deletion'},clean.token),200);
 assert.equal(admin('plan-deletion',erase.id).eligible_pristine,true);
+assert.throws(()=>admin('delete-pristine',erase.id,'--confirm',erase.id),/suspend_first/);
 admin('suspend',clean.player_id);
+assert.throws(()=>admin('delete-pristine',erase.id,'--confirm',randomUUID()),/confirmation_mismatch/);
 assert.equal(admin('delete-pristine',erase.id,'--confirm',erase.id).scope,'active_postgres_only');
 expect(await req('/v1/account/login',{username:'beta_pristine',password}),401,'invalid_credentials');
 expect(await req('/v1/account/register',{username:'beta_reuse',password,invite:cleanInvite,notice_version:1}),403,'beta_invite_invalid');
 const dashboard=admin('dashboard');
 assert.ok(dashboard.members.active>=1&&Array.isArray(dashboard.feedback));
+// Identity limiter is intentionally shared across the gateway IP. Start the
+// Godot registration in a fresh minute instead of weakening admission rules.
+await sleep(60000-Date.now()%60000+1000);
 const godotInvite=admin('invite','--hours','1').invite;
 execFileSync('bash',['tools/run_godot_test.sh','res://tests/closed_beta_test.gd'],{env:{...process.env,ASTRAL_BETA_INVITE:godotInvite},stdio:['ignore','inherit','inherit'],timeout:120000});
 admin('policy','maintenance','1');

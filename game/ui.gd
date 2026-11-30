@@ -1666,6 +1666,7 @@ func _account_page() -> void:
 	account_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	account_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	account_scroll.follow_focus = true
+	account_scroll.clip_contents = true
 	body.add_child(account_scroll)
 	var form := VBoxContainer.new()
 	form.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1735,8 +1736,10 @@ func _account_page() -> void:
 		account_privacy_kind.add_item(option)
 	beta_panel.add_child(account_privacy_kind)
 	_button(beta_panel,"Solicitar análise de privacidade",func(): _account_request("beta-privacy"))
-	account_status = _label(beta_panel,"Conta: " + (live.username if not live.username.is_empty() else "não autenticada"),14)
+	account_status = _label(body,"Conta: " + (live.username if not live.username.is_empty() else "não autenticada"),14)
 	account_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	for control in [live_url,account_name,account_password,account_recovery,account_invite,account_notice,account_feedback_category,account_feedback_rating,account_privacy_kind]:
+		control.custom_minimum_size.y = PremiumUI.TOUCH_HEIGHT
 
 func _account_request(kind: String) -> void:
 	if live_busy:
