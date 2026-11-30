@@ -2,7 +2,7 @@ config_version=5
 
 [application]
 config/name="Gacha RPG"
-config/version="0.0.26"
+config/version="0.0.27"
 run/main_scene="res://main.tscn"
 config/icon="res://assets/brand/emblem.svg"
 boot_splash/image="res://assets/brand/loading.png"

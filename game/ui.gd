@@ -50,6 +50,11 @@ var live_url: LineEdit
 var live_token: LineEdit
 var live_status: Label
 var live_busy: bool = false
+var account_name: LineEdit
+var account_password: LineEdit
+var account_recovery: LineEdit
+var account_status: Label
+var issued_recovery: String = ""
 var backdrop: TextureRect
 var scrim: ColorRect
 var nav_buttons: Dictionary = {}
@@ -1557,8 +1562,9 @@ func _live_page() -> void:
 	_button(actions,"Nova sessão",func(): _live_request("create"))
 	_button(actions,"Consultar",func(): _live_request("refresh"))
 	_button(actions,"Invocar / repetir",func(): _live_request("summon"))
+	_button(actions,"Conta",_account_page)
 	_button(actions,"Copiar chave",func():
-		if not live.token.is_empty():
+		if not live.token.is_empty() and live.refresh_token.is_empty():
 			DisplayServer.clipboard_set(live.token))
 	_button(actions,"Voltar",_settings)
 	live_status = _label(panel,"Nenhuma conexão automática.",14)
@@ -1600,6 +1606,78 @@ func _live_request(kind: String) -> void:
 	if page == "live" and is_instance_valid(live_token):
 		live_token.text = live.token
 		_live_show("Operação concluída" if data.get("ok",false) else "Falha: " + str(data.get("error","unknown")) + (" | repita a mesma operação se necessário" if data.get("uncertain",false) else ""))
+
+func _account_page() -> void:
+	_screen("account","Conta online")
+	var panel := _panel(body)
+	var warning := _label(panel,"Conta experimental separada do offline. Use uma senha exclusiva de teste. Guarde o código de recuperação fora do jogo.",14)
+	warning.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	live_url = LineEdit.new()
+	live_url.placeholder_text = "HTTPS ou loopback local"
+	live_url.text = live.endpoint
+	panel.add_child(live_url)
+	account_name = LineEdit.new()
+	account_name.placeholder_text = "Usuário: 3–32 letras ASCII, números ou _"
+	account_name.text = live.username
+	panel.add_child(account_name)
+	account_password = LineEdit.new()
+	account_password.secret = true
+	account_password.placeholder_text = "Senha (mínimo 12 caracteres; nova na recuperação)"
+	panel.add_child(account_password)
+	account_recovery = LineEdit.new()
+	account_recovery.secret = true
+	account_recovery.placeholder_text = "Código de recuperação (somente para recuperar)"
+	panel.add_child(account_recovery)
+	var actions := HBoxContainer.new()
+	panel.add_child(actions)
+	_button(actions,"Cadastrar",func(): _account_request("register"))
+	_button(actions,"Vincular convidado",func(): _account_request("link"))
+	_button(actions,"Entrar",func(): _account_request("login"))
+	_button(actions,"Recuperar",func(): _account_request("recover"))
+	var secondary := HBoxContainer.new()
+	panel.add_child(secondary)
+	_button(secondary,"Renovar sessão",func(): _account_request("renew"))
+	_button(secondary,"Novo código",func(): _account_request("recovery-code"))
+	_button(secondary,"Copiar código",func():
+		if not issued_recovery.is_empty():
+			DisplayServer.clipboard_set(issued_recovery)
+			account_status.text = "Código copiado, se permitido. Guarde-o com segurança.")
+	_button(secondary,"Sair",func(): _account_request("logout"))
+	_button(secondary,"Voltar",_live_page)
+	account_status = _label(panel,"Conta: " + (live.username if not live.username.is_empty() else "não autenticada"),14)
+	account_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+
+func _account_request(kind: String) -> void:
+	if live_busy:
+		return
+	var endpoint: String = live_url.text.strip_edges().trim_suffix("/")
+	if not LiveClient.valid_endpoint(endpoint):
+		account_status.text = "Endereço inválido."
+		return
+	if endpoint != live.endpoint:
+		live.clear_session()
+		issued_recovery = ""
+	live.endpoint = endpoint
+	var name: String = account_name.text
+	var password: String = account_password.text
+	var code: String = account_recovery.text
+	account_password.clear()
+	account_recovery.clear()
+	live_busy = true
+	account_status.text = "Consultando servidor..."
+	var data: Dictionary = {}
+	match kind:
+		"renew": data = await live.renew()
+		"logout": data = await live.sign_out()
+		_: data = await live.account(kind,name,password,code)
+	live_busy = false
+	if data.get("ok",false):
+		if kind in ["register","link","login","recover","logout"]:
+			issued_recovery = ""
+		if data.has("recovery_code"):
+			issued_recovery = str(data["recovery_code"])
+	if page == "account" and is_instance_valid(account_status):
+		account_status.text = ("Operação concluída | " + live.username + (" | Copie e guarde o código de recuperação." if data.has("recovery_code") else "")) if data.get("ok",false) else "Falha: " + str(data.get("error","unknown"))
 
 func _diagnostics_page() -> void:
 	_screen("diagnostics","Desempenho")

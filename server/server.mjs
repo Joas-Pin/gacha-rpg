@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { digest, openStore, transaction, SESSION_TTL } from './store.mjs';
+import { IdentityError, credentials, passwordHash, verifyPassword, recoveryCode, tokenFormat, revokePlayer, issue, rotate, logout } from './identity.mjs';
 
 const exec = promisify(execFile);
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -48,6 +49,7 @@ export async function makeServer({ dataDir = process.env.DATA_DIR || resolve(roo
   const db = openStore(join(dataDir,'astral.sqlite'));
   let queue = Promise.resolve(); let pending = 0;
   const rate = new Map();
+  const identityRate = new Map();
   async function rpc(profile, request) {
     const dir = await mkdtemp(join(dataDir,'rpc-'));
     try {
@@ -77,7 +79,7 @@ export async function makeServer({ dataDir = process.env.DATA_DIR || resolve(roo
     const match = /^Bearer ([a-f0-9]{64})$/.exec(String(req.headers.authorization || ''));
     if (!match) throw new HttpError(401,'unauthorized');
     const tokenHash = digest(match[1]);
-    const row = db.prepare('SELECT p.* FROM sessions s JOIN players p ON p.id=s.player_id WHERE s.token_hash=? AND s.expires>?').get(tokenHash,Date.now());
+    const row = db.prepare('SELECT p.*,s.family FROM sessions s JOIN players p ON p.id=s.player_id WHERE s.token_hash=? AND s.expires>?').get(tokenHash,Date.now());
     if (!row) throw new HttpError(401,'unauthorized');
     return {...row,tokenHash};
   }
@@ -93,7 +95,7 @@ export async function makeServer({ dataDir = process.env.DATA_DIR || resolve(roo
       }
       if(req.method==='OPTIONS'){res.writeHead(204);res.end();return;}
       if(req.method==='GET' && req.url==='/health'){
-        db.prepare('SELECT 1').get();respond(res,200,{ok:true,api:1,schema:1});return;
+        db.prepare('SELECT 1').get();respond(res,200,{ok:true,api:1,schema:2});return;
       }
       const ip=req.socket.remoteAddress || 'unknown', now=Date.now();
       if(rate.size>1024) for(const [key,value] of rate) if(now-value.start>60000) rate.delete(key);
@@ -118,9 +120,66 @@ export async function makeServer({ dataDir = process.env.DATA_DIR || resolve(roo
         });
         respond(res,201,{...created,token,player_id:id,expires_at:expires,revision:0});return;
       }
+      if(req.method==='POST' && (req.url.startsWith('/v1/account/') || req.url==='/v1/session/refresh')){
+        if(identityRate.size>1024)for(const [key,value] of identityRate)if(now-value.start>60000)identityRate.delete(key);
+        if(!identityRate.has(ip)&&identityRate.size>=2048)throw new HttpError(429,'rate_limited');
+        let limit=identityRate.get(ip);
+        if(!limit||now-limit.start>60000){limit={start:now,count:0};identityRate.set(ip,limit);}
+        if(++limit.count>20)throw new HttpError(429,'rate_limited');
+        const body=await readJson(req);
+        const data=await enqueue(async()=>{
+          if(req.url==='/v1/session/refresh')return {ok:true,...rotate(db,body.refresh_token)};
+          if(req.url==='/v1/account/recovery-code'){
+            const row=authenticate(req);
+            const account=db.prepare('SELECT * FROM accounts WHERE player_id=?').get(row.id);
+            if(!account||typeof body.password!=='string'||Buffer.byteLength(body.password)>256||!await verifyPassword(body.password,account.password_hash))throw new HttpError(401,'invalid_credentials');
+            const code=recoveryCode();
+            db.prepare('UPDATE accounts SET recovery_hash=? WHERE player_id=?').run(digest(code),row.id);
+            return {ok:true,recovery_code:code};
+          }
+          if(!['/v1/account/register','/v1/account/link','/v1/account/login','/v1/account/recover'].includes(req.url))throw new HttpError(404,'not_found');
+          const {username,password}=credentials(body);
+          const account=db.prepare('SELECT * FROM accounts WHERE username=?').get(username);
+          if(req.url==='/v1/account/login'){
+            if(!await verifyPassword(password,account?.password_hash)||!account)throw new HttpError(401,'invalid_credentials');
+            const row=db.prepare('SELECT * FROM players WHERE id=?').get(account.player_id);
+            const next=await rpc(row.profile,{op:'profile'});
+            if(!next.result.ok)throw new HttpError(500,'profile_unavailable');
+            const tokens=transaction(db,()=>issue(db,row.id));
+            return {...next.result,...tokens,username,revision:row.revision};
+          }
+          if(req.url==='/v1/account/recover'){
+            if(!account||!tokenFormat(body.recovery_code)||digest(body.recovery_code)!==account.recovery_hash)throw new HttpError(401,'invalid_credentials');
+            const hash=await passwordHash(password),code=recoveryCode();
+            const row=db.prepare('SELECT * FROM players WHERE id=?').get(account.player_id);
+            const next=await rpc(row.profile,{op:'profile'});
+            if(!next.result.ok)throw new HttpError(500,'profile_unavailable');
+            const tokens=transaction(db,()=>{
+              db.prepare('UPDATE accounts SET password_hash=?,recovery_hash=? WHERE player_id=?').run(hash,digest(code),row.id);
+              revokePlayer(db,row.id);
+              return issue(db,row.id);
+            });
+            return {...next.result,...tokens,username,revision:row.revision,recovery_code:code};
+          }
+          if(account)throw new HttpError(409,'username_unavailable');
+          const linking=req.url==='/v1/account/link';
+          const row=linking?authenticate(req):null;
+          if(row&&db.prepare('SELECT 1 FROM accounts WHERE player_id=?').get(row.id))throw new HttpError(409,'already_linked');
+          const hash=await passwordHash(password),code=recoveryCode(),id=row?.id||randomUUID();
+          const next=await rpc(row?.profile??null,{op:linking?'profile':'create'});
+          if(!next.result.ok)throw new HttpError(500,'profile_unavailable');
+          const tokens=transaction(db,()=>{
+            if(!linking)db.prepare('INSERT INTO players(id,profile) VALUES(?,?)').run(id,next.profile);
+            db.prepare('INSERT INTO accounts(player_id,username,password_hash,recovery_hash) VALUES(?,?,?,?)').run(id,username,hash,digest(code));
+            if(linking)revokePlayer(db,id);
+            return issue(db,id);
+          });
+          return {...next.result,...tokens,username,revision:row?.revision??0,recovery_code:code};
+        });
+        respond(res,req.url==='/v1/account/register'?201:200,data);return;
+      }
       if(req.method==='POST' && req.url==='/v1/logout'){
-        const row=authenticate(req);
-        db.prepare('DELETE FROM sessions WHERE token_hash=?').run(row.tokenHash);
+        await enqueue(()=>logout(db,authenticate(req)));
         respond(res,200,{ok:true});return;
       }
       if(req.method==='GET' && req.url==='/v1/profile'){
@@ -161,7 +220,7 @@ export async function makeServer({ dataDir = process.env.DATA_DIR || resolve(roo
       });
       respond(res,data.status,data.body);
     }catch(err){
-      if(!res.headersSent && !res.destroyed) respond(res,err instanceof HttpError?err.status:500,{ok:false,error:err instanceof HttpError?err.message:'internal_error'});
+      if(!res.headersSent && !res.destroyed) respond(res,(err instanceof HttpError||err instanceof IdentityError)?err.status:500,{ok:false,error:(err instanceof HttpError||err instanceof IdentityError)?err.message:'internal_error'});
     }
   });
   server.requestTimeout=20000;

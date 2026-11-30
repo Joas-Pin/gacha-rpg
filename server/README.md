@@ -14,3 +14,6 @@ Run from repository root after Godot import: `node server/server.mjs`; or `docke
 
 ## Persistence and limitations
 Each RPC runs on an isolated temporary cfg, then SQLite commits updated profile, revision and receipt in one transaction. No direct client balance/save uploads. Existing prototype .cfg files are NOT automatically imported; old tokens do not work against SQLite. Retain original files separately. DB contains test player state; backup consistently using SQLite backup tooling, not copying only the WAL database during writes. Single-process lab; per-IP limits are not distributed, no recovery, TLS termination, monitoring, data deletion workflow or production review. Anonymous sessions are not production authentication. No automatic offline/online merge; remote snapshots are displayed separately in Godot's opt-in lab. No network on startup. Lost response to initial session creation can orphan a test account. Receipt quota and expiry require production lifecycle design.
+
+## v0.0.27
+Schema 2 migra automaticamente o SQLite v1. Os fluxos de conta permanente, recuperação por código e refresh são descritos em [Cloud Identity](../docs/CLOUD_IDENTITY.md). O prazo de 30 dias acima continua válido para sessões de convidados; contas vinculadas usam access/refresh separados. Faça backup antes da atualização.
