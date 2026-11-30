@@ -1,4 +1,5 @@
 import { createServer } from 'node:http';
+import { isIP } from 'node:net';
 import { randomBytes, randomInt, randomUUID } from 'node:crypto';
 import { mkdir, mkdtemp, readFile, writeFile, rm } from 'node:fs/promises';
 import { resolve, dirname, join } from 'node:path';
@@ -127,10 +128,12 @@ export async function makeServer({ dataDir = process.env.DATA_DIR || resolve(roo
       }
       if(req.method==='OPTIONS'){res.writeHead(204);res.end();return;}
       if(req.method==='GET' && req.url==='/health'){
-        db.prepare('SELECT 1').get();respond(res,200,{ok:true,api:1,schema:5});return;
+        const schema=db.prepare('PRAGMA user_version').get().user_version;
+        if(schema!==5||!loadCatalog(db))throw new HttpError(503,'not_ready');
+        respond(res,200,{ok:true,api:1,schema});return;
       }
       const forwarded=req.headers['x-astral-client-ip'];
-      const ip=trustProxy&&typeof forwarded==='string'&&/^[0-9a-fA-F:.]{3,45}$/.test(forwarded)?forwarded:(req.socket.remoteAddress||'unknown'),now=Date.now();
+      const ip=trustProxy&&typeof forwarded==='string'&&isIP(forwarded)?forwarded:(req.socket.remoteAddress||'unknown'),now=Date.now();
       if(hardened&&(!consumeLimit(db,'global','all',600,now)||!consumeLimit(db,'ip',ip,120,now)))throw new HttpError(429,'rate_limited');
       if(rate.size>1024) for(const [key,value] of rate) if(now-value.start>60000) rate.delete(key);
       if(!rate.has(ip) && rate.size>=2048) throw new HttpError(429,'rate_limited');
@@ -313,7 +316,7 @@ export async function makeServer({ dataDir = process.env.DATA_DIR || resolve(roo
   server.headersTimeout=10000;
   server.maxRequestsPerSocket=100;
   server.keepAliveTimeout=5000;
-  server.on('close',()=>{stopping=true;writes.close();reads.close();Promise.all([writes.idle(),reads.idle()]).then(()=>{engine.close();return engine.idle();}).then(()=>db.close());});
+  server.on('close',()=>{stopping=true;writes.close();reads.close();Promise.all([writes.idle(),reads.idle()]).then(()=>{engine.close();return engine.idle();}).then(()=>db.close()).catch(()=>{if(structuredLogs)console.error(JSON.stringify({event:'shutdown_error'}));});});
   server.beginShutdown=()=>{stopping=true;};
   return server;
 }

@@ -11,7 +11,7 @@ permissions:
 jobs:
   server:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - name: Import verified art bundle
@@ -109,7 +109,7 @@ jobs:
           python3 tools/generate_audio.py
           godot --headless --path game --editor --import
       - name: Exercise real HTTP API and Godot rules
-        run: node --test server/server.test.mjs server/identity.test.mjs server/progression.test.mjs server/replay.test.mjs server/live.test.mjs server/social.test.mjs
+        run: node --test server/server.test.mjs server/identity.test.mjs server/progression.test.mjs server/replay.test.mjs server/live.test.mjs server/social.test.mjs server/operations.test.mjs
       - name: Godot client HTTP integration
         shell: bash
         run: |
@@ -138,3 +138,23 @@ jobs:
           done
           curl -fsS http://127.0.0.1:18787/health
           curl -fsS -X POST http://127.0.0.1:18787/v1/session | node -e 'let s="";process.stdin.on("data",x=>s+=x);process.stdin.on("end",()=>{if(JSON.parse(s).revision!==0)process.exit(1)})'
+      - name: Isolated hardened staging smoke
+        shell: bash
+        run: |
+          set -euo pipefail
+          compose() { docker compose -p astral-ci-staging -f compose.staging.yaml "$@"; }
+          trap 'compose logs --tail=40; compose down -v' EXIT
+          compose config --quiet
+          compose up -d --build --wait --wait-timeout 120
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8790/health; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:8790/health | node -e 'let s="";process.stdin.on("data",x=>s+=x);process.stdin.on("end",()=>{if(JSON.parse(s).schema!==5)process.exit(1)})'
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8790/metrics)" = 404
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8790/v1/social)" = 401
+          compose exec -T prometheus promtool check config /etc/prometheus/prometheus.yml
+          compose exec -T astral node -e 'fetch("http://127.0.0.1:8787/metrics").then(r=>r.text()).then(s=>{if(!s.includes("astral_queue_depth"))process.exit(1)})'
+          compose exec -T astral node server/backup.mjs backup /tmp/ci-backup.sqlite
+          compose exec -T astral node server/backup.mjs verify /tmp/ci-backup.sqlite
+          ASTRAL_LOAD_REQUESTS=30 ASTRAL_LOAD_CONCURRENCY=4 node tools/load_service.mjs
