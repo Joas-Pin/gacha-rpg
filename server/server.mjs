@@ -320,7 +320,7 @@ export async function makeServer({ dataDir = process.env.DATA_DIR || resolve(roo
           if(req.url!=='/v1/session/refresh'&&typeof body.username==='string'&&!(await limit('identity_name',body.username.trim().toLowerCase().slice(0,32),12,now)))throw new HttpError(429,'rate_limited');
         }
         const data=await enqueue(async()=>{
-          if(req.url==='/v1/session/refresh')return {ok:true,...rotate(db,body.refresh_token)};
+          if(req.url==='/v1/session/refresh')return {ok:true,...(await rotate(db,body.refresh_token))};
           if(req.url==='/v1/account/recovery-code'){
             const row=(await authenticate(req));
             const account=(await db.prepare('SELECT * FROM accounts WHERE player_id=?').get(row.id));
