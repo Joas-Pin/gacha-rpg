@@ -85,10 +85,10 @@ test('schema 4 migration, concurrent idempotency, moderation, backup and isolate
   await stop();
   // Simulate populated schema 4; only new v5 tables removed.
   const old=new DatabaseSync(join(source,'astral.sqlite'));
-  try{old.exec('DROP TABLE social_reports; DROP TABLE social_blocks; DROP TABLE rate_windows; PRAGMA user_version=4;');}finally{old.close();}
+  try{old.exec('DROP TABLE receipt_tombstones; DROP TABLE social_reports; DROP TABLE social_blocks; DROP TABLE rate_windows; PRAGMA user_version=4;');}finally{old.close();}
   await start(source);
   const health=await call('/health');
-  assert.equal(health.data.schema,5);assert.ok(health.requestId);
+  assert.equal(health.data.schema,6);assert.ok(health.requestId);
   assert.equal((await view('a')).friends[0].accepted,1);
   const revision=clients.a.revision,body={op:'upgrade',id:0,kind:'level',revision},key='concurrent-receipt-01';
   const [r1,r2]=await Promise.all([call('/v1/action',body,clients.a.token,key),call('/v1/action',body,clients.a.token,key)]);
@@ -129,7 +129,7 @@ test('schema 4 migration, concurrent idempotency, moderation, backup and isolate
   assert.ok(!metrics.includes('ops_test_a'));
   // Online consistent backup including committed writes, without touching live DB.
   const info=JSON.parse((await exec(process.execPath,['server/backup.mjs','backup',backup],{env})).stdout);
-  assert.equal(info.schema,5);assert.equal(info.players,2);
+  assert.equal(info.schema,6);assert.equal(info.players,2);
   await assert.rejects(exec(process.execPath,['server/backup.mjs','backup',backup],{env}));
   assert.equal(JSON.parse((await exec(process.execPath,['server/backup.mjs','verify',backup],{env})).stdout).ok,true);
   const expected=(await call('/v1/profile',null,clients.a.token)).data;

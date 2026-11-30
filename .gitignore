@@ -10,3 +10,9 @@
 /game/assets/brand/icon.png
 /game/assets/brand/loading.png
 /game/assets/brand/*.png.import
+
+.env.scale
+*.pg.dump
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm

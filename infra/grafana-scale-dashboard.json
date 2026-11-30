@@ -1,0 +1,139 @@
+{
+  "title": "Astral scalability lab",
+  "uid": "astral-scale-ops",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "15s",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "HTTP requests/s",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "sum(rate(astral_http_requests_total[5m]))",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "astral-prometheus"
+          }
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "HTTP 5xx/s",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "sum(rate(astral_http_requests_total{status=~\"5..\"}[5m]))",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "astral-prometheus"
+          }
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Queue depth",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "astral_queue_depth",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "astral-prometheus"
+          }
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Engine failures/s",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "rate(astral_engine_failures_total[5m])",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "astral-prometheus"
+          }
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Engine mean seconds",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "rate(astral_engine_duration_seconds_sum[5m]) / clamp_min(rate(astral_engine_calls_total[5m]), 0.001)",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "astral-prometheus"
+          }
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Process RSS MiB",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 12,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "astral_process_rss_bytes / 1048576",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "astral-prometheus"
+          }
+        }
+      ]
+    }
+  ]
+}

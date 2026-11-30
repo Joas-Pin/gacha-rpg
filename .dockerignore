@@ -7,3 +7,9 @@ server-data
 *.aab
 *.keystore
 .env
+
+.env.scale
+*.pg.dump
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm

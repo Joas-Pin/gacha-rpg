@@ -29,3 +29,6 @@ SQLite schema 4, authenticated GET /v1/social?q=... and social operations throug
 
 ## v0.0.32
 Schema 5. Optional hardened runtime (ASTRAL_HARDENED=1), bounded read workers, private staging metrics (ASTRAL_METRICS=1), moderation CLI and online consistent backup verification. See [production readiness](../docs/PRODUCTION_READINESS.md). Never expose the lab directly.
+
+## v0.0.33
+Schema 6 receipt compaction, HTTP 410 receipt_compacted means the action was previously committed; refresh before explicit new action. The last 256 full responses are retained per player; permanent fingerprints forbid duplicate application. See [data scalability](../docs/DATA_SCALABILITY.md) for the isolated PostgreSQL shadow and preview worker lab.

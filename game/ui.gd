@@ -2194,6 +2194,8 @@ func _cloud_finish(data: Dictionary) -> void:
 		cloud_message = "Falha: " + str(data.get("error","unknown"))
 		if data.get("uncertain",false):
 			cloud_message += " | Repita a pendência com a mesma chave."
+		elif data.get("error","") == "receipt_compacted":
+			cloud_message = "Operação anterior já confirmada. Sincronize o perfil; o replay antigo não está mais disponível."
 		elif data.get("error","") in ["revision_conflict","catalog_conflict","season_conflict"]:
 			cloud_message += " | Sincronize antes de escolher uma nova ação."
 	if page == "cloud":

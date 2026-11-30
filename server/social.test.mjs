@@ -51,9 +51,9 @@ test('schema 3 migration, private social graph, guild permissions and ranked are
   const old=await ok('a',{op:'upgrade',id:0,kind:'level'},'legacy-schema3-001');
   await stop();
   let db=new DatabaseSync(path);
-  try{db.exec('DROP TABLE social_reports; DROP TABLE social_blocks; DROP TABLE rate_windows; DROP TABLE arena_matches; DROP TABLE arena_ratings; DROP TABLE guild_daily; DROP TABLE guild_requests; DROP TABLE guild_members; DROP TABLE guilds; DROP TABLE friends; DROP TABLE social_profiles; PRAGMA user_version=3;');}finally{db.close();}
+  try{db.exec('DROP TABLE receipt_tombstones; DROP TABLE social_reports; DROP TABLE social_blocks; DROP TABLE rate_windows; DROP TABLE arena_matches; DROP TABLE arena_ratings; DROP TABLE guild_daily; DROP TABLE guild_requests; DROP TABLE guild_members; DROP TABLE guilds; DROP TABLE friends; DROP TABLE social_profiles; PRAGMA user_version=3;');}finally{db.close();}
   await start();
-  assert.equal((await call(null,'/health')).data.schema,5);
+  assert.equal((await call(null,'/health')).data.schema,6);
   assert.deepEqual(await call('a','/v1/action',{op:'upgrade',id:0,kind:'level',revision:0},'legacy-schema3-001'),{status:200,data:old});
   assert.equal((await view('a')).enabled,false);
   const before=(await call('a','/v1/profile')).data.profile;

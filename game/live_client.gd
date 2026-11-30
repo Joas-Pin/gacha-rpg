@@ -172,7 +172,7 @@ func action(inputs: Dictionary) -> Dictionary:
 	if not data.get("uncertain",false) and data.get("error","") != "unauthorized":
 		pending_key = ""
 		pending_body.clear()
-		if data.get("error","") == "revision_conflict":
+		if data.get("error","") in ["revision_conflict","receipt_compacted"]:
 			# Require a fresh snapshot and explicit new action, never auto-rebase a mutation.
 			revision = -1
 	return data

@@ -15,11 +15,13 @@ import { SocialError,socialOp,socialInput,socialView,planSocial,updatePublic } f
 
 import { BoundedQueue,CapacityError,boundedInt,consumeLimit,createMetrics } from './operations.mjs';
 
+import { findReceipt,saveReceipt } from './receipts.mjs';
+
 const exec = promisify(execFile);
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const MAX_BODY = 8192;
 const MAX_QUEUE = 16;
-const MAX_RECEIPTS = 2048;
+// Full receipt retention is handled transactionally in receipts.mjs.
 const actions = new Set(['summon','upgrade','formation','battle','equip','claim_daily','claim_achievement','summon_multi','challenge','banner_pull','event_claim','event_battle','login_claim']);
 class HttpError extends Error {
   constructor(status, code) { super(code); this.status = status; }
@@ -129,7 +131,7 @@ export async function makeServer({ dataDir = process.env.DATA_DIR || resolve(roo
       if(req.method==='OPTIONS'){res.writeHead(204);res.end();return;}
       if(req.method==='GET' && req.url==='/health'){
         const schema=db.prepare('PRAGMA user_version').get().user_version;
-        if(schema!==5||!loadCatalog(db))throw new HttpError(503,'not_ready');
+        if(schema!==6||!loadCatalog(db))throw new HttpError(503,'not_ready');
         respond(res,200,{ok:true,api:1,schema});return;
       }
       const forwarded=req.headers['x-astral-client-ip'];
@@ -255,13 +257,13 @@ export async function makeServer({ dataDir = process.env.DATA_DIR || resolve(roo
       const fingerprint=digest(JSON.stringify([body.revision,operation]));
       const data=await enqueue(async()=>{
         const row=authenticate(req);
-        const receipt=db.prepare('SELECT fingerprint,response FROM receipts WHERE player_id=? AND key=?').get(row.id,key);
+        const receipt=findReceipt(db,row.id,key);
         if(receipt){
           if(receipt.fingerprint!==fingerprint) throw new HttpError(409,'idempotency_conflict');
+          if(receipt.compacted)return {status:410,body:{ok:false,error:'receipt_compacted',committed:true,revision:row.revision}};
           return {status:200,body:JSON.parse(receipt.response)};
         }
         if(row.revision!==body.revision) return {status:409,body:{ok:false,error:'revision_conflict',revision:row.revision}};
-        if(db.prepare('SELECT count(*) AS n FROM receipts WHERE player_id=?').get(row.id).n>=MAX_RECEIPTS) throw new HttpError(409,'receipt_limit');
         const acceptedAt=Date.now(),catalog=loadCatalog(db),live=readLive(db,row.id);
         const social=socialOp(operation.op)?planSocial(db,row.id,operation,acceptedAt):null;
         let request=social?social.request:{...operation,seed:randomInt(1,2147483647)};
@@ -301,7 +303,7 @@ export async function makeServer({ dataDir = process.env.DATA_DIR || resolve(roo
           writeLive(db,row.id,live);
           if(social){social.commit(next);response.result=social.getResult(next);}
           updatePublic(db,row.id,next.result.profile);
-          db.prepare('INSERT INTO receipts(player_id,key,fingerprint,response) VALUES(?,?,?,?)').run(row.id,key,fingerprint,JSON.stringify(response));
+          saveReceipt(db,row.id,key,fingerprint,response);
         });
         return {status:200,body:response};
       });
