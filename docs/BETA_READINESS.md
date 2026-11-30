@@ -70,3 +70,6 @@ SQLite v3 adds catalog, immutable definition registry and per-player live state.
 
 ## v0.0.31 Guilds, Social & Competitive Foundation
 Schema v4, explicit account-only public profile, friendships, guild approval/roles/contributions, monthly Elo-style arena with published defense snapshots and server match selection, progression and guild rankings, Godot Alliance hub and replay. No chat, no PvP currency rewards. 88 planned visual captures. Production abuse controls, device tests and gameplay balance remain pending.
+
+## v0.0.32 Production Infrastructure & Security Hardening
+Schema v5, persistent rate limits in hardened mode, bounded read workers and single writer, queue deadlines, private operational metrics, sanitized request logs, isolated gateway/Prometheus staging, block/report and operator review, verified SQLite backup tool, concurrency and restore tests. No public deployment. PostgreSQL/Redis and durable asynchronous jobs are deferred pending measured load and transaction redesign. 89 visual captures planned.

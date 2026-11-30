@@ -308,7 +308,7 @@ func _run() -> void:
 			quit(1)
 			return
 	scene.live.social = {"enabled":true,"registered":true,"me":{"id":"fixture","nickname":"Astra Vanguard","cleared":8,"tower":2},"season":"2026-12","day":20788,"friends":[{"id":"friend","nickname":"Lunar Dawn","accepted":1,"direction":"outgoing"}],"players":[{"id":"other","nickname":"Solar Dawn"}],"guild":{"id":"guild","name":"Constelacao","points":300},"membership":{"role":"leader","contributed":100,"last_day":20787},"members":[{"id":"fixture","nickname":"Astra Vanguard","role":"leader","contributed":100},{"id":"friend","nickname":"Lunar Dawn","role":"member","contributed":200}],"applicants":[],"arena":{"rating":1032,"wins":2,"losses":0,"draws":0,"used":1,"limit":5,"defense":[0,1,2,3],"matches":[]},"progression":[{"nickname":"Astra Vanguard","cleared":8,"tower":2}],"rankings":[{"nickname":"Astra Vanguard","rating":1032}],"guilds":[{"name":"Constelacao","points":300,"members":2}]}
-	for tab in ["friends","guild","arena","rank"]:
+	for tab in ["friends","guild","arena","rank","safety"]:
 		scene._social_section(tab)
 		if not await _capture(folder + "/79-online-social-" + tab + ".png"):
 			quit(1)
@@ -381,5 +381,5 @@ func _run() -> void:
 			return
 	for suffix in ["",".bak",".tmp"]:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(scene.save_path+suffix))
-	print("Screenshot capture completed: 88 screens")
+	print("Screenshot capture completed: 89 screens")
 	quit(0)
