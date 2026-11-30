@@ -1746,13 +1746,18 @@ func _enter_cloud() -> void:
 		account_status.text = "Falha: " + str(data.get("error","unknown"))
 		return
 	cloud_result = {}
-	cloud_message = "Perfil sincronizado."
+	live_busy = true
+	var content: Dictionary = await live.refresh_live()
+	live_busy = false
+	if page != origin_page:
+		return
+	cloud_message = "Perfil sincronizado." if content.get("ok",false) else "Perfil sincronizado; eventos indisponíveis."
 	_cloud_page("campaign")
 
 func _cloud_page(tab: String = "campaign") -> void:
 	replay_online = false
 	cloud_tab = tab
-	_screen("cloud","ONLINE • " + {"campaign":"Campanha","heroes":"Heróis","summon":"Invocação","team":"Formação","missions":"Missões","history":"Histórico","endgame":"Desafios"}.get(tab,"Jornada"))
+	_screen("cloud","ONLINE • " + {"campaign":"Campanha","heroes":"Heróis","summon":"Invocação","team":"Formação","missions":"Missões","history":"Histórico","endgame":"Desafios","events":"Eventos"}.get(tab,"Jornada"))
 	var remote: Dictionary = live.snapshot
 	var menu := HBoxContainer.new()
 	body.add_child(menu)
@@ -1764,6 +1769,7 @@ func _cloud_page(tab: String = "campaign") -> void:
 	body.add_child(controls)
 	_button(controls,"Sincronizar",_cloud_refresh).disabled = live_busy
 	_button(controls,"Repetir pendência",_cloud_retry).disabled = live_busy or live.pending_key.is_empty() or live.revision < 0
+	_button(controls,"Eventos",_cloud_page.bind("events"))
 	_button(controls,"Conta",_account_page)
 	_button(controls,"Offline",_home)
 	var scroll := ScrollContainer.new()
@@ -1831,6 +1837,7 @@ func _cloud_page(tab: String = "campaign") -> void:
 			_label(panel,"SSR 5%% • SR 25%% • R 70%% • garantia SSR em até 30 invocações | Pity %d/30" % int(remote.get("pity",0)),14).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			_button(panel,"Invocar 1 vez",_cloud_action.bind({"op":"summon"})).disabled = _cloud_blocked() or int(remote.get("gems",0))<100
 			_button(panel,"Invocar 10 • 1000 cristais",_cloud_action.bind({"op":"summon_multi"})).disabled = _cloud_blocked() or int(remote.get("gems",0))<1000
+			_cloud_banners(panel,remote)
 			if cloud_result.has("drops") or cloud_result.has("id"):
 				_button(panel,"Rever invocação",_cloud_reveal)
 			if cloud_result.has("id"):
@@ -1866,6 +1873,8 @@ func _cloud_page(tab: String = "campaign") -> void:
 				var task: Array = Progression.ACHIEVEMENTS[i]
 				var progress: int = heroes.size() if i == 3 else int(remote.get("cleared",0))
 				_button(panel,"%s • %d/%d%s" % [task[1],progress,task[2]," • resgatado" if i in awards else " • resgatar"],_cloud_action.bind({"op":"claim_achievement","index":i})).disabled = _cloud_blocked() or i in awards or progress<int(task[2])
+		"events":
+			_cloud_events(panel,remote)
 		"endgame":
 			var cleared: int = int(remote.get("cleared",0))
 			var tower: int = int(remote.get("tower_best",0))
@@ -1883,6 +1892,56 @@ func _cloud_page(tab: String = "campaign") -> void:
 			for record in remote.get("records",[]):
 				_label(panel,"%s | %s | %d turnos" % [Endgame.title(str(record.get("mode","campaign")),int(record.get("index",record["stage"])) if str(record.get("mode","campaign"))!="campaign" else int(record["stage"])),str(record["result"]),int(record["turns"])],16)
 	note.text = "ONLINE • revisão %d | servidor autoritativo" % live.revision
+
+func _cloud_banners(panel: Container,remote: Dictionary) -> void:
+	var catalog: Dictionary = live.live_catalog
+	var state: Dictionary = live.live_state
+	var version: int = int(catalog.get("version",0))
+	for raw in catalog.get("banners",[]):
+		if not raw is Dictionary or str(raw.get("id",""))=="standard":
+			continue
+		var id: int = int(raw.get("featured",-1))
+		if id<0 or id>=Roster.HEROES.size() or Roster.RARITY[id]!="SSR":
+			continue
+		var banner_id: String = str(raw["id"])
+		_label(panel,str(raw["label"]) + " • " + str(Roster.HEROES[id][1]),22)
+		_feature(panel,Roster.HEROES[id][0],PremiumUI.GOLD,100,true)
+		_label(panel,"Até %s UTC | SSR 5%% • SR 25%% • R 70%% | 50%% dos SSR são o destaque (2,5%% por tentativa normal); outros SSR dividem 2,5%%. Garantia SSR em até 30, sem garantia do destaque. Pity %d/30 independente." % [str(raw.get("ends_at","")).replace("T"," ").trim_suffix("Z"),int(state.get("pity",{}).get(banner_id,0))],14).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		for count in [1,10]:
+			_button(panel,"Invocar %d • %d cristais" % [count,count*100],_cloud_action.bind({"op":"banner_pull","banner":banner_id,"count":count,"catalog_version":version})).disabled = _cloud_blocked() or int(remote.get("gems",0))<count*100
+
+func _cloud_events(panel: Container,remote: Dictionary) -> void:
+	var catalog: Dictionary = live.live_catalog
+	var state: Dictionary = live.live_state
+	if catalog.is_empty():
+		_label(panel,"Catálogo indisponível. Sincronize com o servidor.",18)
+		return
+	var version: int = int(catalog["version"])
+	var day: int = int(catalog["day"])
+	var clock: String = Time.get_datetime_string_from_unix_time(int(float(catalog["server_time"])/1000.0))
+	_label(panel,"Última consulta ao servidor: " + clock.replace("T"," ") + " UTC",14)
+	var reward: Dictionary = catalog.get("login_reward",{})
+	var claimed: bool = int(state.get("login_day",-1))>=day
+	_label(panel,"Presença diária • reinício 00:00 UTC",22)
+	_button(panel,("Resgatado hoje" if claimed else "Resgatar presença") + " | +%d ouro +%d cristais" % [int(reward.get("gold",0)),int(reward.get("gems",0))],_cloud_action.bind({"op":"login_claim","day":day,"catalog_version":version})).disabled = _cloud_blocked() or claimed
+	for raw in catalog.get("events",[]):
+		if not raw is Dictionary:
+			continue
+		var id: String = str(raw["id"])
+		var progress: Dictionary = state.get("events",{}).get(id,{})
+		var target: int = int(raw["target"])
+		var count: int = int(progress.get("count",0))
+		var done: bool = bool(progress.get("claimed",false))
+		var metric: String = str(raw["metric"])
+		var event_reward: Dictionary = raw["reward"]
+		_label(panel,str(raw["label"]),22)
+		var description := _label(panel,"%s • %d/%d | até %s UTC" % [{"wins":"Vitórias","pulls":"Invocações","challenge_wins":"Vitórias no desafio"}.get(metric,metric),count,target,str(raw["ends_at"]).replace("T"," ").trim_suffix("Z")],14)
+		description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		if metric=="challenge_wins":
+			_button(panel,"Desafiar • fase %d" % int(raw["stage"]),_cloud_action.bind({"op":"event_battle","event":id,"catalog_version":version})).disabled = _cloud_blocked() or done or count>=target or int(remote.get("stage",1))<int(raw["stage"])
+		_button(panel,("Prêmio recebido" if done else "Resgatar") + " | +%d ouro +%d cristais" % [int(event_reward["gold"]),int(event_reward["gems"])],_cloud_action.bind({"op":"event_claim","event":id,"catalog_version":version})).disabled = _cloud_blocked() or done or count<target
+	if Replay.valid_bundle(cloud_result.get("waves")):
+		_button(panel,"Rever combate",_start_cloud_replay)
 
 func _cloud_blocked() -> bool:
 	return live_busy or not live.pending_key.is_empty() or live.revision < 0
@@ -1919,6 +1978,10 @@ func _cloud_refresh() -> void:
 		return
 	live_busy = true
 	var data: Dictionary = await live.refresh()
+	if data.get("ok",false):
+		var content: Dictionary = await live.refresh_live()
+		if not content.get("ok",false):
+			live.live_catalog.clear()
 	live_busy = false
 	cloud_message = "Perfil sincronizado." if data.get("ok",false) else "Falha: " + str(data.get("error","unknown"))
 	if page == "cloud":
@@ -1927,12 +1990,12 @@ func _cloud_refresh() -> void:
 func _cloud_finish(data: Dictionary) -> void:
 	if data.get("ok",false):
 		cloud_result = data.get("result",{})
-		cloud_message = "Operação confirmada pelo servidor."
+		cloud_message = "Operação confirmada pelo servidor." + (" | " + str(cloud_result["reward"]) if cloud_result.has("reward") else "")
 	else:
 		cloud_message = "Falha: " + str(data.get("error","unknown"))
 		if data.get("uncertain",false):
 			cloud_message += " | Repita a pendência com a mesma chave."
-		elif data.get("error","") == "revision_conflict":
+		elif data.get("error","") in ["revision_conflict","catalog_conflict"]:
 			cloud_message += " | Sincronize antes de escolher uma nova ação."
 	if page == "cloud":
 		_cloud_page(cloud_tab)

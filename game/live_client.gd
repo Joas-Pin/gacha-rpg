@@ -8,6 +8,8 @@ var player_id: String = ""
 var expires_at: int = 0
 var revision: int = -1
 var snapshot: Dictionary = {}
+var live_catalog: Dictionary = {}
+var live_state: Dictionary = {}
 var pending_key: String = ""
 var pending_body: Dictionary = {}
 var request: HTTPRequest
@@ -32,6 +34,8 @@ func clear_session() -> void:
 	expires_at = 0
 	revision = -1
 	snapshot.clear()
+	live_catalog.clear()
+	live_state.clear()
 	pending_key = ""
 	pending_body.clear()
 
@@ -93,6 +97,8 @@ func send(path: String, method: int = HTTPClient.METHOD_GET, body: Dictionary = 
 		if not incoming_player.is_empty() and incoming_player != player_id:
 			revision = -1
 			snapshot.clear()
+			live_catalog.clear()
+			live_state.clear()
 			pending_key = ""
 			pending_body.clear()
 			player_id = incoming_player
@@ -102,7 +108,14 @@ func send(path: String, method: int = HTTPClient.METHOD_GET, body: Dictionary = 
 			if incoming > revision or snapshot.is_empty() or data["profile"].has("daily_day"):
 				revision = incoming
 				snapshot = data["profile"]
+	if data.get("ok",false) and data.get("live") is Dictionary and str(data.get("player_id","")) == player_id and int(data.get("revision",-1)) >= revision:
+		live_state = data["live"]
+		if data.get("catalog") is Dictionary:
+			live_catalog = data["catalog"]
 	return data
+
+func refresh_live() -> Dictionary:
+	return await send("/v1/live")
 
 func create_session() -> Dictionary:
 	clear_session()
