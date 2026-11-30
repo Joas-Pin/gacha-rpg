@@ -73,3 +73,6 @@ Schema v4, explicit account-only public profile, friendships, guild approval/rol
 
 ## v0.0.32 Production Infrastructure & Security Hardening
 Schema v5, persistent rate limits in hardened mode, bounded read workers and single writer, queue deadlines, private operational metrics, sanitized request logs, isolated gateway/Prometheus staging, block/report and operator review, verified SQLite backup tool, concurrency and restore tests. No public deployment. PostgreSQL/Redis and durable asynchronous jobs are deferred pending measured load and transaction redesign. 89 visual captures planned.
+
+## v0.0.33 Production Data Architecture & Scalability
+Schema 6 removes lifetime full receipt quota by retaining permanent key/fingerprint tombstones; latest 256 full receipts per player. PostgreSQL shadow imports all 20 tables from a verified SQLite snapshot with matching row hashes and receipt order. Separate Redis preview admission, fenced PostgreSQL job leases, two Godot preview workers, Grafana, authenticated load tool and backup script. Live API remains SQLite/single writer, no authoritative cutover or public deployment. 89 captures unchanged. CI covers migration, concurrent worker claims, restore and receipt semantics.

@@ -87,7 +87,7 @@ def simulate(job):
 def finish(conn,job,result=None):
     # Fencing token and unexpired lease prevent stale workers committing.
     if result is not None:
-        return conn.execute("""UPDATE astral_queue.jobs SET status='done',result=%s,profile=NULL,lease_token=NULL,lease_until=NULL,finished_at=now()
+        return conn.execute("""UPDATE astral_queue.jobs SET status='done',result=%s,error=NULL,profile=NULL,lease_token=NULL,lease_until=NULL,finished_at=now()
         WHERE id=%s AND status='running' AND lease_token=%s AND lease_until>now()""",(Jsonb(result),job["id"],job["lease_token"])).rowcount==1
     terminal=job["attempts"]>=MAX_ATTEMPTS
     return conn.execute("""UPDATE astral_queue.jobs SET status=%s,error='engine_failed',profile=CASE WHEN %s THEN NULL ELSE profile END,

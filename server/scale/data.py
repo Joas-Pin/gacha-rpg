@@ -99,6 +99,8 @@ def manifest(conn, db):
     return result
 
 def migrate(conn, db, verify=False):
+    if conn.execute('SHOW lc_collate').fetchone()[0] not in ('C','POSIX'):
+        raise ValueError('target_requires_C_collation')
     init(conn)
     with conn.transaction():
         conn.execute("SELECT pg_advisory_xact_lock(87233001)")
