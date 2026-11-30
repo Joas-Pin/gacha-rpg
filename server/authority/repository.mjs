@@ -45,6 +45,7 @@ export class PostgresRepository {
   try{return this.call({kind:'limit',scope,subject:digest(String(subject)),limit});}
   catch{throw new CapacityError('rate_service_unavailable');}
  }
+ pingCache(){try{return this.call({kind:'ping'});}catch{return false;}}
  async exclusive(fn){
   const deadline=Date.now()+8000;
   while(!this.query('SELECT pg_try_advisory_lock(87234001) AS locked').rows[0].locked){

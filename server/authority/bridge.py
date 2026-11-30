@@ -36,7 +36,9 @@ def main():
                     if kind=="close":
                         print(json.dumps({"ok":True}),flush=True)
                         return
-                    if kind=="limit":
+                    if kind=="ping":
+                        value=bool(cache.ping())
+                    elif kind=="limit":
                         value=bool(cache.eval(LIMIT,1,"astral:api:"+req["scope"]+":"+req["subject"],req["limit"]))
                     elif kind=="query":
                         cursor.execute(req["sql"],tuple(req.get("args",[])))
