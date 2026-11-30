@@ -27,7 +27,7 @@ async def dispatch(conn,cache):
                 return 0
             await cur.execute("""SELECT o.id,o.player_id,o.revision,o.op,o.created FROM astral_authority.outbox o
                 WHERE NOT EXISTS(SELECT 1 FROM astral_authority.deliveries d WHERE d.event_id=o.id)
-                ORDER BY o.created,o.id LIMIT 32""")
+                ORDER BY o.created,o.id LIMIT 16""")
             rows=await cur.fetchall()
             for row in rows:
                 stream_id=await cache.eval(PUBLISH,2,STREAM,STREAM+":ids",row["id"],row["player_id"],row["revision"],row["op"],row["created"])

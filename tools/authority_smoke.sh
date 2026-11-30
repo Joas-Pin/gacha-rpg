@@ -47,11 +47,24 @@ for i in $(seq 1 30); do
   sleep 1
 done
 node tools/authority_http_test.mjs prepare "$scratch/jobs.json" "$player"
-# Failure injection: model a process that died after claiming a durable job.
-compose exec -T postgres psql -X -v ON_ERROR_STOP=1 -U astral -d astral_authority -c "UPDATE astral_authority.commands SET status='running',attempts=1,lease_token='stale-ci-lease',lease_until=0 WHERE status='queued'"
+# Genuine process death after a committed claim. Verify the lease remains,
+# then wait for natural expiry (never modify the lease to force a pass).
+set +e
+compose run --no-deps --rm -T -e ASTRAL_CRASH_FIXTURE=1 tools node server/authority/crash_fixture.mjs
+crash_status=$?
+set -e
+test "$crash_status" = 137
+lease="$(compose exec -T postgres psql -X -v ON_ERROR_STOP=1 -U astral -d astral_authority -Atc "SELECT lease_token FROM astral_authority.commands WHERE status='running' AND attempts=1")"
+test -n "$lease"
 compose up -d --build --scale worker=2 worker
+for i in $(seq 1 60); do
+  recovered="$(compose exec -T postgres psql -X -v ON_ERROR_STOP=1 -U astral -d astral_authority -Atc "SELECT count(*) FROM astral_authority.commands WHERE status='done' AND attempts=2")"
+  if [ "$recovered" = 1 ]; then break; fi
+  sleep 1
+done
+test "$recovered" = 1
 node tools/authority_http_test.mjs finish "$scratch/jobs.json"
-compose run --no-deps --rm -T tools node server/authority/verify_runtime.mjs
+compose run --no-deps --rm -T -e ASTRAL_STALE_LEASE="$lease" tools node server/authority/verify_runtime.mjs
 node tools/authority_http_test.mjs social "$scratch/jobs.json"
 compose run --no-deps --rm -T -e PGUSER=astral_runtime -e PGPASSWORD="$AUTHORITY_RUNTIME_PASSWORD" tools python server/authority/check_privileges.py
 # Actual Godot HTTP client must negotiate and poll the authority.
@@ -62,8 +75,18 @@ compose kill api-b
 compose up -d --force-recreate --wait api-b
 # Nginx re-resolves the service IP; both replicas must respond without restart.
 node tools/authority_http_test.mjs replicas "$scratch/jobs.json"
-# Use a fresh UTC minute if earlier fixture traffic exhausted guest admission.
+# Actual dependency failure: no request may bypass distributed admission.
+compose stop redis
+test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8792/health)" = 503
+test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8792/v1/catalog)" = 503
+compose up -d --wait redis
+for i in $(seq 1 30); do
+  if curl -fsS http://127.0.0.1:8792/health >/dev/null; then break; fi
+  sleep 1
+done
+curl -fsS http://127.0.0.1:8792/health
 ASTRAL_LOAD_PLAYERS=2 ASTRAL_LOAD_BATTLES=2 node tools/authority_benchmark.mjs
+compose run --no-deps --rm -T tools python server/authority/check_operations.py
 # Exercise a real restore in a different disposable database, with all workers
 # stopped for this test. Do not overwrite the active database.
 compose stop worker api-a api-b dispatcher observer

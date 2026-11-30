@@ -10,7 +10,7 @@ try{
   const job=db.prepare("SELECT * FROM astral_authority.commands WHERE attempts=2 AND status='done'").get();
   assert.ok(job,'recovered job expected');
   assert.equal(job.session_hash,null);
-  const stale={...job,lease_token:'stale-ci-lease'};
+  const stale={...job,lease_token:process.env.ASTRAL_STALE_LEASE||'stale-ci-lease'};
   assert.equal(ownsLease(db,stale,Date.now()),false);
   assert.throws(()=>completeCommand(db,stale,200,{ok:true},Date.now()),/stale_command_lease/);
   const commands=db.prepare('SELECT status,count(*) AS n FROM astral_authority.commands GROUP BY status').all();
