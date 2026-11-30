@@ -30,6 +30,7 @@ with connect() as conn, redis.Redis(host=os.environ["REDIS_HOST"],password=os.en
         time.sleep(1)
     assert conn.execute("SELECT 1 FROM astral_authority.deliveries WHERE event_id=%s",(event_id,)).fetchone()
     assert cache.xlen(stream)==total
+    lag=None
     for _ in range(60):
         consumed=conn.execute('SELECT count(*) FROM astral_authority.consumed_events').fetchone()[0]
         try:pending=cache.xpending(stream,'astral-authority-consumers')['pending']

@@ -189,8 +189,16 @@
       },
       "targets": [
         {
-          "expr": "astral_authority_outbox_delivered or astral_authority_events_consumed",
+          "expr": "astral_authority_outbox_delivered",
           "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "astral-prometheus"
+          }
+        },
+        {
+          "expr": "astral_authority_events_consumed",
+          "refId": "B",
           "datasource": {
             "type": "prometheus",
             "uid": "astral-prometheus"
@@ -210,8 +218,16 @@
       },
       "targets": [
         {
-          "expr": "astral_authority_postgres_up or astral_authority_redis_up",
+          "expr": "astral_authority_postgres_up",
           "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "astral-prometheus"
+          }
+        },
+        {
+          "expr": "astral_authority_redis_up",
+          "refId": "B",
           "datasource": {
             "type": "prometheus",
             "uid": "astral-prometheus"

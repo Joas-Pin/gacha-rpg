@@ -1,5 +1,7 @@
 // Loopback disposable test accounts only. No real player data or automatic rebase.
 import {randomUUID} from 'node:crypto';
+import {execFileSync} from 'node:child_process';
+const commit=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
 const base=process.env.ASTRAL_LOAD_URL||'http://127.0.0.1:8792';
 if(!/^http:\/\/(127\.0\.0\.1|localhost):[0-9]+$/.test(base))throw Error('loopback_only');
 const players=Number(process.env.ASTRAL_LOAD_PLAYERS||2),battles=Number(process.env.ASTRAL_LOAD_BATTLES||3);
@@ -38,7 +40,7 @@ const outcomes=await Promise.allSettled(Array.from({length:players},async()=>{
   if(!done)throw Error('job_timeout');
  }
 }));
-const stats=xs=>{if(!xs.length)return null;xs.sort((a,b)=>a-b);return {count:xs.length,p50_ms:Math.round(xs[Math.floor((xs.length-1)*.5)]),p95_ms:Math.round(xs[Math.floor((xs.length-1)*.95)]),max_ms:Math.round(xs.at(-1))};};
+const stats=xs=>{if(!xs.length)return null;xs.sort((a,b)=>a-b);return {count:xs.length,p50_ms:Math.round(xs[Math.floor((xs.length-1)*.5)]),p95_ms:Math.round(xs[Math.ceil(xs.length*.95)-1]),max_ms:Math.round(xs.at(-1))};};
 const seconds=(performance.now()-start)/1000;
-console.log(JSON.stringify({backend:'postgres',players,battles_per_player:duration?null:battles,target_duration_s:duration||null,completed:latency.length,elapsed_s:Number(seconds.toFixed(2)),battles_per_s:Number((latency.length/seconds).toFixed(3)),status,replicas:[...replicas].sort(),admission:stats(admission),end_to_end:stats(latency),failures:outcomes.filter(x=>x.status==='rejected').map(x=>x.reason.message)},null,2));
+console.log(JSON.stringify({backend:'postgres',commit,players,battles_per_player:duration?null:battles,target_duration_s:duration||null,completed:latency.length,elapsed_s:Number(seconds.toFixed(2)),battles_per_s:Number((latency.length/seconds).toFixed(3)),status,replicas:[...replicas].sort(),admission:stats(admission),end_to_end:stats(latency),failures:outcomes.filter(x=>x.status==='rejected').map(x=>x.reason.message)},null,2));
 if(outcomes.some(x=>x.status==='rejected')||(duration?latency.length<players:latency.length!==players*battles))process.exitCode=1;

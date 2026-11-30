@@ -23,9 +23,10 @@ export function evaluate(policy,evidence,commit,readEvidence){
  };
  const ci=load('ci'),bench=load('benchmark'),recovery=load('recovery'),review=load('review');
  require(ci.commit===commit&&['game','android','live'].every(k=>ci[k]==='success'),'ci_not_approved');
- require(bench.backend==='postgres'&&number(bench.target_duration_s)&&bench.target_duration_s>=policy.min_soak_seconds&&number(bench.elapsed_s)&&bench.elapsed_s>=policy.min_soak_seconds&&number(bench.completed)&&bench.completed>=policy.min_completed&&number(bench.battles_per_s)&&bench.battles_per_s>=policy.min_battles_per_s&&number(bench.end_to_end?.p95_ms)&&bench.end_to_end.p95_ms<=policy.max_p95_ms&&Array.isArray(bench.failures)&&bench.failures.length===0&&Array.isArray(bench.replicas)&&['api-a','api-b'].every(k=>bench.replicas.includes(k)),'soak_thresholds_not_met');
- require(Object.entries(bench.status||{}).every(([code,n])=>number(n)&&((/^2\d\d$/.test(code)||code==='429')||n===0)),'unexpected_http_failures');
- require(recovery.verified===true&&number(recovery.rto_seconds)&&recovery.rto_seconds<=policy.max_rto_seconds&&number(recovery.rpo_seconds)&&recovery.rpo_seconds<=policy.max_rpo_seconds,'recovery_thresholds_not_met');
+ require(bench.commit===commit&&bench.backend==='postgres'&&number(bench.target_duration_s)&&bench.target_duration_s>=policy.min_soak_seconds&&number(bench.elapsed_s)&&bench.elapsed_s>=policy.min_soak_seconds&&number(bench.completed)&&bench.completed>=policy.min_completed&&number(bench.battles_per_s)&&bench.battles_per_s>=policy.min_battles_per_s&&number(bench.end_to_end?.p95_ms)&&bench.end_to_end.p95_ms<=policy.max_p95_ms&&Array.isArray(bench.failures)&&bench.failures.length===0&&Array.isArray(bench.replicas)&&['api-a','api-b'].every(k=>bench.replicas.includes(k)),'soak_thresholds_not_met');
+ require(number(bench.status?.['200'])&&bench.status['200']>=bench.completed&&Object.entries(bench.status||{}).every(([code,n])=>number(n)&&((/^2\d\d$/.test(code)||code==='429')||n===0)),'unexpected_http_failures');
+ require(recovery.commit===commit&&recovery.verified===true&&number(recovery.rto_seconds)&&recovery.rto_seconds<=policy.max_rto_seconds&&number(recovery.rpo_seconds)&&recovery.rpo_seconds<=policy.max_rpo_seconds,'recovery_thresholds_not_met');
+ require(review.commit===commit,'review_commit_mismatch');
  for(const name of policy.manual)require(review[name]?.approved===true&&typeof review[name]?.reviewer==='string'&&review[name].reviewer.trim().length>0&&typeof review[name]?.reference==='string'&&review[name].reference.trim().length>0,'review_required:'+name);
  return {ok:failures.length===0,commit,failures,meaning:'Evidence checklist only; does not verify the truth of human attestations or authorize deployment.'};
 }

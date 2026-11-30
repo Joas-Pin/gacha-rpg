@@ -21,5 +21,21 @@ try{
  // Independent session lock does not leak after domain exception.
  await assert.rejects(a.exclusive(()=>{throw Error('fixture');},{player}),/fixture/);
  await b.exclusive(()=>{}, {player});
- console.log('Native pool, shared/exclusive domain lock compatibility and release verified');
+ // Inject a real PostgreSQL deadlock in an isolated advisory namespace.
+ // Each connection rolls back immediately; neither touches game state.
+ await a.callAsync({kind:'pin'});await b.callAsync({kind:'pin'});
+ try{
+  await a.queryAsync('BEGIN');await b.queryAsync('BEGIN');
+  await a.queryAsync('SELECT pg_advisory_xact_lock(872360,1)');
+  await b.queryAsync('SELECT pg_advisory_xact_lock(872360,2)');
+  const collide=async(db,key)=>{
+   try{await db.queryAsync('SELECT pg_advisory_xact_lock(872360,$1)',[key]);return 'ok';}
+   catch(err){return err.code;}
+   finally{await db.queryAsync('ROLLBACK');}
+  };
+  const outcome=await Promise.all([collide(a,2),collide(b,1)]);
+  assert.deepEqual(outcome.sort(),['40P01','ok']);
+ }finally{await a.callAsync({kind:'unpin'});await b.callAsync({kind:'unpin'});}
+ await a.exclusive(()=>assert.equal(a.query('SELECT 1 AS n').rows[0].n,1));
+ console.log('Native pool, scoped locks, real deadlock and recovery verified');
 }finally{release?.();a.close();b.close();c.close();}

@@ -74,7 +74,7 @@ compose run --no-deps --rm -T -e PGUSER=astral_runtime -e PGPASSWORD="$AUTHORITY
 compose exec -T dispatcher python server/authority/check_privileges.py
 compose exec -T observer python server/authority/check_privileges.py
 compose exec -T consumer python server/authority/check_privileges.py
-compose run --no-deps --rm -T tools node server/authority/locks_test.mjs
+compose run --no-deps --rm -T -e PGUSER=astral_runtime -e PGPASSWORD="$AUTHORITY_RUNTIME_PASSWORD" tools node server/authority/locks_test.mjs
 compose exec -T prometheus promtool check config /etc/prometheus/prometheus.yml
 # Actual Godot HTTP client must negotiate and poll the authority.
 ASTRAL_TEST_ENDPOINT=http://127.0.0.1:8792 bash tools/run_godot_test.sh res://tests/live_client_test.gd
