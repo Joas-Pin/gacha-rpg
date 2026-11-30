@@ -66,9 +66,9 @@ test('schema 2 migration, dynamic publish, independent pity and atomic live clai
   await stop();
   // Reconstruct populated schema 2; retain player, token and action receipt.
   let db=new DatabaseSync(dbPath);
-  try{db.exec('DROP TABLE arena_matches; DROP TABLE arena_ratings; DROP TABLE guild_daily; DROP TABLE guild_requests; DROP TABLE guild_members; DROP TABLE guilds; DROP TABLE friends; DROP TABLE social_profiles; DROP TABLE live_players; DROP TABLE live_definitions; DROP TABLE live_catalog; PRAGMA user_version=2;');}finally{db.close();}
+  try{db.exec('DROP TABLE social_reports; DROP TABLE social_blocks; DROP TABLE rate_windows; DROP TABLE arena_matches; DROP TABLE arena_ratings; DROP TABLE guild_daily; DROP TABLE guild_requests; DROP TABLE guild_members; DROP TABLE guilds; DROP TABLE friends; DROP TABLE social_profiles; DROP TABLE live_players; DROP TABLE live_definitions; DROP TABLE live_catalog; PRAGMA user_version=2;');}finally{db.close();}
   await start();
-  assert.equal((await call('/health')).data.schema,4);
+  assert.equal((await call('/health')).data.schema,5);
   assert.deepEqual((await call('/v1/profile')).data.profile,old.data.profile);
   assert.deepEqual(await call('/v1/action',{op:'summon',revision:0},'legacy-live-key-01'),old);
   const initial=await call('/v1/live');

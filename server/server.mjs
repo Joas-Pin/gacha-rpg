@@ -12,6 +12,8 @@ import { active,utcDay,publicCatalog,readLive,writeLive,eventState,countEvents,l
 
 import { SocialError,socialOp,socialInput,socialView,planSocial,updatePublic } from './social.mjs';
 
+import { BoundedQueue,CapacityError,boundedInt,consumeLimit,createMetrics } from './operations.mjs';
+
 const exec = promisify(execFile);
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const MAX_BODY = 8192;
@@ -54,16 +56,21 @@ function actionInput(body) {
     case 'claim_achievement': return {op:'claim_achievement',index:body.index};
   }
 }
-export async function makeServer({ dataDir = process.env.DATA_DIR || resolve(root,'server-data'), godot = process.env.GODOT_BIN || 'godot', allowedOrigin = process.env.ALLOWED_ORIGIN || '', gameDir = resolve(root,'game'), catalogPath = resolve(root,'server/catalog.json') } = {}) {
+export async function makeServer({ dataDir = process.env.DATA_DIR || resolve(root,'server-data'), godot = process.env.GODOT_BIN || 'godot', allowedOrigin = process.env.ALLOWED_ORIGIN || '', gameDir = resolve(root,'game'), catalogPath = resolve(root,'server/catalog.json'), hardened = process.env.ASTRAL_HARDENED==='1', metricsEnabled = process.env.ASTRAL_METRICS==='1', structuredLogs = process.env.ASTRAL_LOGS==='1', trustProxy = process.env.ASTRAL_TRUST_PROXY==='1', readWorkers = boundedInt(process.env.ASTRAL_READ_WORKERS,2,1,4) } = {}) {
   dataDir = resolve(dataDir);
   await mkdir(dataDir,{recursive:true,mode:0o700});
   const db = openStore(join(dataDir,'astral.sqlite'));
   try { if(!loadCatalog(db))publish(db,JSON.parse(await readFile(catalogPath,'utf8'))); }
   catch(err){db.close();throw err;}
-  let queue = Promise.resolve(); let pending = 0;
+  const writes=new BoundedQueue({workers:1,capacity:MAX_QUEUE,waitMs:8000});
+  const reads=new BoundedQueue({workers:readWorkers,capacity:12,waitMs:4000});
+  const engine=new BoundedQueue({workers:readWorkers+1,capacity:readWorkers+2,waitMs:4000});
+  const metrics=createMetrics({log:structuredLogs});
+  let stopping=false;
   const rate = new Map();
   const identityRate = new Map();
-  async function rpc(profile, request) {
+  async function rpc(profile, request) { return engine.run(async()=>{
+    const start=performance.now();let failed=true;
     const dir = await mkdtemp(join(dataDir,'rpc-'));
     try {
       const path = join(dir,'profile.cfg');
@@ -74,16 +81,11 @@ export async function makeServer({ dataDir = process.env.DATA_DIR || resolve(roo
       const line = stdout.split(/\r?\n/).findLast(s=>s.startsWith('RPC_RESULT:'));
       if (!line) throw new Error('missing_rpc_result');
       const result = JSON.parse(line.slice(11));
-      return {result,profile:result.ok && request.op !== 'profile' ? await readFile(path,'utf8') : profile};
-    } finally { await rm(dir,{recursive:true,force:true}); }
-  }
-  function enqueue(fn) {
-    if (pending >= MAX_QUEUE) throw new HttpError(503,'busy');
-    pending++;
-    const run = queue.then(fn);
-    queue = run.catch(()=>{});
-    return run.finally(()=>pending--);
-  }
+      const value={result,profile:result.ok && request.op !== 'profile' ? await readFile(path,'utf8') : profile};
+      failed=false;return value;
+    } finally { metrics.engine((performance.now()-start)/1000,failed);await rm(dir,{recursive:true,force:true}); }
+  });}
+  function enqueue(fn){return writes.run(fn);}
   function respond(res,status,body) {
     res.writeHead(status,{'content-type':'application/json; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff'});
     res.end(JSON.stringify(body));
@@ -96,8 +98,24 @@ export async function makeServer({ dataDir = process.env.DATA_DIR || resolve(roo
     if (!row) throw new HttpError(401,'unauthorized');
     return {...row,tokenHash};
   }
-  const server = createServer(async(req,res)=>{
+  const server = createServer({maxHeaderSize:8192},async(req,res)=>{
+    const requestId=randomUUID(),start=performance.now();
+    res.setHeader('x-request-id',requestId);
+    res.setHeader('x-frame-options','DENY');
+    res.setHeader('referrer-policy','no-referrer');
+    res.on('finish',()=>metrics.observe(req,res.statusCode,start,requestId));
     try {
+      if(String(req.url||'').length>512)throw new HttpError(414,'uri_too_long');
+      if(req.method==='GET'&&req.url==='/metrics'){
+        if(!metricsEnabled)throw new HttpError(404,'not_found');
+        res.writeHead(200,{'content-type':'text/plain; version=0.0.4','cache-control':'no-store'});
+        res.end(metrics.render({writes,reads,engine}));return;
+      }
+      if(req.method==='GET'&&req.url==='/ready'){
+        db.prepare('SELECT 1').get();
+        respond(res,stopping||writes.size>=MAX_QUEUE?503:200,{ok:!stopping&&writes.size<MAX_QUEUE});return;
+      }
+      if(stopping)throw new HttpError(503,'shutting_down');
       const origin = req.headers.origin;
       if (origin) {
         if (origin !== allowedOrigin) throw new HttpError(403,'origin_denied');
@@ -108,14 +126,16 @@ export async function makeServer({ dataDir = process.env.DATA_DIR || resolve(roo
       }
       if(req.method==='OPTIONS'){res.writeHead(204);res.end();return;}
       if(req.method==='GET' && req.url==='/health'){
-        db.prepare('SELECT 1').get();respond(res,200,{ok:true,api:1,schema:4});return;
+        db.prepare('SELECT 1').get();respond(res,200,{ok:true,api:1,schema:5});return;
       }
-      const ip=req.socket.remoteAddress || 'unknown', now=Date.now();
+      const forwarded=req.headers['x-astral-client-ip'];
+      const ip=trustProxy&&typeof forwarded==='string'&&/^[0-9a-fA-F:.]{3,45}$/.test(forwarded)?forwarded:(req.socket.remoteAddress||'unknown'),now=Date.now();
+      if(hardened&&(!consumeLimit(db,'global','all',600,now)||!consumeLimit(db,'ip',ip,120,now)))throw new HttpError(429,'rate_limited');
       if(rate.size>1024) for(const [key,value] of rate) if(now-value.start>60000) rate.delete(key);
       if(!rate.has(ip) && rate.size>=2048) throw new HttpError(429,'rate_limited');
       let entry=rate.get(ip);
       if(!entry || now-entry.start>60000){entry={start:now,count:0};rate.set(ip,entry);}
-      if(++entry.count>60) throw new HttpError(429,'rate_limited');
+      if(++entry.count>(hardened?120:60)) throw new HttpError(429,'rate_limited');
       if(req.method==='GET' && req.url==='/v1/catalog'){
         respond(res,200,{ok:true,...publicCatalog(loadCatalog(db),now)});return;
       }
@@ -132,6 +152,7 @@ export async function makeServer({ dataDir = process.env.DATA_DIR || resolve(roo
         respond(res,200,data);return;
       }
       if(req.method==='POST' && req.url==='/v1/session'){
+        if(hardened&&!consumeLimit(db,'guest_create',ip,6,now))throw new HttpError(429,'rate_limited');
         const token=randomBytes(32).toString('hex'), id=randomUUID(), expires=now+SESSION_TTL;
         const created=await enqueue(async()=>{
           const next=await rpc(null,{op:'create'});
@@ -151,6 +172,10 @@ export async function makeServer({ dataDir = process.env.DATA_DIR || resolve(roo
         if(!limit||now-limit.start>60000){limit={start:now,count:0};identityRate.set(ip,limit);}
         if(++limit.count>20)throw new HttpError(429,'rate_limited');
         const body=await readJson(req);
+        if(hardened){
+          if(!consumeLimit(db,'identity_ip',ip,20,now))throw new HttpError(429,'rate_limited');
+          if(req.url!=='/v1/session/refresh'&&typeof body.username==='string'&&!consumeLimit(db,'identity_name',body.username.trim().toLowerCase().slice(0,32),12,now))throw new HttpError(429,'rate_limited');
+        }
         const data=await enqueue(async()=>{
           if(req.url==='/v1/session/refresh')return {ok:true,...rotate(db,body.refresh_token)};
           if(req.url==='/v1/account/recovery-code'){
@@ -207,7 +232,7 @@ export async function makeServer({ dataDir = process.env.DATA_DIR || resolve(roo
         respond(res,200,{ok:true});return;
       }
       if(req.method==='GET' && req.url==='/v1/profile'){
-        const data=await enqueue(async()=>{
+        const data=await reads.run(async()=>{
           const row=authenticate(req);
           const next=await rpc(row.profile,{op:'profile'});
           if(!next.result.ok) throw new HttpError(500,'profile_unavailable');
@@ -216,7 +241,8 @@ export async function makeServer({ dataDir = process.env.DATA_DIR || resolve(roo
         respond(res,200,data);return;
       }
       if(req.method!=='POST' || req.url!=='/v1/action') throw new HttpError(404,'not_found');
-      authenticate(req);
+      const actor=authenticate(req);
+      if(hardened&&!consumeLimit(db,'player_action',actor.id,30,now))throw new HttpError(429,'rate_limited');
       const body=await readJson(req);
       const operation=actionInput(body);
       const key=String(req.headers['idempotency-key'] || '');
@@ -277,17 +303,23 @@ export async function makeServer({ dataDir = process.env.DATA_DIR || resolve(roo
       });
       respond(res,data.status,data.body);
     }catch(err){
-      if(!res.headersSent && !res.destroyed) respond(res,(err instanceof HttpError||err instanceof IdentityError||err instanceof SocialError)?err.status:500,{ok:false,error:(err instanceof HttpError||err instanceof IdentityError||err instanceof SocialError)?err.message:'internal_error'});
+      if(err.status===429||err.status===503)res.setHeader('retry-after',err.status===429?'60':'2');
+      if(structuredLogs&&!(err instanceof HttpError||err instanceof IdentityError||err instanceof SocialError||err instanceof CapacityError))console.error(JSON.stringify({event:'internal_error',request_id:requestId,category:'unexpected'}));
+      if(!res.headersSent && !res.destroyed) respond(res,(err instanceof HttpError||err instanceof IdentityError||err instanceof SocialError||err instanceof CapacityError)?err.status:500,{ok:false,error:(err instanceof HttpError||err instanceof IdentityError||err instanceof SocialError||err instanceof CapacityError)?err.message:'internal_error'});
     }
   });
   server.requestTimeout=20000;
   server.headersTimeout=10000;
-  server.on('close',()=>db.close());
+  server.maxRequestsPerSocket=100;
+  server.keepAliveTimeout=5000;
+  server.on('close',()=>{stopping=true;writes.close();reads.close();Promise.all([writes.idle(),reads.idle()]).then(()=>{engine.close();return engine.idle();}).then(()=>db.close());});
+  server.beginShutdown=()=>{stopping=true;};
   return server;
 }
 if(process.argv[1] && resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   process.umask(0o077);
   const server=await makeServer();
   const host=process.env.HOST || '127.0.0.1',port=Number(process.env.PORT || 8787);
-  server.listen(port,host,()=>console.log('Astral development API listening on '+host+':'+port));
+  server.listen(port,host,()=>console.log('Astral API listening on '+host+':'+port));
+  for(const signal of ['SIGTERM','SIGINT'])process.once(signal,()=>{server.beginShutdown();server.close();server.closeIdleConnections();});
 }

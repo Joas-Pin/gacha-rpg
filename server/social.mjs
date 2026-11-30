@@ -6,7 +6,7 @@ const fail=(code,status)=>{throw new SocialError(code,status);};
 export const SOCIAL_FIELDS={
  social_join:['nickname'],social_hide:[],friend_request:['target'],friend_accept:['target'],friend_remove:['target'],
  guild_create:['name'],guild_apply:['guild'],guild_cancel:[],guild_accept:['target'],guild_reject:['target'],guild_role:['target','role'],guild_transfer:['target'],guild_kick:['target'],guild_leave:[],guild_contribute:[],
- defense_set:['ids'],arena_match:['season']
+ defense_set:['ids'],arena_match:['season'],social_block:['target'],social_unblock:['target'],social_report:['target','reason']
 };
 export const socialOp=op=>Object.hasOwn(SOCIAL_FIELDS,op);
 export function socialInput(body){return {op:body.op,...Object.fromEntries(SOCIAL_FIELDS[body.op].map(k=>[k,body[k]]))};}
@@ -26,6 +26,8 @@ function targetProfile(db,self,target){
  if(!validId(target)||target===self||!profile(db,target))fail('invalid_target');
  return target;
 }
+function blocked(db,a,b){return !!one(db,'SELECT 1 FROM social_blocks WHERE (blocker=? AND target=?) OR (blocker=? AND target=?)',a,b,b,a);}
+const excludeBlocked='NOT EXISTS(SELECT 1 FROM social_blocks x WHERE (x.blocker=? AND x.target=p.player_id) OR (x.target=? AND x.blocker=p.player_id))';
 function relation(db,a,b){return one(db,'SELECT * FROM friends WHERE (sender=? AND recipient=?) OR (sender=? AND recipient=?)',a,b,b,a);}
 function guildAuthority(db,id,leader=false){
  const m=member(db,id);
@@ -50,14 +52,15 @@ export function socialView(db,id,now,query=''){
  const applicants=membership&&membership.role!=='member'?all(db,`SELECT ${publicFields} FROM guild_requests r JOIN social_profiles p ON p.player_id=r.player_id WHERE r.guild_id=? ORDER BY p.nickname LIMIT 30`,membership.guild_id):[];
  const friends=all(db,`SELECT ${publicFields},f.accepted,CASE WHEN f.sender=? THEN 'outgoing' ELSE 'incoming' END AS direction FROM friends f JOIN social_profiles p ON p.player_id=CASE WHEN f.sender=? THEN f.recipient ELSE f.sender END WHERE (f.sender=? OR f.recipient=?) AND p.visible=1 ORDER BY f.accepted DESC,p.nickname LIMIT 100`,id,id,id,id);
  const q=typeof query==='string'&&/^[A-Za-z0-9 _-]{0,24}$/.test(query)?query:'';
- const players=all(db,`SELECT ${publicFields} FROM social_profiles p WHERE p.visible=1 AND p.player_id<>? AND instr(lower(p.nickname),lower(?))>0 ORDER BY p.nickname LIMIT 20`,id,q);
+ const players=all(db,`SELECT ${publicFields} FROM social_profiles p WHERE p.visible=1 AND p.player_id<>? AND instr(lower(p.nickname),lower(?))>0 AND ${excludeBlocked} ORDER BY p.nickname LIMIT 20`,id,q,id,id);
  // Public lists never include account login names, balances, credentials or defense snapshots.
- const progression=all(db,`SELECT ${publicFields} FROM social_profiles p WHERE p.visible=1 ORDER BY p.cleared DESC,p.tower DESC,p.nickname LIMIT 20`);
- const rankings=all(db,`SELECT ${publicFields},r.rating,r.wins,r.losses,r.draws FROM arena_ratings r JOIN social_profiles p ON p.player_id=r.player_id WHERE r.season=? AND p.visible=1 ORDER BY r.rating DESC,r.wins DESC,p.nickname LIMIT 20`,season);
+ const progression=all(db,`SELECT ${publicFields} FROM social_profiles p WHERE p.visible=1 AND ${excludeBlocked} ORDER BY p.cleared DESC,p.tower DESC,p.nickname LIMIT 20`,id,id);
+ const rankings=all(db,`SELECT ${publicFields},r.rating,r.wins,r.losses,r.draws FROM arena_ratings r JOIN social_profiles p ON p.player_id=r.player_id WHERE r.season=? AND p.visible=1 AND ${excludeBlocked} ORDER BY r.rating DESC,r.wins DESC,p.nickname LIMIT 20`,season,id,id);
  const guilds=all(db,'SELECT g.id,g.name,g.points,(SELECT count(*) FROM guild_members m WHERE m.guild_id=g.id) AS members FROM guilds g ORDER BY g.points DESC,g.name LIMIT 20');
  const matches=all(db,`SELECT m.id,CASE WHEN m.attacker=? THEN m.outcome WHEN m.outcome='Vitória' THEN 'Derrota' WHEN m.outcome='Derrota' THEN 'Vitória' ELSE 'Empate' END AS outcome,m.delta,m.created,CASE WHEN m.attacker=? THEN 'attack' ELSE 'defense' END AS side,CASE WHEN m.attacker=? THEN d.nickname ELSE a.nickname END AS opponent FROM arena_matches m JOIN social_profiles a ON a.player_id=m.attacker JOIN social_profiles d ON d.player_id=m.defender WHERE m.season=? AND (m.attacker=? OR m.defender=?) ORDER BY m.created DESC LIMIT 20`,id,id,id,season,id,id);
+ const blocks=all(db,'SELECT b.target AS id,p.nickname FROM social_blocks b JOIN social_profiles p ON p.player_id=b.target WHERE b.blocker=? ORDER BY p.nickname LIMIT 100',id);
  const arena=rating(db,id,season);
- return {enabled:true,registered:true,me:{id,nickname:me.nickname,cleared:me.cleared,tower:me.tower},season,day,friends,players,progression,rankings,guilds,guild,membership:membership?{role:membership.role,contributed:membership.contributed,last_day:one(db,'SELECT max(day) AS day FROM guild_daily WHERE player_id=?',id).day??-1}:null,members,applicants,application:one(db,'SELECT guild_id FROM guild_requests WHERE player_id=?',id)?.guild_id??null,arena:{...arena,defense:me.defense?JSON.parse(me.defense).ids:[],used:count(db,'SELECT count(*) AS n FROM arena_matches WHERE attacker=? AND day=?',id,day),limit:5,matches}};
+ return {enabled:true,registered:true,me:{id,nickname:me.nickname,cleared:me.cleared,tower:me.tower},season,day,friends,players,blocks,progression,rankings,guilds,guild,membership:membership?{role:membership.role,contributed:membership.contributed,last_day:one(db,'SELECT max(day) AS day FROM guild_daily WHERE player_id=?',id).day??-1}:null,members,applicants,application:one(db,'SELECT guild_id FROM guild_requests WHERE player_id=?',id)?.guild_id??null,arena:{...arena,defense:me.defense?JSON.parse(me.defense).ids:[],used:count(db,'SELECT count(*) AS n FROM arena_matches WHERE attacker=? AND day=?',id,day),limit:5,matches}};
 }
 // Called inside the service's serialized queue. Read/validate first; commit is
 // called only inside the same transaction as the profile revision and receipt.
@@ -83,14 +86,32 @@ export function planSocial(db,id,op,now){
      run(db,'DELETE FROM guild_requests WHERE player_id=?',id);
      run(db,'UPDATE social_profiles SET visible=0,defense=NULL WHERE player_id=?',id);
     };break;
+   case 'social_block':{
+    const target=targetProfile(db,id,op.target);
+    if(one(db,'SELECT 1 FROM social_blocks WHERE blocker=? AND target=?',id,target))fail('already_blocked');
+    if(count(db,'SELECT count(*) AS n FROM social_blocks WHERE blocker=?',id)>=100)fail('block_limit');
+    commit=()=>{run(db,'INSERT INTO social_blocks VALUES(?,?)',id,target);run(db,'DELETE FROM friends WHERE (sender=? AND recipient=?) OR (sender=? AND recipient=?)',id,target,target,id);};break;
+   }
+   case 'social_unblock':
+    if(!validId(op.target)||!one(db,'SELECT 1 FROM social_blocks WHERE blocker=? AND target=?',id,op.target))fail('not_blocked');
+    commit=()=>run(db,'DELETE FROM social_blocks WHERE blocker=? AND target=?',id,op.target);break;
+   case 'social_report':{
+    const target=targetProfile(db,id,op.target);
+    if(!['nickname','harassment','cheating','other'].includes(op.reason))fail('invalid_report_reason');
+    if(count(db,'SELECT count(*) AS n FROM social_reports WHERE reporter=? AND day=?',id,day)>=5)fail('report_limit');
+    if(one(db,'SELECT 1 FROM social_reports WHERE reporter=? AND target=? AND day=?',id,target,day))fail('report_exists');
+    commit=()=>run(db,'INSERT INTO social_reports(id,reporter,target,reason,day,created) VALUES(?,?,?,?,?,?)',randomUUID(),id,target,op.reason,day,now);break;
+   }
    case 'friend_request':{
     const target=targetProfile(db,id,op.target);
+    if(blocked(db,id,target))fail('invalid_target');
     if(relation(db,id,target))fail('friend_exists',409);
     for(const player of [id,target])if(count(db,'SELECT count(*) AS n FROM friends WHERE sender=? OR recipient=?',player,player)>=100)fail('friend_limit');
     commit=()=>run(db,'INSERT INTO friends(sender,recipient) VALUES(?,?)',id,target);break;
    }
    case 'friend_accept':{
     const target=targetProfile(db,id,op.target);
+    if(blocked(db,id,target))fail('invalid_target');
     const r=relation(db,id,target);
     if(!r||r.sender!==target||r.recipient!==id||r.accepted)fail('invalid_friend_request');
     commit=()=>run(db,'UPDATE friends SET accepted=1 WHERE sender=? AND recipient=?',target,id);break;
@@ -180,7 +201,7 @@ export function planSocial(db,id,op,now){
     if(!me.defense)fail('defense_required');
     if(count(db,'SELECT count(*) AS n FROM arena_matches WHERE attacker=? AND day=?',id,day)>=5)fail('arena_daily_limit');
     const r=rating(db,id,season);
-    const candidates=all(db,`SELECT p.player_id,p.nickname,p.defense,COALESCE(r.rating,1000) AS rating FROM social_profiles p LEFT JOIN arena_ratings r ON r.player_id=p.player_id AND r.season=? WHERE p.visible=1 AND p.defense IS NOT NULL AND p.player_id<>? AND NOT EXISTS(SELECT 1 FROM arena_matches m WHERE m.day=? AND ((m.attacker=? AND m.defender=p.player_id) OR (m.defender=? AND m.attacker=p.player_id))) ORDER BY abs(COALESCE(r.rating,1000)-?),p.player_id LIMIT 5`,season,id,day,id,id,r.rating);
+    const candidates=all(db,`SELECT p.player_id,p.nickname,p.defense,COALESCE(r.rating,1000) AS rating FROM social_profiles p LEFT JOIN arena_ratings r ON r.player_id=p.player_id AND r.season=? WHERE p.visible=1 AND p.defense IS NOT NULL AND p.player_id<>? AND ${excludeBlocked} AND NOT EXISTS(SELECT 1 FROM arena_matches m WHERE m.day=? AND ((m.attacker=? AND m.defender=p.player_id) OR (m.defender=? AND m.attacker=p.player_id))) ORDER BY abs(COALESCE(r.rating,1000)-?),p.player_id LIMIT 5`,season,id,id,id,day,id,id,r.rating);
     if(!candidates.length)fail('no_opponent');
     const opponent=candidates[randomInt(candidates.length)],other=rating(db,opponent.player_id,season);
     request={op:'arena_battle',defense:JSON.parse(opponent.defense).units,seed:randomInt(1,2147483647)};
