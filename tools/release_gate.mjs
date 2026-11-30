@@ -7,7 +7,7 @@ import {fileURLToPath} from 'node:url';
 
 const sha=b=>createHash('sha256').update(b).digest('hex');
 const number=x=>typeof x==='number'&&Number.isFinite(x)&&x>=0;
-export function evaluate(policy,evidence,commit,readEvidence,committedLockSha=null){
+export function evaluate(policy,evidence,commit,readEvidence,committedLockSha=null,committedBuildFiles=null){
  const failures=[];
  const require=(test,code)=>{if(!test)failures.push(code);};
  require(evidence?.commit===commit,'commit_mismatch');
@@ -31,6 +31,12 @@ export function evaluate(policy,evidence,commit,readEvidence,committedLockSha=nu
   require(typeof committedLockSha==='string'&&/^[a-f0-9]{64}$/.test(committedLockSha),'committed_lockfile_required');
   require(supply.commit===commit&&supply.committed_lockfile===true&&supply.lock_sha256===committedLockSha&&supply.audit_exit===0&&supply.high===0&&supply.critical===0&&/^[a-f0-9]{64}$/.test(supply.audit_sha256||'')&&/^[a-f0-9]{64}$/.test(supply.sbom_sha256||''),'supply_chain_not_approved');
  }
+ if(policy.require_immutable_build_inputs){
+  const build=load('build_chain');
+  const expected=committedBuildFiles&&Object.keys(committedBuildFiles);
+  require(build.commit===commit&&build.committed===true&&build.actions_pinned===true&&build.images_digest_pinned===true&&build.python_hash_locked===true,'immutable_build_inputs_required');
+  require(!!expected?.length&&expected.includes('server/scale/requirements.lock')&&expected.includes('server/Dockerfile')&&expected.length===Object.keys(build.files||{}).length&&expected.every(path=>/^[a-f0-9]{64}$/.test(committedBuildFiles[path])&&build.files?.[path]===committedBuildFiles[path]),'build_input_hash_mismatch');
+ }
  require(review.commit===commit,'review_commit_mismatch');
  for(const name of policy.manual)require(review[name]?.approved===true&&typeof review[name]?.reviewer==='string'&&review[name].reviewer.trim().length>0&&typeof review[name]?.reference==='string'&&review[name].reference.trim().length>0,'review_required:'+name);
  return {ok:failures.length===0,commit,failures,meaning:'Evidence checklist only; does not verify the truth of human attestations or authorize deployment.'};
@@ -50,12 +56,34 @@ if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
     lockSha=sha(lock);
    }catch{}
   }
+  let buildFiles=null;
+  if(policy.require_immutable_build_inputs){
+   try{
+    const tracked=execFileSync('git',['ls-tree','-r','--name-only',commit],{encoding:'utf8'}).trim().split('\n');
+    const paths=tracked.filter(p=>p==='server/Dockerfile'||/^compose[^/]*\.yaml$/.test(p)||/^\.github\/workflows\/[^/]+\.ya?ml$/.test(p)||p==='server/scale/requirements.txt'||p==='server/scale/requirements.lock');
+    const files={};
+    for(const path of paths){
+     const data=execFileSync('git',['show',commit+':'+path]);const text=data.toString('utf8');
+     if(path==='server/Dockerfile'){
+      for(const m of text.matchAll(/^FROM\s+(\S+)/gmi))if(/[:/@]/.test(m[1])&&!/@sha256:[a-f0-9]{64}$/.test(m[1]))throw Error('image_not_pinned');
+     }else if(path.startsWith('compose')){
+      for(const m of text.matchAll(/^\s*image:\s+(\S+)/gm))if(!/@sha256:[a-f0-9]{64}$/.test(m[1]))throw Error('image_not_pinned');
+     }else if(path.startsWith('.github/workflows/')){
+      for(const m of text.matchAll(/^\s*(?:-\s*)?uses:\s*(\S+)/gm))if(!m[1].startsWith('./')&&!/@[a-f0-9]{40}$/.test(m[1]))throw Error('action_not_pinned');
+     }else if(path.endsWith('requirements.lock')){
+      for(const line of text.split('\n').map(x=>x.trim()).filter(x=>x&&!x.startsWith('#')))if(!/^[A-Za-z0-9_.-]+==[A-Za-z0-9_.-]+(?: --hash=sha256:[a-f0-9]{64})+$/.test(line))throw Error('invalid_hash_lock');
+     }
+     files[path]=sha(data);
+    }
+    buildFiles=files;
+   }catch{}
+  }
   const report=evaluate(policy,manifest,commit,path=>{
    if(isAbsolute(path))throw Error('absolute_path');
    const file=realpathSync(resolve(root,path)),rel=relative(root,file);
    if(rel.startsWith('..')||isAbsolute(rel))throw Error('outside_evidence_directory');
    return readFileSync(file);
-  },lockSha);
+  },lockSha,buildFiles);
   console.log(JSON.stringify(report,null,2));
   if(!report.ok)process.exitCode=1;
  }catch{console.error('release_gate_blocked:missing_or_invalid_evidence');process.exitCode=1;}
