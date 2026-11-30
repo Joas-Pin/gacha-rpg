@@ -32,3 +32,6 @@ Schema 5. Optional hardened runtime (ASTRAL_HARDENED=1), bounded read workers, p
 
 ## v0.0.33
 Schema 6 receipt compaction, HTTP 410 receipt_compacted means the action was previously committed; refresh before explicit new action. The last 256 full responses are retained per player; permanent fingerprints forbid duplicate application. See [data scalability](../docs/DATA_SCALABILITY.md) for the isolated PostgreSQL shadow and preview worker lab.
+
+## v0.0.34
+Optional ASTRAL_BACKEND=postgres uses the shared gameplay API via a bounded PostgreSQL compatibility repository; ASTRAL_ROLE=command-worker runs durable commands. The regular local runtime remains SQLite schema 6. See [authority guide](../docs/AUTHORITATIVE_BACKEND.md) for activation, async API, locks, recovery and limitations.
