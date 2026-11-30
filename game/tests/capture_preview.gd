@@ -35,6 +35,10 @@ func _run() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(scene.save_path + ".settings"))
 	root.add_child(scene)
 	await process_frame
+	if not await _capture(folder + "/75-gateway.png"):
+		quit(1)
+		return
+	scene._home()
 	if not await _capture(folder + "/00-inicio.png"):
 		quit(1)
 		return
@@ -293,6 +297,15 @@ func _run() -> void:
 	if not await _capture(folder + "/74-desempenho.png"):
 		quit(1)
 		return
+	# Visual-only remote fixture, not a network result.
+	scene.live.snapshot = {"gold":600,"gems":500,"stage":1,"cleared":0,"heroes":{"0":{"level":2,"gear":0,"rank":0,"shards":0},"1":{"level":2,"gear":0,"rank":0,"shards":0},"2":{"level":2,"gear":0,"rank":0,"shards":0},"3":{"level":2,"gear":0,"rank":0,"shards":0}},"team":[1,0,2,3]}
+	scene.live.revision = 0
+	for tab in ["campaign","heroes","summon","team","missions","history"]:
+		scene._cloud_page(tab)
+		if not await _capture(folder + "/76-online-" + tab + ".png"):
+			quit(1)
+			return
+	scene.live.clear_session()
 	for dimensions in [Vector2i(1152,648),Vector2i(1080,540),Vector2i(800,450),Vector2i(1200,540),Vector2i(800,600)]:
 		root.size = dimensions
 		scene._home()
@@ -342,5 +355,5 @@ func _run() -> void:
 			return
 	for suffix in ["",".bak",".tmp"]:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(scene.save_path+suffix))
-	print("Screenshot capture completed: 73 screens")
+	print("Screenshot capture completed: 80 screens")
 	quit(0)

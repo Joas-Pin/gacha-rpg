@@ -17,3 +17,6 @@ Each RPC runs on an isolated temporary cfg, then SQLite commits updated profile,
 
 ## v0.0.27
 Schema 2 migra automaticamente o SQLite v1. Os fluxos de conta permanente, recuperação por código e refresh são descritos em [Cloud Identity](../docs/CLOUD_IDENTITY.md). O prazo de 30 dias acima continua válido para sessões de convidados; contas vinculadas usam access/refresh separados. Faça backup antes da atualização.
+
+## v0.0.28
+New /v1/action ops equip(id,relic), claim_daily(index,day), claim_achievement(index). Snapshot extends with progression metadata. Campaign includes relics, bonds and battle history. SQLite schema remains 2. See [cloud gameplay](../docs/CLOUD_GAMEPLAY.md).

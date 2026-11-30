@@ -13,7 +13,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const MAX_BODY = 8192;
 const MAX_QUEUE = 16;
 const MAX_RECEIPTS = 2048;
-const actions = new Set(['summon','upgrade','formation','battle']);
+const actions = new Set(['summon','upgrade','formation','battle','equip','claim_daily','claim_achievement']);
 class HttpError extends Error {
   constructor(status, code) { super(code); this.status = status; }
 }
@@ -39,6 +39,9 @@ function actionInput(body) {
     case 'upgrade': return {op:'upgrade',id:body.id,kind:body.kind};
     case 'formation': return {op:'formation',ids:body.ids};
     case 'battle': return {op:'battle',stage:body.stage};
+    case 'equip': return {op:'equip',id:body.id,relic:body.relic};
+    case 'claim_daily': return {op:'claim_daily',index:body.index,day:body.day};
+    case 'claim_achievement': return {op:'claim_achievement',index:body.index};
   }
 }
 export async function makeServer({ dataDir = process.env.DATA_DIR || resolve(root,'server-data'), godot = process.env.GODOT_BIN || 'godot', allowedOrigin = process.env.ALLOWED_ORIGIN || '', gameDir = resolve(root,'game'), catalogPath = resolve(root,'server/catalog.json') } = {}) {
