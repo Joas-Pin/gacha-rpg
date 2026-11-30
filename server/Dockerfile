@@ -31,7 +31,7 @@ USER root
 COPY server/native/package*.json /opt/astral-native/
 # CI generates a reviewable candidate until a transitive lock is committed.
 # A private lab can still build without it; the release gate rejects that case.
-RUN if [ -f /opt/astral-native/package-lock.json ]; then npm ci --prefix /opt/astral-native --omit=dev --ignore-scripts --no-audit --no-fund; else npm install --prefix /opt/astral-native --omit=dev --ignore-scripts --no-audit --no-fund; fi && npm cache clean --force
+RUN chmod 0644 /opt/astral-native/package*.json && if [ -f /opt/astral-native/package-lock.json ]; then npm ci --prefix /opt/astral-native --omit=dev --ignore-scripts --no-audit --no-fund; else npm install --prefix /opt/astral-native --omit=dev --ignore-scripts --no-audit --no-fund; fi && npm cache clean --force
 USER node
 
 FROM runtime AS default
