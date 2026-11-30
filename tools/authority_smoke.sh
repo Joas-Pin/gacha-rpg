@@ -31,6 +31,10 @@ compose run --no-deps --rm -T tools python server/scale/data.py import - < "$scr
 compose run --no-deps --rm -T tools python server/scale/data.py verify - < "$scratch/source.sqlite" > "$scratch/verify.json"
 node tools/compare_scale_manifests.mjs "$scratch/import.json" "$scratch/verify.json"
 compose run --no-deps --rm -T tools python server/authority/activate.py imported
+if compose run --no-deps --rm -T tools python server/scale/data.py verify - < "$scratch/source.sqlite" > "$scratch/active.stdout" 2> "$scratch/active.stderr"; then
+  echo "Activated authority must reject shadow tooling" >&2; exit 1
+fi
+grep -Fxq "migration_failed:authority_already_activated" "$scratch/active.stderr"
 compose up -d --build --wait --wait-timeout 180 --scale worker=0 api-a api-b gateway prometheus
 for i in $(seq 1 30); do
   if curl -fsS http://127.0.0.1:8792/health >/dev/null; then break; fi
@@ -42,6 +46,8 @@ compose exec -T postgres psql -X -v ON_ERROR_STOP=1 -U astral -d astral_authorit
 compose up -d --build --scale worker=2 worker
 node tools/authority_http_test.mjs finish "$scratch/jobs.json"
 compose run --no-deps --rm -T tools node server/authority/verify_runtime.mjs
+# Actual Godot HTTP client must negotiate and poll the authority.
+ASTRAL_TEST_ENDPOINT=http://127.0.0.1:8792 bash tools/run_godot_test.sh res://tests/live_client_test.gd
 # Exercise a real restore in a different disposable database, with all workers
 # stopped for this test. Do not overwrite the active database.
 compose stop worker api-a api-b

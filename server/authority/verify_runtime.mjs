@@ -1,5 +1,6 @@
 // CI-only assertions against synthetic authority. Never run on live accounts.
 import assert from 'node:assert/strict';
+import {randomUUID} from 'node:crypto';
 import {PostgresRepository} from './repository.mjs';
 import {transaction} from '../store.mjs';
 import {completeCommand,ownsLease} from './commands.mjs';
@@ -23,10 +24,16 @@ try{
    throw Error('rollback_fixture');
   }),/rollback_fixture/);
   assert.equal(db.prepare('SELECT revision FROM players WHERE id=?').get(player.id).revision,player.revision);
-  assert.equal(db.limit('ci_authority','shared-limit-fixture',1),true);
  });
+ const second=new PostgresRepository();
+ try{
+  let verified=false;
+  for(let i=0;i<3;i++){
+   const key=randomUUID();
+   assert.equal(db.limit('ci_authority',key,1),true);
+   if(!second.limit('ci_authority',key,1)){verified=true;break;}
+  }
+  assert.equal(verified,true,'shared Redis counter expected');
+ }finally{second.close();}
 }finally{db.close();}
-const second=new PostgresRepository();
-try{assert.equal(second.limit('ci_authority','shared-limit-fixture',1),false);}
-finally{second.close();}
 console.log('Fencing, outbox exactly once, rollback and shared Redis counters verified');

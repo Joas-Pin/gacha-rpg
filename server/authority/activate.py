@@ -1,10 +1,10 @@
 """Explicit activation of an isolated PostgreSQL authority; no source writes."""
-import os
+from psycopg import sql
 from pathlib import Path
 import sys
 import time
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scale"))
-from data import connect,init,TABLES
+from data import connect,init,TABLES,checksum,pg_names,pg_table
 
 def main():
     if len(sys.argv)!=2 or sys.argv[1] not in ("empty","imported"):
@@ -23,10 +23,15 @@ def main():
             conn.execute(Path(__file__).with_name("schema.sql").read_text())
             if conn.execute("SELECT 1 FROM astral_authority.control").fetchone():
                 raise ValueError("already_activated")
-            imported=conn.execute("SELECT source_schema FROM astral_data.import_manifest WHERE singleton=1").fetchone()
+            imported=conn.execute("SELECT source_schema,manifest FROM astral_data.import_manifest WHERE singleton=1").fetchone()
             if mode=="imported":
-                if imported!=(6,):
+                if not imported or imported[0]!=6 or set(imported[1])!=set(TABLES):
                     raise ValueError("verified_import_required")
+                for table,(columns,keys) in TABLES.items():
+                    with conn.cursor(name="activate_"+table) as cursor:
+                        cursor.execute(sql.SQL("SELECT {} FROM {} ORDER BY {}").format(pg_names(columns),pg_table(table),pg_names(keys)))
+                        if checksum(cursor)!=imported[1][table]:
+                            raise ValueError("target_changed_since_import:"+table)
             else:
                 if imported or any(conn.execute(f'SELECT 1 FROM astral_data."{t}" LIMIT 1').fetchone() for t in TABLES):
                     raise ValueError("empty_authority_required")

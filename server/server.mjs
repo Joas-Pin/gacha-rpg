@@ -197,6 +197,7 @@ export async function makeServer({ dataDir = process.env.DATA_DIR || resolve(roo
         if(err instanceof HttpError||err instanceof IdentityError||err instanceof SocialError){
           result={status:err.status===401?409:err.status,body:{ok:false,error:err.status===401?'job_session_revoked':err.message}};
         }else{
+          if(structuredLogs)console.error(JSON.stringify({event:'command_execution_error',category:'unexpected',sqlstate:/^[0-9A-Z]{5}$/.test(err.code||'')?err.code:undefined}));
           retryCommand(db,job,Date.now());return;
         }
       }
@@ -395,7 +396,7 @@ export async function makeServer({ dataDir = process.env.DATA_DIR || resolve(roo
       respond(res,data.status,data.body);
     }catch(err){
       if(!res.headersSent&&(err.status===429||err.status===503))res.setHeader('retry-after',err.status===429?'60':'2');
-      if(structuredLogs&&!(err instanceof HttpError||err instanceof IdentityError||err instanceof SocialError||err instanceof CapacityError))console.error(JSON.stringify({event:'internal_error',request_id:requestId,category:'unexpected'}));
+      if(structuredLogs&&!(err instanceof HttpError||err instanceof IdentityError||err instanceof SocialError||err instanceof CapacityError))console.error(JSON.stringify({event:'internal_error',request_id:requestId,category:'unexpected',sqlstate:/^[0-9A-Z]{5}$/.test(err.code||'')?err.code:undefined}));
       if(!res.headersSent && !res.destroyed) respond(res,(err instanceof HttpError||err instanceof IdentityError||err instanceof SocialError||err instanceof CapacityError)?err.status:500,{ok:false,error:(err instanceof HttpError||err instanceof IdentityError||err instanceof SocialError||err instanceof CapacityError)?err.message:'internal_error'});
     }
   };
