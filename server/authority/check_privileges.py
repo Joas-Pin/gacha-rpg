@@ -19,7 +19,12 @@ with connect() as conn:
     if role=="astral_runtime":
         assert not table("astral_authority.deliveries","SELECT")
         assert not conn.execute("SELECT has_column_privilege(current_user,'astral_authority.deliveries','event_id','SELECT')").fetchone()[0]
+    if role=="astral_dispatcher":
+        assert table("astral_authority.outbox","SELECT")
     if role=="astral_observer":
+        assert not table("astral_authority.outbox","SELECT")
+        assert conn.execute("SELECT has_column_privilege(current_user,'astral_authority.outbox','id','SELECT')").fetchone()[0]
+        assert not conn.execute("SELECT has_column_privilege(current_user,'astral_authority.outbox','created','SELECT')").fetchone()[0]
         assert conn.execute("SELECT has_column_privilege(current_user,'astral_authority.deliveries','event_id','SELECT')").fetchone()[0]
         assert not table("astral_data.receipts","SELECT")
         assert not conn.execute("SELECT has_column_privilege(current_user,'astral_authority.commands','session_hash','SELECT')").fetchone()[0]

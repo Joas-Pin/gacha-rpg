@@ -57,3 +57,5 @@ The assembler refuses missing/wrong-commit files and refuses to overwrite an exi
 ## Update
 
 Stop old writers and gateway, verify a private backup with tools/backup_authority.sh, then update code. Restart the same services with their previous private/TLS overrides and no volume deletion. No new schema upgrade from v0.0.37. Old/new mixed runtimes are not a tested configuration. Do not run down -v on persistent data.
+
+Query plan privilege boundaries: execute `query_plans.py` in the observer for command backlog, dispatcher for the real pending-outbox projection and ordering, and runtime for receipt lookup. The observer keeps column-level SELECT on outbox.id only. CI requires one expected plan from each role and checks that observer cannot read outbox.created. No database grants are widened.
