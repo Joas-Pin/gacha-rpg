@@ -85,3 +85,6 @@ Optional authority operations schema 1; SQLite schema 6 unchanged. PvE jobs prep
 
 ## v0.0.36 Native Persistence & Production Release Gates
 Authority ops schema 2; SQLite schema 6 unchanged. Native Node transport with pinned PostgreSQL pool sessions replaces Python stdio runtime bridge; synchronous domain adapter remains. Shared global + per-player commit locks only for queued PvE. Event consumer durable receipts, Redis reconciliation, private authority Grafana, bounded sustained benchmark and fail-closed evidence checker. No public deployment; actual long-duration capacity, full async refactor and independent audit remain release blockers.
+
+## v0.0.37 Fully Asynchronous Persistence & Production Security
+Native async PostgreSQL/Redis gameplay pool, shared SQLite/PG domain flows, pinned session ownership across bounded queues, concurrent snapshot reads and per-player direct mutations. Private TLS ingress override, dependency audit and SBOM candidate lock pipeline, exact-commit CI evidence collector and production policy v2. SQLite schema 6 / authority ops schema 2 unchanged. Committed transitive lock, image digests, capacity testing and independent security review remain blockers. No public deployment.
