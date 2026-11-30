@@ -3,6 +3,7 @@ const Profile = preload("res://profile.gd")
 const Battle = preload("res://battle.gd")
 const Endgame = preload("res://endgame.gd")
 const Progression = preload("res://progression.gd")
+const Replay = preload("res://combat_replay.gd")
 
 func _initialize() -> void:
 	var args: PackedStringArray = OS.get_cmdline_user_args()
@@ -33,6 +34,14 @@ func _initialize() -> void:
 			if result.is_empty():
 				_reply({"ok":false,"error":"insufficient_crystals"})
 				return
+		"summon_multi":
+			if p.gems < 10 * Profile.SUMMON_COST:
+				_reply({"ok":false,"error":"insufficient_crystals"})
+				return
+			var drops: Array = []
+			for i in range(10):
+				drops.append(p.summon())
+			result = {"drops":drops}
 		"upgrade":
 			var id: int = _number(request.get("id"))
 			var kind: String = str(request.get("kind",""))
@@ -69,38 +78,16 @@ func _initialize() -> void:
 			if not p.claim_achievement(_number(request.get("index"))):
 				_reply({"ok":false,"error":"invalid_achievement_claim"})
 				return
-		"battle":
-			var stage: int = _number(request.get("stage"))
-			if stage < 1 or stage > p.stage:
-				_reply({"ok":false,"error":"locked_stage"})
+		"battle", "challenge":
+			var mode: String = "campaign" if op == "battle" else str(request.get("mode",""))
+			var index: int = _number(request.get("stage" if op == "battle" else "index"))
+			if mode not in Endgame.MODES or (op == "challenge" and mode == "campaign") or (mode == "survival" and index != 1) or not p.can_challenge(mode,index):
+				_reply({"ok":false,"error":"locked_stage" if op=="battle" else "locked_challenge"})
 				return
-			var lv: Array[int] = []
-			var gear: Array[int] = []
-			var ranks: Array[int] = []
-			var relics: Array[Dictionary] = []
-			var bonds: Array[int] = []
-			for id in p.team:
-				lv.append(p.heroes[id]["level"])
-				gear.append(p.heroes[id]["gear"])
-				ranks.append(p.heroes[id]["rank"])
-				relics.append(p.relic_bonus(id))
-				bonds.append(p.affinity_shield(id,p.team))
-			var b = Battle.new()
-			if not b.reset(p.team, lv, stage, gear, ranks, _number(request.get("seed")),relics,Endgame.modifiers("campaign",stage),[],bonds):
+			result = _combat(p,mode,index,_number(request.get("seed")))
+			if result.is_empty():
 				_reply({"ok":false,"error":"invalid_battle"})
 				return
-			var steps: int = 0
-			while b.actor() >= 0 and steps < 400:
-				b.step()
-				steps += 1
-			if b.outcome.is_empty():
-				_reply({"ok":false,"error":"invalid_battle"})
-				return
-			var reward: String = p.reward(stage,b.outcome == "Vitória")
-			p.record_battle(stage,b.outcome,b.history.size(),"campaign",stage)
-			if b.outcome == "Vitória":
-				p.gain_affinity(p.team)
-			result = {"outcome":b.outcome,"history":b.history,"reward":reward,"stage":stage}
 		_:
 			_reply({"ok":false,"error":"unknown_action"})
 			return
@@ -109,6 +96,49 @@ func _initialize() -> void:
 		return
 	_reply({"ok":true,"profile":_snapshot(p),"result":result})
 
+func _combat(p: RefCounted, mode: String, index: int, seed_value: int) -> Dictionary:
+	var waves: Array = []
+	var carry: Array[int] = []
+	var last: Dictionary = {}
+	var history: Array[String] = []
+	var rewards: Array[String] = []
+	var first: int = index
+	var final: int = Endgame.WAVES if mode == "survival" else index
+	for wave_index in range(first,final+1):
+		var stage: int = Endgame.stage_for(mode,wave_index)
+		var lv: Array[int] = []
+		var gear: Array[int] = []
+		var ranks: Array[int] = []
+		var relics: Array[Dictionary] = []
+		var bonds: Array[int] = []
+		for id in p.team:
+			lv.append(p.heroes[id]["level"])
+			gear.append(p.heroes[id]["gear"])
+			ranks.append(p.heroes[id]["rank"])
+			relics.append(p.relic_bonus(id))
+			bonds.append(p.affinity_shield(id,p.team))
+		var b = Battle.new()
+		if not b.reset(p.team,lv,stage,gear,ranks,seed_value+wave_index,relics,Endgame.modifiers(mode,wave_index),carry,bonds):
+			return {}
+		last = Replay.record(b,mode,wave_index,stage)
+		if b.outcome.is_empty():
+			return {}
+		var won: bool = b.outcome == "Vitória"
+		var reward: String = p.reward(stage,won) if mode=="campaign" else p.reward_endgame(mode,wave_index,won)
+		p.record_battle(stage,b.outcome,b.history.size(),mode,wave_index)
+		if won:
+			p.gain_affinity(p.team)
+		last["reward"] = reward
+		waves.append(last)
+		rewards.append(reward)
+		history.assign(b.history)
+		if not won:
+			break
+		carry.clear()
+		for i in range(4):
+			carry.append(int(b.units[i]["hp"]))
+	return {"outcome":last["outcome"],"history":history,"reward":" | ".join(rewards),"stage":last["stage"],"mode":mode,"waves":waves}
+
 func _number(value: Variant) -> int:
 	if (value is int or value is float) and value >= 0 and value <= 2147483647 and float(value) == floorf(float(value)):
 		return int(value)
@@ -116,7 +146,7 @@ func _number(value: Variant) -> int:
 
 func _snapshot(p: RefCounted) -> Dictionary:
 	p.sync_day()
-	return {"gold":p.gold,"gems":p.gems,"pity":p.pity,"stage":p.stage,"cleared":p.cleared,"heroes":p.heroes,"team":p.team,"daily_day":p.daily_day,"daily_counts":p.daily_counts,"daily_claimed":p.daily_claimed,"achievements":p.achievements,"equipped":p.equipped,"records":p.records,"totals":p.totals,"affinity":p.affinity}
+	return {"gold":p.gold,"gems":p.gems,"pity":p.pity,"stage":p.stage,"cleared":p.cleared,"heroes":p.heroes,"team":p.team,"daily_day":p.daily_day,"daily_counts":p.daily_counts,"daily_claimed":p.daily_claimed,"achievements":p.achievements,"equipped":p.equipped,"records":p.records,"totals":p.totals,"affinity":p.affinity,"tower_best":p.tower_best,"survival_best":p.survival_best,"boss_claims":p.boss_claims}
 
 func _reply(data: Dictionary) -> void:
 	print("RPC_RESULT:" + JSON.stringify(data))

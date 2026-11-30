@@ -21,7 +21,7 @@ func _ready() -> void:
 	request = HTTPRequest.new()
 	request.timeout = 20.0
 	request.max_redirects = 0
-	request.body_size_limit = 1048576
+	request.body_size_limit = 4 * 1048576
 	add_child(request)
 
 func clear_session() -> void:
@@ -39,7 +39,7 @@ func clear_session() -> void:
 # before Array.has()/in checks; keep JSON dictionary keys as strings.
 static func normalize_profile(raw: Dictionary) -> Dictionary:
 	var normalized: Dictionary = raw.duplicate(true)
-	var limits: Dictionary = {"team":13,"daily_claimed":2,"achievements":3}
+	var limits: Dictionary = {"team":13,"daily_claimed":2,"achievements":3,"boss_claims":3}
 	for field in limits:
 		if not raw.has(field):
 			continue # Older server receipts lack the progression fields.
