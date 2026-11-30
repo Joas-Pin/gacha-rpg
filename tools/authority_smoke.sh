@@ -35,7 +35,10 @@ if compose run --no-deps --rm -T tools python server/scale/data.py verify - < "$
   echo "Activated authority must reject shadow tooling" >&2; exit 1
 fi
 grep -Fxq "migration_failed:authority_already_activated" "$scratch/active.stderr"
-compose up -d --build --wait --wait-timeout 180 --scale worker=0 api-a api-b gateway prometheus
+# Start only the API services. Worker is intentionally absent until the
+# expired lease fixture is installed; scaling an unselected service to zero
+# is rejected by some Compose releases.
+compose up -d --build --wait --wait-timeout 180 api-a api-b gateway prometheus
 for i in $(seq 1 30); do
   if curl -fsS http://127.0.0.1:8792/health >/dev/null; then break; fi
   sleep 1
