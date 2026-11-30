@@ -6,13 +6,21 @@ from redis.asyncio import Redis
 
 async def collect(conn,cache):
     lines=["# TYPE astral_authority_commands gauge"]
-    cursor=await conn.execute("SELECT status,count(*) FROM astral_authority.commands GROUP BY status")
-    counts=dict(await cursor.fetchall())
+    cursor=await conn.execute("""SELECT status,count(*),
+        count(*) FILTER (WHERE status=\'running\' AND lease_until<=extract(epoch from clock_timestamp())*1000),
+        min(created) FILTER (WHERE status IN (\'queued\',\'running\'))
+        FROM astral_authority.commands GROUP BY status""")
+    rows=await cursor.fetchall()
+    counts={row[0]:row[1] for row in rows}
+    expired=sum(row[2] for row in rows)
+    oldest=min((row[3] for row in rows if row[3] is not None),default=None)
+    cursor=await conn.execute("SELECT extract(epoch from clock_timestamp())*1000")
+    now_ms=float((await cursor.fetchone())[0])
+    lines.extend(["# TYPE astral_authority_expired_leases gauge",f"astral_authority_expired_leases {expired}",
+        "# TYPE astral_authority_oldest_pending_seconds gauge",f"astral_authority_oldest_pending_seconds {max(0,(now_ms-oldest)/1000) if oldest is not None else 0}"])
     for status in ("queued","running","done","failed"):
         lines.append(f'astral_authority_commands{{status="{status}"}} {counts.get(status,0)}')
     queries={
-        "astral_authority_expired_leases":"SELECT count(*) FROM astral_authority.commands WHERE status='running' AND lease_until<=extract(epoch from clock_timestamp())*1000",
-        "astral_authority_oldest_pending_seconds":"SELECT COALESCE(GREATEST(0,(extract(epoch from clock_timestamp())*1000-min(created))/1000),0)::float8 FROM astral_authority.commands WHERE status IN ('queued','running')",
         "astral_authority_outbox_pending":"SELECT count(*) FROM astral_authority.outbox o WHERE NOT EXISTS(SELECT 1 FROM astral_authority.deliveries d WHERE d.event_id=o.id)",
         "astral_authority_outbox_delivered":"SELECT count(*) FROM astral_authority.deliveries",
         "astral_authority_events_consumed":"SELECT count(*) FROM astral_authority.consumed_events",
