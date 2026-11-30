@@ -4,6 +4,7 @@ import os
 import signal
 import time
 import json
+from pathlib import Path
 import psycopg
 from redis.asyncio import Redis
 from psycopg.rows import dict_row
@@ -43,7 +44,9 @@ async def main():
         async with Redis(host=os.environ.get("REDIS_HOST","redis"),password=os.environ["REDIS_PASSWORD"],decode_responses=True,socket_connect_timeout=2,socket_timeout=2) as cache:
             while not stop.is_set():
                 try:
+                    await cache.ping()
                     n=await dispatch(conn,cache)
+                    Path('/tmp/authority-dispatcher-heartbeat').touch()
                     if n:print(json.dumps({"event":"outbox_batch","count":n}),flush=True)
                 except Exception as exc:
                     # No parameters or credentials in diagnostic logs.
