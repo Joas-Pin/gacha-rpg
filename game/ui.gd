@@ -1260,8 +1260,11 @@ func _reset_motion() -> void:
 	for i in range(fx_slots.size()):
 		if is_instance_valid(fx_slots[i]):
 			fx_slots[i].clear()
-		if i < sprite_motion.size() and sprite_motion[i] != null and sprite_motion[i].is_valid():
-			sprite_motion[i].kill()
+		if i < sprite_motion.size():
+			var motion: Tween = sprite_motion[i]
+			if motion != null and motion.is_valid():
+				motion.kill()
+			sprite_motion[i] = null
 		if i < portraits.size() and is_instance_valid(portraits[i]):
 			portraits[i].position = Vector2.ZERO
 			portraits[i].scale = Vector2.ONE

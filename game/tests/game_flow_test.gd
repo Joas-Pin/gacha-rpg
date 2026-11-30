@@ -132,7 +132,9 @@ func _run() -> void:
 		check(scene.sprite_motion[2].is_running(),"Defeat tween at speed "+str(rate))
 		check(scene.battle.history.size() == count,"Visual motion does not step battle")
 		scene._reset_motion()
-		check(scene.portraits[2].rotation_degrees == 0.0,"Reset defeat pose")
+		for slot in [0,1,2]:
+			check(scene.sprite_motion[slot] == null,"Reset clears tween reference")
+			check(scene.portraits[slot].position == Vector2.ZERO and scene.portraits[slot].scale == Vector2.ONE and is_zero_approx(scene.portraits[slot].rotation_degrees),"Reset restores neutral pose")
 	scene.speed = 1
 	scene._tick()
 	check(scene.battle.history.size() == 1, "Visual effects do not add turns")
@@ -152,7 +154,10 @@ func _run() -> void:
 	check(scene.reduce_motion and not is_instance_valid(scene.cinematic_layer), "Reduced motion in battle")
 	scene._animate_actor(0,true)
 	scene._animate_reaction(1,"defend")
-	check(not scene.sprite_motion[0].is_valid() and not scene.sprite_motion[1].is_valid(),"Reduced motion blocks new pose tweens")
+	check(scene.sprite_motion[0] == null and scene.sprite_motion[1] == null,"Reduced motion blocks new pose tweens")
+	await process_frame
+	for slot in [0,1]:
+		check(scene.portraits[slot].position == Vector2.ZERO and scene.portraits[slot].scale == Vector2.ONE and is_zero_approx(scene.portraits[slot].rotation_degrees),"Reduced motion keeps neutral pose")
 	scene._camera_focus(0,true,true)
 	check(scene.camera_tween == null and scene.backdrop.scale == Vector2.ONE,"Reduced motion disables camera")
 	if is_instance_valid(rig):
