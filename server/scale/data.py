@@ -6,7 +6,6 @@ from pathlib import Path
 import sqlite3
 import sys
 import tempfile
-import shutil
 import psycopg
 from psycopg import sql
 from psycopg.types.json import Jsonb
@@ -99,8 +98,15 @@ def manifest(conn, db):
     return result
 
 def migrate(conn, db, verify=False):
-    if conn.execute('SHOW lc_collate').fetchone()[0] not in ('C','POSIX'):
-        raise ValueError('target_requires_C_collation')
+    # SHOW lc_collate was removed in PostgreSQL 16. Read the database
+    # catalog instead; require libc bytewise ordering and UTF-8 so ordered
+    # checksums agree with SQLite BINARY ordering.
+    locale = conn.execute("""
+        SELECT datlocprovider, datcollate, datctype, pg_encoding_to_char(encoding)
+        FROM pg_catalog.pg_database WHERE datname=current_database()
+    """).fetchone()
+    if not locale or locale[0] != 'c' or locale[1] not in ('C','POSIX') or locale[2] not in ('C','POSIX') or locale[3] != 'UTF8':
+        raise ValueError('target_requires_libc_C_UTF8')
     init(conn)
     with conn.transaction():
         conn.execute("SELECT pg_advisory_xact_lock(87233001)")
@@ -157,5 +163,7 @@ if __name__=="__main__":
         main()
     except Exception as exc:
         # Database errors can include sensitive row values; never print them.
-        print("migration_failed:"+ (str(exc) if isinstance(exc,ValueError) else type(exc).__name__),file=sys.stderr)
+        code = getattr(exc,"sqlstate",None)
+        detail = str(exc) if isinstance(exc,ValueError) else type(exc).__name__
+        print("migration_failed:"+detail+(" sqlstate="+code if code else ""),file=sys.stderr)
         sys.exit(1)

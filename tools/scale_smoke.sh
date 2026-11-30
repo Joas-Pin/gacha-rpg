@@ -16,6 +16,9 @@ for i in $(seq 1 30); do
   sleep 1
 done
 curl -fsS http://127.0.0.1:8791/health | node -e 'let s="";process.stdin.on("data",x=>s+=x);process.stdin.on("end",()=>{if(JSON.parse(s).schema!==6)process.exit(1)})'
+# Explicitly exercise PostgreSQL 17 locale metadata; SHOW lc_collate no
+# longer exists. Assert the initialized database satisfies the import contract.
+test "$(compose exec -T postgres psql -U astral -d astral_shadow -Atc "SELECT datlocprovider || ':' || datcollate || ':' || datctype || ':' || pg_encoding_to_char(encoding) FROM pg_catalog.pg_database WHERE datname=current_database()")" = "c:C:C:UTF8"
 player="$(node tools/seed_scale_fixture.mjs)"
 compose exec -T astral node server/backup.mjs backup /tmp/scale-ci.sqlite
 compose exec -T astral cat /tmp/scale-ci.sqlite > "$scratch/snapshot.sqlite"

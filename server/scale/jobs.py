@@ -137,5 +137,6 @@ if __name__=="__main__":
     try:
         main()
     except Exception as exc:
-        print("queue_failed:"+(str(exc) if isinstance(exc,ValueError) else type(exc).__name__),file=sys.stderr)
+        code = getattr(exc,"sqlstate",None)
+        print("queue_failed:"+(str(exc) if isinstance(exc,ValueError) else type(exc).__name__)+(" sqlstate="+code if code else ""),file=sys.stderr)
         sys.exit(1)
