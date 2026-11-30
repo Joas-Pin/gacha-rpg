@@ -7,7 +7,7 @@ import {fileURLToPath} from 'node:url';
 
 const sha=b=>createHash('sha256').update(b).digest('hex');
 const number=x=>typeof x==='number'&&Number.isFinite(x)&&x>=0;
-export function evaluate(policy,evidence,commit,readEvidence){
+export function evaluate(policy,evidence,commit,readEvidence,committedLockSha=null){
  const failures=[];
  const require=(test,code)=>{if(!test)failures.push(code);};
  require(evidence?.commit===commit,'commit_mismatch');
@@ -26,6 +26,11 @@ export function evaluate(policy,evidence,commit,readEvidence){
  require(bench.commit===commit&&bench.backend==='postgres'&&number(bench.target_duration_s)&&bench.target_duration_s>=policy.min_soak_seconds&&number(bench.elapsed_s)&&bench.elapsed_s>=policy.min_soak_seconds&&number(bench.completed)&&bench.completed>=policy.min_completed&&number(bench.battles_per_s)&&bench.battles_per_s>=policy.min_battles_per_s&&number(bench.end_to_end?.p95_ms)&&bench.end_to_end.p95_ms<=policy.max_p95_ms&&Array.isArray(bench.failures)&&bench.failures.length===0&&Array.isArray(bench.replicas)&&['api-a','api-b'].every(k=>bench.replicas.includes(k)),'soak_thresholds_not_met');
  require(number(bench.status?.['200'])&&bench.status['200']>=bench.completed&&Object.entries(bench.status||{}).every(([code,n])=>number(n)&&((/^2\d\d$/.test(code)||code==='429')||n===0)),'unexpected_http_failures');
  require(recovery.commit===commit&&recovery.verified===true&&number(recovery.rto_seconds)&&recovery.rto_seconds<=policy.max_rto_seconds&&number(recovery.rpo_seconds)&&recovery.rpo_seconds<=policy.max_rpo_seconds,'recovery_thresholds_not_met');
+ if(policy.require_committed_lockfile){
+  const supply=load('supply_chain');
+  require(typeof committedLockSha==='string'&&/^[a-f0-9]{64}$/.test(committedLockSha),'committed_lockfile_required');
+  require(supply.commit===commit&&supply.committed_lockfile===true&&supply.lock_sha256===committedLockSha&&supply.audit_exit===0&&supply.high===0&&supply.critical===0&&/^[a-f0-9]{64}$/.test(supply.audit_sha256||'')&&/^[a-f0-9]{64}$/.test(supply.sbom_sha256||''),'supply_chain_not_approved');
+ }
  require(review.commit===commit,'review_commit_mismatch');
  for(const name of policy.manual)require(review[name]?.approved===true&&typeof review[name]?.reviewer==='string'&&review[name].reviewer.trim().length>0&&typeof review[name]?.reference==='string'&&review[name].reference.trim().length>0,'review_required:'+name);
  return {ok:failures.length===0,commit,failures,meaning:'Evidence checklist only; does not verify the truth of human attestations or authorize deployment.'};
@@ -36,12 +41,21 @@ if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   const manifest=JSON.parse(readFileSync(resolve(root,'evidence.json'),'utf8'));
   const policy=JSON.parse(readFileSync(new URL('../infra/production-release-policy.json',import.meta.url),'utf8'));
   const commit=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
+  let lockSha=null;
+  if(policy.require_committed_lockfile){
+   try{
+    const lock=execFileSync('git',['show',commit+':server/native/package-lock.json'],{stdio:['ignore','pipe','ignore']});
+    const parsed=JSON.parse(lock.toString('utf8'));
+    if(parsed.lockfileVersion!==3||!parsed.packages||!parsed.packages['node_modules/pg']||!parsed.packages['node_modules/redis']||Object.entries(parsed.packages).some(([k,v])=>k&&(!v.integrity||!v.resolved)))throw Error('invalid_lock');
+    lockSha=sha(lock);
+   }catch{}
+  }
   const report=evaluate(policy,manifest,commit,path=>{
    if(isAbsolute(path))throw Error('absolute_path');
    const file=realpathSync(resolve(root,path)),rel=relative(root,file);
    if(rel.startsWith('..')||isAbsolute(rel))throw Error('outside_evidence_directory');
    return readFileSync(file);
-  });
+  },lockSha);
   console.log(JSON.stringify(report,null,2));
   if(!report.ok)process.exitCode=1;
  }catch{console.error('release_gate_blocked:missing_or_invalid_evidence');process.exitCode=1;}
