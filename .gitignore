@@ -21,3 +21,7 @@
 
 # Private release evidence (never commit operational logs or audit documents)
 release-evidence/
+
+infra/private-tls/
+server/native/node_modules/
+release-evidence/
