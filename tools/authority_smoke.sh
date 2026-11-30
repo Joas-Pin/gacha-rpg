@@ -186,9 +186,45 @@ compose up -d --wait dispatcher consumer
 compose run --no-deps --rm -T tools python server/authority/check_operations.py recovery
 compose up -d --wait grafana
 curl -fsS http://127.0.0.1:3002/api/health
+# The synthetic fixture may be converted to beta ONLY after ordinary lab tests.
+# Never initialize beta on the user's persistent authority database.
+compose stop gateway api-a api-b worker
+beta() { compose -f compose.authority.beta.yaml "$@"; }
+if beta run --no-deps --rm -T tools python server/authority/beta_admin.py init > "$scratch/beta-init.stdout" 2> "$scratch/beta-init.stderr"; then
+  echo "Expected refusal to convert nonempty authority" >&2; exit 1
+fi
+grep -Fxq 'beta_admin_failed:fresh_empty_beta_required' "$scratch/beta-init.stderr"
+beta run --no-deps --rm -T -e GITHUB_ACTIONS=true tools python server/authority/beta_admin.py init --ci-fixture
+beta run --no-deps --rm -T tools python server/authority/beta_admin.py init
+# No fallback to open lab access against an initialized beta database.
+if compose run --no-deps --rm -T -e PGUSER=astral_runtime -e PGPASSWORD="$AUTHORITY_RUNTIME_PASSWORD" tools node server/server.mjs > "$scratch/beta-lab.stdout" 2> "$scratch/beta-lab.stderr"; then
+  echo "Open lab started against closed-beta database" >&2; exit 1
+fi
+grep -q beta_channel_database_mismatch "$scratch/beta-lab.stderr"
+beta up -d --wait --wait-timeout 180 api-a api-b gateway
+for i in $(seq 1 30); do
+  if curl -fsS http://127.0.0.1:8794/health >/dev/null; then break; fi
+  sleep 1
+done
+curl -fsS http://127.0.0.1:8794/health
+node tools/beta_http_test.mjs
+beta run --no-deps --rm -T -e PGUSER=astral_runtime -e PGPASSWORD="$AUTHORITY_RUNTIME_PASSWORD" tools python server/authority/check_beta_privileges.py
+# Verify beta TLS uses its own loopback port and never exposes plaintext.
+beta -f compose.authority.beta-tls.yaml config --format json | node -e 'let s="";process.stdin.on("data",x=>s+=x);process.stdin.on("end",()=>{const p=JSON.parse(s).services.gateway.ports;if(p.length!==1||p[0].host_ip!=="127.0.0.1"||String(p[0].published)!=="8795"||Number(p[0].target)!==8443)process.exit(1)})'
+beta -f compose.authority.beta-tls.yaml up -d --force-recreate --no-deps gateway
+for i in $(seq 1 20); do
+  if curl -fsS --cacert "$scratch/tls/fullchain.pem" https://127.0.0.1:8795/health >/dev/null; then break; fi
+  sleep 1
+done
+curl -fsS --cacert "$scratch/tls/fullchain.pem" -D "$scratch/beta-tls-headers" https://127.0.0.1:8795/v1/beta/status
+grep -qi '^Strict-Transport-Security:' "$scratch/beta-tls-headers"
+test "$(curl -sS --cacert "$scratch/tls/fullchain.pem" -o /dev/null -w '%{http_code}' https://127.0.0.1:8795/metrics)" = 404
+test "$(curl -sS --cacert "$scratch/tls/fullchain.pem" -o /dev/null -w '%{http_code}' https://127.0.0.1:8795/ready)" = 404
+if curl -fsS --max-time 3 http://127.0.0.1:8794/health; then echo 'Beta plaintext port remains exposed' >&2; exit 1; fi
+if curl -fsS --max-time 3 https://127.0.0.1:8795/health; then echo 'Untrusted beta TLS certificate accepted' >&2; exit 1; fi
 # Exercise a real restore in a different disposable database, with all workers
 # stopped for this test. Do not overwrite the active database.
-compose stop worker api-a api-b dispatcher observer consumer
+compose stop gateway worker api-a api-b dispatcher observer consumer
 restore_start=$SECONDS
 compose exec -T postgres pg_dump -U astral -d astral_authority -Fc > "$scratch/authority.dump"
 compose exec -T postgres createdb -U astral -T template0 --locale=C --encoding=UTF8 astral_recovery

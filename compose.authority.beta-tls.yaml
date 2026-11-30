@@ -1,0 +1,7 @@
+# Stack after compose.authority.beta.yaml. Replaces the beta plaintext port.
+services:
+  gateway:
+    ports: !override ["127.0.0.1:8795:8443"]
+    volumes:
+      - ./infra/nginx-authority-tls.conf:/etc/nginx/nginx.conf:ro
+      - ${ASTRAL_TLS_DIR:?Set ASTRAL_TLS_DIR to private certificate directory}:/run/astral-tls:ro

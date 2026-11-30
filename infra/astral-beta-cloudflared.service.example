@@ -1,0 +1,27 @@
+# Example only. Install verified cloudflared separately; no public tunnel is created.
+# Configure an approved named tunnel in Cloudflare, HTTPS edge, origin at
+# https://127.0.0.1:8795 with CA trust and originServerName configured.
+[Unit]
+Description=Astral approved closed-beta Cloudflare Tunnel
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=astral-tunnel
+Group=astral-tunnel
+ExecStart=/usr/bin/cloudflared tunnel --no-autoupdate run --token-file /etc/astral-beta/tunnel-token
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

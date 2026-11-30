@@ -91,3 +91,6 @@ Native async PostgreSQL/Redis gameplay pool, shared SQLite/PG domain flows, pinn
 
 ## v0.0.38 Production Observability, Resilience & Supply Chain
 Optional private OTLP collector with bounded custom exporter, PostgreSQL/Redis circuit admission, API latency histogram and availability/error-budget rules, pool metrics, query-plan summaries, actual dependency/collector failure fixtures, measured disposable restore, optional sustained soak, SHA-pinned direct workflow actions and CI-generated image/Python lock candidates. Release policy v3 rejects uncommitted pins. SQLite schema 6 and PostgreSQL ops schema 2 unchanged. Target capacity, end-to-end durable trace correlation, final committed image/Python locks and independent audit remain blockers. No public deployment.
+
+## v0.0.39 Closed Beta Foundation
+Optional isolated astral_beta schema 1. Existing SQLite 6 / authority ops 2 unchanged; no auto exposure. Invite registration, membership and moderation, maintenance/feature/build policy, structured feedback and privacy requests, operator CLI, local-only beta override and manual release-mode Android signing. Independent security/privacy review, actual Cloudflare setup, signed release and physical devices remain pending.

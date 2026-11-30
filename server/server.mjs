@@ -20,6 +20,7 @@ import { BoundedQueue,CapacityError,boundedInt,consumeLimit,createMetrics } from
 import { findReceipt,saveReceipt } from './receipts.mjs';
 
 import { PostgresRepository } from './authority/repository.mjs';
+import {betaPolicy,publicBeta,checkBuild,checkFeature,requireMember,inviteHash,validateInvite,redeemInvite,feedback,privacyRequest} from './authority/beta.mjs';
 import { prepareBattle,usableBattle } from './authority/parallel.mjs';
 import { submitCommand,findCommand,getCommand,claimCommand,ownsLease,completeCommand,retryCommand,appendOutbox,TERMINAL } from './authority/commands.mjs';
 const parsedBody=Symbol('parsedBody');
@@ -67,10 +68,17 @@ function actionInput(body) {
   }
 }
 export async function makeServer({ dataDir = process.env.DATA_DIR || resolve(root,'server-data'), godot = process.env.GODOT_BIN || 'godot', allowedOrigin = process.env.ALLOWED_ORIGIN || '', gameDir = resolve(root,'game'), catalogPath = resolve(root,'server/catalog.json'), hardened = process.env.ASTRAL_HARDENED==='1', metricsEnabled = process.env.ASTRAL_METRICS==='1', structuredLogs = process.env.ASTRAL_LOGS==='1', trustProxy = process.env.ASTRAL_TRUST_PROXY==='1', readWorkers = boundedInt(process.env.ASTRAL_READ_WORKERS,2,1,4), distributed = process.env.ASTRAL_BACKEND==='postgres' } = {}) {
+  const channel=process.env.ASTRAL_CHANNEL||'lab';
+  if(!['lab','closed-beta'].includes(channel)||channel==='closed-beta'&&(!distributed||!hardened))throw Error('invalid_release_channel');
+  const beta=channel==='closed-beta';
   dataDir = resolve(dataDir);
   await mkdir(dataDir,{recursive:true,mode:0o700});
   const db = distributed?await PostgresRepository.open():openStore(join(dataDir,'astral.sqlite'));
-  const bootstrap=async()=>{if(!(await loadCatalog(db)))(await publish(db,JSON.parse(await readFile(catalogPath,'utf8'))));};
+  const bootstrap=async()=>{if(distributed){
+    const installed=(await db.queryAsync("SELECT to_regnamespace('astral_beta') IS NOT NULL AS installed")).rows[0].installed;
+    if(installed!==beta)throw Error('beta_channel_database_mismatch');
+    if(beta)await betaPolicy(db);
+  }if(!(await loadCatalog(db)))(await publish(db,JSON.parse(await readFile(catalogPath,'utf8'))));};
   try { if(distributed)await db.exclusive(bootstrap);else await bootstrap(); }
   catch(err){await db.close();throw err;}
   const authorityGate=new BoundedQueue({workers:distributed?boundedInt(process.env.ASTRAL_PG_POOL,4,2,8):1,capacity:16,waitMs:8000});
@@ -112,6 +120,7 @@ export async function makeServer({ dataDir = process.env.DATA_DIR || resolve(roo
     if(typeof tokenHash!=='string')throw new HttpError(401,'unauthorized');
     const row = (await db.prepare('SELECT p.*,s.family FROM sessions s JOIN players p ON p.id=s.player_id WHERE s.token_hash=? AND s.expires>?').get(tokenHash,Date.now()));
     if (!row) throw new HttpError(401,'unauthorized');
+    if(beta)await requireMember(db,row.id);
     return {...row,tokenHash};
   }
   async function receiptResponse(row,key,fingerprint){
@@ -137,6 +146,7 @@ export async function makeServer({ dataDir = process.env.DATA_DIR || resolve(roo
           if(receipt.compacted)return {status:410,body:{ok:false,error:'receipt_compacted',committed:true,revision:row.revision}};
           return {status:200,body:JSON.parse(receipt.response)};
         }
+        if(beta)checkFeature(await betaPolicy(db),operation.op);
         if(row.revision!==revision) return {status:409,body:{ok:false,error:'revision_conflict',revision:row.revision}};
         const acceptedAt=Date.now(),catalog=(await loadCatalog(db)),live=(await readLive(db,row.id));
         const social=socialOp(operation.op)?(await planSocial(db,row.id,operation,acceptedAt)):null;
@@ -185,7 +195,10 @@ export async function makeServer({ dataDir = process.env.DATA_DIR || resolve(roo
   }
   async function processCommand(){
     if(!distributed||stopping)return false;
-    const job=await authorityGate.run(()=>db.exclusive(async()=>(await transactionFlow(db,function*(){return (yield claimCommand(db,Date.now()));}))));
+    const job=await authorityGate.run(()=>db.exclusive(async()=>{
+      if(beta&&(await betaPolicy(db)).maintenance)return null;
+      return transactionFlow(db,function*(){return (yield claimCommand(db,Date.now()));});
+    }));
     if(!job)return false;
     const operation=JSON.parse(job.operation);
     let prepared=null;
@@ -212,6 +225,10 @@ export async function makeServer({ dataDir = process.env.DATA_DIR || resolve(roo
     }
     await authorityGate.run(()=>db.exclusive(async()=>{
       if(!(await ownsLease(db,job,Date.now())))return;
+      if(beta&&(await betaPolicy(db)).maintenance){
+        await db.prepare("UPDATE astral_authority.commands SET status='queued',attempts=attempts-1,lease_token=NULL,lease_until=NULL,available=? WHERE id=? AND lease_token=? AND status='running'").run(Date.now()+2000,job.id,job.lease_token);
+        return;
+      }
       // Reload session hash after a duplicate submission with a renewed token.
       const current=(await getCommand(db,job.player_id,job.id));
       let result;
@@ -259,7 +276,7 @@ export async function makeServer({ dataDir = process.env.DATA_DIR || resolve(roo
         if (origin !== allowedOrigin) throw new HttpError(403,'origin_denied');
         res.setHeader('access-control-allow-origin',origin);
         res.setHeader('vary','Origin');
-        res.setHeader('access-control-allow-headers','authorization,content-type,idempotency-key');
+        res.setHeader('access-control-allow-headers','authorization,content-type,idempotency-key,x-astral-client-version');
         res.setHeader('access-control-allow-methods','GET,POST,OPTIONS');
       }
       if(req.method==='OPTIONS'){res.writeHead(204);res.end();return;}
@@ -268,7 +285,8 @@ export async function makeServer({ dataDir = process.env.DATA_DIR || resolve(roo
         const ready=distributed?(await db.queryAsync('SELECT 1 FROM live_catalog WHERE singleton=1')).rows.length>0:!!(await loadCatalog(db));
         if(schema!==6||!ready)throw new HttpError(503,'not_ready');
         if(distributed&&!await db.pingCacheAsync())throw new HttpError(503,'rate_service_unavailable');
-        respond(res,200,{ok:true,api:1,schema,...(distributed?{backend:'postgres',async_actions:true}:{})});return;
+        if(beta)await betaPolicy(db);
+        respond(res,200,{ok:true,api:1,schema,...(distributed?{backend:'postgres',async_actions:true}:{}) ,...(beta?{channel:'closed-beta'}:{})});return;
       }
       const forwarded=req.headers['x-astral-client-ip'];
       const ip=trustProxy&&typeof forwarded==='string'&&isIP(forwarded)?forwarded:(req.socket.remoteAddress||'unknown'),now=Date.now();
@@ -278,6 +296,20 @@ export async function makeServer({ dataDir = process.env.DATA_DIR || resolve(roo
       let entry=rate.get(ip);
       if(!entry || now-entry.start>60000){entry={start:now,count:0};rate.set(ip,entry);}
       if(++entry.count>(hardened?120:60)) throw new HttpError(429,'rate_limited');
+      const policy=beta?await betaPolicy(db):null;
+      if(beta&&req.method==='GET'&&req.url==='/v1/beta/status'){respond(res,200,publicBeta(policy));return;}
+      if(beta){
+        checkBuild(policy,req.headers['x-astral-client-version']);
+        if(req.method==='POST'&&['/v1/session','/v1/account/link'].includes(req.url))throw new HttpError(403,'beta_invite_required');
+        if(req.method==='GET'&&req.url.startsWith('/v1/social')&&!policy.social)throw new HttpError(403,'feature_disabled');
+        if(req.method==='GET'&&req.url==='/v1/live'&&!policy.live)throw new HttpError(403,'feature_disabled');
+        if(req.method==='POST'&&['/v1/beta/feedback','/v1/beta/privacy'].includes(req.url)){
+          const row=await authenticate(req),body=await readJson(req);
+          if(req.url.endsWith('/feedback')&&!policy.feedback)throw new HttpError(403,'feature_disabled');
+          const data=req.url.endsWith('/feedback')?await feedback(db,row.id,body,now):await privacyRequest(db,row.id,body,now);
+          respond(res,200,data);return;
+        }
+      }
       if(req.method==='GET' && req.url==='/v1/catalog'){
         respond(res,200,{ok:true,...publicCatalog((await loadCatalog(db)),now)});return;
       }
@@ -319,7 +351,13 @@ export async function makeServer({ dataDir = process.env.DATA_DIR || resolve(roo
           if(req.url!=='/v1/session/refresh'&&typeof body.username==='string'&&!(await limit('identity_name',body.username.trim().toLowerCase().slice(0,32),12,now)))throw new HttpError(429,'rate_limited');
         }
         const data=await enqueue(async()=>{
-          if(req.url==='/v1/session/refresh')return {ok:true,...(await rotate(db,body.refresh_token))};
+          if(req.url==='/v1/session/refresh'){
+            if(beta&&tokenFormat(body.refresh_token)){
+              const candidate=await db.prepare('SELECT player_id FROM refresh_tokens WHERE token_hash=?').get(digest(body.refresh_token));
+              if(candidate)await requireMember(db,candidate.player_id);
+            }
+            return {ok:true,...(await rotate(db,body.refresh_token))};
+          }
           if(req.url==='/v1/account/recovery-code'){
             const row=(await authenticate(req));
             const account=(await db.prepare('SELECT * FROM accounts WHERE player_id=?').get(row.id));
@@ -333,6 +371,7 @@ export async function makeServer({ dataDir = process.env.DATA_DIR || resolve(roo
           const account=(await db.prepare('SELECT * FROM accounts WHERE username=?').get(username));
           if(req.url==='/v1/account/login'){
             if(!await verifyPassword(password,account?.password_hash)||!account)throw new HttpError(401,'invalid_credentials');
+            if(beta)await requireMember(db,account.player_id);
             const row=(await db.prepare('SELECT * FROM players WHERE id=?').get(account.player_id));
             const next=await rpc(row.profile,{op:'profile'});
             if(!next.result.ok)throw new HttpError(500,'profile_unavailable');
@@ -341,6 +380,7 @@ export async function makeServer({ dataDir = process.env.DATA_DIR || resolve(roo
           }
           if(req.url==='/v1/account/recover'){
             if(!account||!tokenFormat(body.recovery_code)||digest(body.recovery_code)!==account.recovery_hash)throw new HttpError(401,'invalid_credentials');
+            if(beta)await requireMember(db,account.player_id);
             const hash=await passwordHash(password),code=recoveryCode();
             const row=(await db.prepare('SELECT * FROM players WHERE id=?').get(account.player_id));
             const next=await rpc(row.profile,{op:'profile'});
@@ -352,6 +392,8 @@ export async function makeServer({ dataDir = process.env.DATA_DIR || resolve(roo
             }));
             return {...next.result,...tokens,username,revision:row.revision,recovery_code:code};
           }
+          const invitation=beta?inviteHash(body):null;
+          if(beta)await validateInvite(db,invitation,Date.now());
           if(account)throw new HttpError(409,'username_unavailable');
           const linking=req.url==='/v1/account/link';
           const row=linking?(await authenticate(req)):null;
@@ -362,6 +404,7 @@ export async function makeServer({ dataDir = process.env.DATA_DIR || resolve(roo
           const tokens=(await transactionFlow(db,function*(){
             if(!linking)(yield db.prepare('INSERT INTO players(id,profile) VALUES(?,?)').run(id,next.profile));
             (yield db.prepare('INSERT INTO accounts(player_id,username,password_hash,recovery_hash) VALUES(?,?,?,?)').run(id,username,hash,digest(code)));
+            if(beta)(yield redeemInvite(db,invitation,id,Date.now()));
             if(linking)(yield revokePlayer(db,id));
             return (yield issue(db,id));
           }));
@@ -415,6 +458,7 @@ export async function makeServer({ dataDir = process.env.DATA_DIR || resolve(roo
           if(req.url==='/v1/jobs'){
             const receipt=(await receiptResponse(row,key,fingerprint));
             if(receipt)return receipt;
+            if(beta)checkFeature(policy,operation.op);
             if(row.revision!==body.revision)return {status:409,body:{ok:false,error:'revision_conflict',revision:row.revision}};
             const submitted=(await submitCommand(db,row,key,fingerprint,body.revision,operation,Date.now()));
             return submitted.command?(await commandResponse(row,submitted.command)):submitted;
@@ -435,7 +479,7 @@ export async function makeServer({ dataDir = process.env.DATA_DIR || resolve(roo
     if(!distributed)return handler(req,res);
     try{
       // Parse bounded bodies before taking the cross-process lock.
-      if(req.method==='POST'&&(req.url==='/v1/action'||req.url==='/v1/jobs'||req.url==='/v1/session/refresh'||req.url.startsWith('/v1/account/')))req[parsedBody]=await readJson(req);
+      if(req.method==='POST'&&(req.url==='/v1/action'||req.url==='/v1/jobs'||req.url==='/v1/session/refresh'||req.url.startsWith('/v1/account/')||req.url.startsWith('/v1/beta/')))req[parsedBody]=await readJson(req);
       if(req.method==='GET'&&req.url==='/metrics')return handler(req,res);
       await authorityGate.run(()=>{
         if(req.method==='OPTIONS'||(req.method==='GET'&&['/health','/ready'].includes(req.url)))return handler(req,res);
