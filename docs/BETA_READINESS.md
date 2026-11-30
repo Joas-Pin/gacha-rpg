@@ -64,3 +64,6 @@ Explicit startup mode selection, isolated online tabs for campaign, collection/u
 
 ## v0.0.29 Online Combat Replay & Premium Experience
 Server records versioned combat snapshots per turn; client reuses existing arena and effects without stepping simulation or rewarding locally. Ten pulls atomic, premium reveal, tower/boss and full server-resolved survival run with carry HP. Schema v2 unchanged. 83 visual captures planned; tests and physical device QA pending. No new art or monetization.
+
+## v0.0.30 Dynamic Live Events & Banner System
+SQLite v3 adds catalog, immutable definition registry and per-player live state. Admin CLI publishes versioned content without app rebuild or server restart; standard gacha stays unchanged, featured banners share 50% of SSR outcomes with independent pity. UTC login reward, event counters and challenges, atomic claims with receipts, opt-in cloud UI. Existing save format and offline rules unchanged. 84 visual captures planned. Physical device and production review remain pending.

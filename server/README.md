@@ -20,3 +20,6 @@ Schema 2 migra automaticamente o SQLite v1. Os fluxos de conta permanente, recup
 
 ## v0.0.28
 New /v1/action ops equip(id,relic), claim_daily(index,day), claim_achievement(index). Snapshot extends with progression metadata. Campaign includes relics, bonds and battle history. SQLite schema remains 2. See [cloud gameplay](../docs/CLOUD_GAMEPLAY.md).
+
+## v0.0.30
+Schema 3 migration and persisted live catalog. GET /v1/live (authenticated) provides active catalog, server clock and player state; GET /v1/catalog remains public. New actions banner_pull, event_battle, event_claim, login_claim require catalog_version. See [live events](../docs/LIVE_EVENTS.md) for backup and admin CLI.
