@@ -84,6 +84,8 @@ services:
     environment:
       <<: *env
       AUTHORITY_RUNTIME_PASSWORD: "${AUTHORITY_RUNTIME_PASSWORD:?Set AUTHORITY_RUNTIME_PASSWORD}"
+      AUTHORITY_DISPATCH_PASSWORD: "${AUTHORITY_DISPATCH_PASSWORD:?Set AUTHORITY_DISPATCH_PASSWORD}"
+      AUTHORITY_OBSERVER_PASSWORD: "${AUTHORITY_OBSERVER_PASSWORD:?Set AUTHORITY_OBSERVER_PASSWORD}"
     restart: "no"
     command: ["python","server/authority/activate.py"]
     tmpfs: ["/tmp:rw,nosuid,nodev,size=1024m,mode=1777"]
@@ -108,10 +110,18 @@ services:
       replicas: 2
   dispatcher:
     <<: *runtime
+    environment:
+      <<: *app-env
+      PGUSER: astral_dispatcher
+      PGPASSWORD: "${AUTHORITY_DISPATCH_PASSWORD:?Set AUTHORITY_DISPATCH_PASSWORD}"
     command: ["python","server/authority/dispatcher.py"]
     mem_limit: 256m
   observer:
     <<: *runtime
+    environment:
+      <<: *app-env
+      PGUSER: astral_observer
+      PGPASSWORD: "${AUTHORITY_OBSERVER_PASSWORD:?Set AUTHORITY_OBSERVER_PASSWORD}"
     command: ["python","server/authority/observer.py"]
     mem_limit: 256m
   gateway:
@@ -137,6 +147,7 @@ services:
     command: ["--config.file=/etc/prometheus/prometheus.yml","--storage.tsdb.path=/prometheus","--storage.tsdb.retention.time=7d","--storage.tsdb.retention.size=512MB"]
     volumes:
       - ./infra/prometheus-authority.yml:/etc/prometheus/prometheus.yml:ro
+      - ./infra/alerts-authority.yml:/etc/prometheus/alerts-authority.yml:ro
       - authority-metrics:/prometheus
     networks: [backend,edge]
     ports: ["127.0.0.1:9092:9090"]

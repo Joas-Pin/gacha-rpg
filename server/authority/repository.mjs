@@ -50,12 +50,13 @@ export class PostgresRepository {
   if(this.closed)throw Error('repository_closed');
   Atomics.store(this.flag,0,0);this.port.postMessage(request);
   const deadline=Date.now()+12000;
+  const wait=Atomics.waitAsync(this.flag,0,0,12000);
+  if((wait.async?await wait.value:wait.value)==='timed-out')process.exit(1);
   let message;
   while(!(message=receiveMessageOnPort(this.port))){
    if(Date.now()>=deadline)process.exit(1);
-   await delay(5);
+   await delay(1);
   }
-  while(Atomics.load(this.flag,0)===0){if(Date.now()>=deadline)process.exit(1);await delay(1);}
   if(message.message.fatal)process.exit(1);
   const result=message.message;
   if(!result.ok){const e=new Error('repository_failure');e.code=result.sqlstate;throw e;}

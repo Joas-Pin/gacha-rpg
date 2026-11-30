@@ -5,6 +5,8 @@ test "${GITHUB_ACTIONS:-}" = true
 export AUTHORITY_PG_PASSWORD="$(openssl rand -hex 24)"
 export AUTHORITY_REDIS_PASSWORD="$(openssl rand -hex 24)"
 export AUTHORITY_RUNTIME_PASSWORD="$(openssl rand -hex 24)"
+export AUTHORITY_DISPATCH_PASSWORD="$(openssl rand -hex 24)"
+export AUTHORITY_OBSERVER_PASSWORD="$(openssl rand -hex 24)"
 compose() { docker compose -p astral-ci-authority -f compose.authority.yaml "$@"; }
 scratch="$(mktemp -d)"
 source_pid=""
@@ -67,6 +69,9 @@ node tools/authority_http_test.mjs finish "$scratch/jobs.json"
 compose run --no-deps --rm -T -e ASTRAL_STALE_LEASE="$lease" tools node server/authority/verify_runtime.mjs
 node tools/authority_http_test.mjs social "$scratch/jobs.json"
 compose run --no-deps --rm -T -e PGUSER=astral_runtime -e PGPASSWORD="$AUTHORITY_RUNTIME_PASSWORD" tools python server/authority/check_privileges.py
+compose exec -T dispatcher python server/authority/check_privileges.py
+compose exec -T observer python server/authority/check_privileges.py
+compose exec -T prometheus promtool check config /etc/prometheus/prometheus.yml
 # Actual Godot HTTP client must negotiate and poll the authority.
 ASTRAL_TEST_ENDPOINT=http://127.0.0.1:8792 bash tools/run_godot_test.sh res://tests/live_client_test.gd
 # Check durable dispatch, worker metrics and actual gateway DNS recovery.
