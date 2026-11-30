@@ -74,18 +74,28 @@ export class PostgresRepository {
    client.removeListener('error',failed);client.release(scope.broken);
   }
  }
- async exclusive(fn,{player=null,readOnly=false}={}){
+ async waitForLock(sql,args=[]){
+  const scope=this.context.getStore();
+  if(!scope?.active)throw Error('authority_session_required');
+  while(!(await this.query(sql,args)).rows[0].locked){
+   if(Date.now()>=scope.deadline)throw new CapacityError('authority_busy');
+   await delay(75);
+  }
+ }
+ async lockPlayer(player){
+  const scope=this.context.getStore();
+  if(!scope?.shared||scope.readOnly||scope.player!==undefined||typeof player!=='string')throw Error('invalid_player_lock');
+  await this.waitForLock('SELECT pg_try_advisory_lock(87236,hashtext($1)) AS locked',[player]);
+  scope.player=player;
+ }
+ async exclusive(fn,{player=null,readOnly=false,shared=false}={}){
   if(readOnly&&player!==null)throw Error('invalid_lock_mode');
   return this.withSession(async()=>{
-   const deadline=Date.now()+8000,shared=player!==null||readOnly;
-   const attempt=async(sql,args=[])=>{
-    while(!(await this.query(sql,args)).rows[0].locked){
-     if(Date.now()>=deadline)throw new CapacityError('authority_busy');
-     await delay(75);
-    }
-   };
-   await attempt('SELECT '+(shared?'pg_try_advisory_lock_shared':'pg_try_advisory_lock')+'(87234001) AS locked');
-   if(player!==null)await attempt('SELECT pg_try_advisory_lock(87236,hashtext($1)) AS locked',[player]);
+   const scope=this.context.getStore();
+   scope.deadline=Date.now()+8000;
+   scope.shared=shared||player!==null||readOnly;scope.readOnly=readOnly;
+   await this.waitForLock('SELECT '+(scope.shared?'pg_try_advisory_lock_shared':'pg_try_advisory_lock')+'(87234001) AS locked');
+   if(player!==null)await this.lockPlayer(player);
    if(readOnly)await this.exec('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');
    const value=await fn();
    if(readOnly)await this.exec('COMMIT');
