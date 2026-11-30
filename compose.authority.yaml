@@ -13,13 +13,17 @@ x-env: &env
   ASTRAL_METRICS: "1"
   ASTRAL_LOGS: "1"
   DATA_DIR: /tmp/authority-runtime
+x-app-env: &app-env
+  <<: *env
+  PGUSER: astral_runtime
+  PGPASSWORD: "${AUTHORITY_RUNTIME_PASSWORD:?Set AUTHORITY_RUNTIME_PASSWORD}"
 x-runtime: &runtime
   build:
     context: .
     dockerfile: server/Dockerfile
     target: scale-tools
   networks: [backend]
-  environment: *env
+  environment: *app-env
   depends_on:
     postgres:
       condition: service_healthy
@@ -77,6 +81,9 @@ services:
   tools:
     <<: *runtime
     profiles: ["tools"]
+    environment:
+      <<: *env
+      AUTHORITY_RUNTIME_PASSWORD: "${AUTHORITY_RUNTIME_PASSWORD:?Set AUTHORITY_RUNTIME_PASSWORD}"
     restart: "no"
     command: ["python","server/authority/activate.py"]
     tmpfs: ["/tmp:rw,nosuid,nodev,size=1024m,mode=1777"]
@@ -84,21 +91,29 @@ services:
   api-a:
     <<: *api
     environment:
-      <<: *env
+      <<: *app-env
       ASTRAL_REPLICA: api-a
   api-b:
     <<: *api
     environment:
-      <<: *env
+      <<: *app-env
       ASTRAL_REPLICA: api-b
   worker:
     <<: *runtime
     environment:
-      <<: *env
+      <<: *app-env
       ASTRAL_ROLE: command-worker
     command: ["node","server/server.mjs"]
     deploy:
       replicas: 2
+  dispatcher:
+    <<: *runtime
+    command: ["python","server/authority/dispatcher.py"]
+    mem_limit: 256m
+  observer:
+    <<: *runtime
+    command: ["python","server/authority/observer.py"]
+    mem_limit: 256m
   gateway:
     image: nginx:1.28-alpine
     ports: ["127.0.0.1:8792:8080"]

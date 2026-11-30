@@ -25,6 +25,8 @@ def main():
             raise ValueError("authority_database_required")
         if not conn.execute("SELECT 1 FROM astral_authority.control WHERE singleton=1").fetchone():
             raise ValueError("authority_not_activated")
+        if not conn.execute("SELECT 1 FROM astral_authority.ops_version WHERE singleton=1 AND version=1").fetchone():
+            raise ValueError("authority_upgrade_required")
         conn.execute("SET search_path TO astral_data,public")
         conn.execute("SET statement_timeout TO '5s'")
         conn.execute("SET lock_timeout TO '3s'")

@@ -1,6 +1,15 @@
 global:
-  scrape_interval: 15s
+  scrape_interval: 5s
 scrape_configs:
-  - job_name: astral-authority
+  - job_name: authority-api
     static_configs:
       - targets: ["api-a:8787","api-b:8787"]
+  - job_name: authority-workers
+    dns_sd_configs:
+      - names: ["worker"]
+        type: A
+        port: 8787
+        refresh_interval: 5s
+  - job_name: authority-state
+    static_configs:
+      - targets: ["observer:9101"]
