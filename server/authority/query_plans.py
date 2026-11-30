@@ -7,6 +7,11 @@ QUERIES = {
     "pending_outbox": ("SELECT o.id FROM astral_authority.outbox o WHERE NOT EXISTS(SELECT 1 FROM astral_authority.deliveries d WHERE d.event_id=o.id) ORDER BY o.created,o.id LIMIT 16", ()),
     "receipt_order": ("SELECT receipt_order FROM astral_data.receipts WHERE player_id=%s ORDER BY receipt_order LIMIT 1", ("00000000-0000-0000-0000-000000000000",)),
 }
+ROLE_QUERIES = {
+    'astral_observer': ('command_backlog', 'pending_outbox'),
+    'astral_runtime': ('receipt_order',),
+}
+
 def shape(plan):
     return {"node": plan["Node Type"], "cost": plan["Total Cost"], "rows": plan["Plan Rows"],
             "children": [shape(p) for p in plan.get("Plans", [])]}
@@ -14,8 +19,12 @@ def main():
     with psycopg.connect(connect_timeout=3) as conn:
         conn.execute("SET TRANSACTION READ ONLY")
         conn.execute("SET LOCAL statement_timeout='3s'")
+        role = conn.execute('SELECT current_user').fetchone()[0]
+        if role not in ROLE_QUERIES:
+            raise RuntimeError('query plans require a scoped runtime or observer role')
         result = {}
-        for name, (query, args) in QUERIES.items():
+        for name in ROLE_QUERIES[role]:
+            query, args = QUERIES[name]
             plan = conn.execute("EXPLAIN (FORMAT JSON) " + query, args).fetchone()[0][0]["Plan"]
             result[name] = shape(plan)
         print(json.dumps(result, indent=2))
