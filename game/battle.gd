@@ -18,6 +18,8 @@ var outcome: String = ""
 var last_actor: int = -1
 var last_target: int = -1
 var rng := RandomNumberGenerator.new()
+var pvp: bool = false
+var tie_side: int = 0
 
 func valid_team(ids: Array[int], levels: Array[int]) -> bool:
 	if ids.size() != 4 or levels.size() != 4:
@@ -34,6 +36,7 @@ func reset(ids: Array[int] = [0, 1, 2, 3], levels: Array[int] = [1, 1, 1, 1], st
 		return false
 	if not carry.is_empty() and (carry.size() != 4 or carry.max() <= 0):
 		return false
+	pvp = false
 	units.clear()
 	history.clear()
 	outcome = ""
@@ -105,6 +108,30 @@ func reset(ids: Array[int] = [0, 1, 2, 3], levels: Array[int] = [1, 1, 1, 1], st
 	_prepare_round()
 	return true
 
+# Both sides are server-built hero snapshots, already carrying identical
+# faction, equipment, affinity and pair rules. No campaign enemy multipliers.
+func reset_pvp(left: Array, right: Array, seed_value: int) -> bool:
+	if left.size()!=4 or right.size()!=4:
+		return false
+	units.clear()
+	for side in range(2):
+		var source: Array = left if side==0 else right
+		for i in range(4):
+			var u: Dictionary = source[i].duplicate(true)
+			u["team"] = side
+			u["slot"] = i
+			units.append(u)
+	history.clear()
+	outcome = ""
+	last_actor = -1
+	last_target = -1
+	round_number = 1
+	rng.seed = seed_value
+	pvp = true
+	tie_side = seed_value % 2
+	_prepare_round()
+	return true
+
 func _apply_pairs() -> void:
 	var present: Dictionary = {}
 	for i in range(4):
@@ -136,6 +163,8 @@ func _prepare_round() -> void:
 			order.append(i)
 	order.sort_custom(func(a: int, b: int) -> bool:
 		if units[a]["speed"] == units[b]["speed"]:
+			if pvp and units[a]["team"] != units[b]["team"]:
+				return int(units[a]["team"]) == (tie_side+round_number)%2
 			return a < b
 		return units[a]["speed"] > units[b]["speed"])
 	cursor = 0
