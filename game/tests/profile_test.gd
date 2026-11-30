@@ -51,6 +51,11 @@ func _initialize() -> void:
 	check(restored.save(path), "Recovered save can be committed")
 	var again = Profile.new()
 	check(again.load_save(path) and not again.recovered and again.gold == previous_gold, "Recovery roundtrip")
+	check(invalid.save(path) == OK and invalid.save(path + ".bak") == OK,"Corrupt both generations fixture")
+	check(again.save(path),"Rebuild valid generations")
+	check(invalid.save(path) == OK,"Corrupt rebuilt primary")
+	var rebuilt = Profile.new()
+	check(rebuilt.load_save(path) and rebuilt.recovered and rebuilt.gold == previous_gold,"Invalid backup replaced by valid generation")
 	for suffix in ["",".bak",".tmp"]:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(path+suffix))
 	var economy = Profile.new()

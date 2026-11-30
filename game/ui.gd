@@ -71,6 +71,11 @@ var fx_slots: Array[Control] = []
 var energy_bars: Array[ProgressBar] = []
 var sprite_motion: Array[Tween] = []
 var reduce_motion: bool = false
+# Presentation settings only; never change battle step timing or RNG.
+var low_power: bool = false
+var diagnostics_label: Label
+var diagnostics_elapsed: float = 0.0
+var startup_ui_ms: int = 0
 var muted: bool = false
 var page: String = "campaign"
 var collection_id: int = 0
@@ -104,6 +109,7 @@ var reveal_finish_button: Button
 var reveal_skip_button: Button
 
 func _ready() -> void:
+	var started: int = Time.get_ticks_msec()
 	profile.load_save(save_path)
 	selected_stage = profile.stage
 	theme = Theme.new()
@@ -207,6 +213,7 @@ func _ready() -> void:
 	add_child(sound)
 	_load_settings()
 	_home()
+	startup_ui_ms = Time.get_ticks_msec() - started
 	if profile.recovered:
 		note.text = "Progresso recuperado da cópia local de segurança."
 
@@ -1224,11 +1231,16 @@ func _role_cue(role: String) -> String:
 		_: return "hit"
 
 func _process(delta: float) -> void:
+	if page == "diagnostics" and is_instance_valid(diagnostics_label):
+		diagnostics_elapsed += delta
+		if diagnostics_elapsed >= 1.0:
+			diagnostics_elapsed = 0.0
+			_refresh_diagnostics()
 	if page != "battle" or not running or reduce_motion or speed > 2:
 		return
 	idle_phase += delta
 	idle_accumulator += delta
-	if idle_accumulator < 0.033:
+	if idle_accumulator < (0.067 if low_power else 0.033):
 		return
 	idle_accumulator = 0.0
 	for i in range(portraits.size()):
@@ -1325,7 +1337,7 @@ func _animate_reaction(id: int,kind: String) -> void:
 		tween.tween_property(picture,"scale",Vector2.ONE,0.12/speed)
 
 func _camera_focus(id: int,ultimate: bool,critical: bool) -> void:
-	if reduce_motion or speed != 1 or not is_instance_valid(backdrop) or id < 0 or id >= 8:
+	if reduce_motion or low_power or speed != 1 or not is_instance_valid(backdrop) or id < 0 or id >= 8:
 		return
 	_reset_camera()
 	var focus: Rect2 = ArenaStage.slot_rect(id)
@@ -1513,8 +1525,55 @@ func _settings() -> void:
 	panel.add_child(check)
 	var actions := HBoxContainer.new()
 	panel.add_child(actions)
+	_button(actions,"Desempenho",_diagnostics_page)
 	_button(actions,"Backup portátil",_backup_page)
 	_button(actions,"Voltar",_home)
+
+func _diagnostics_page() -> void:
+	_screen("diagnostics","Desempenho")
+	var panel := _panel(body)
+	_label(panel,"Qualidade gráfica",22)
+	var options := OptionButton.new()
+	options.add_item("Normal • até 60 FPS")
+	options.add_item("Econômico • até 30 FPS")
+	options.select(1 if low_power else 0)
+	panel.add_child(options)
+	options.item_selected.connect(_set_quality)
+	var explanation := _label(panel,"Econômico reduz a frequência das animações de repouso e desativa o zoom de câmera. O combate e as recompensas não mudam.",14)
+	explanation.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	diagnostics_label = _label(panel,"",16)
+	diagnostics_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	diagnostics_elapsed = 0.0
+	_refresh_diagnostics()
+	var disclaimer := _label(panel,"Dados locais do motor; memória estática não representa a RAM total do processo. FPS nesta tela não mede o desempenho de combate.",14)
+	disclaimer.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var actions := HBoxContainer.new()
+	panel.add_child(actions)
+	_button(actions,"Copiar diagnóstico",_copy_diagnostics)
+	_button(actions,"Voltar",_settings)
+
+func _diagnostics_text() -> String:
+	var version: String = str(ProjectSettings.get_setting("application/config/version",""))
+	var memory: float = Performance.get_monitor(Performance.MEMORY_STATIC)
+	var memory_text: String = "%.1f MiB" % (memory / 1048576.0) if memory > 0.0 else "indisponível"
+	return "Astral %s | %s | %s\nFPS: %.0f | Memória estática: %s\nInicialização da interface: %d ms | Janela: %s\nPerfil gráfico: %s" % [version,OS.get_name(),RenderingServer.get_current_rendering_method(),Performance.get_monitor(Performance.TIME_FPS),memory_text,startup_ui_ms,str(get_viewport().get_visible_rect().size),"Econômico" if low_power else "Normal"]
+
+func _refresh_diagnostics() -> void:
+	if is_instance_valid(diagnostics_label):
+		diagnostics_label.text = _diagnostics_text()
+
+func _copy_diagnostics() -> void:
+	DisplayServer.clipboard_set(_diagnostics_text())
+	note.text = "Diagnóstico enviado à área de transferência, se permitido."
+
+func _set_quality(index: int) -> void:
+	if index < 0 or index > 1:
+		return
+	low_power = index == 1
+	Engine.max_fps = 30 if low_power else 60
+	_reset_camera()
+	_save_settings()
+	_refresh_diagnostics()
 
 func _set_motion(value: bool) -> void:
 	reduce_motion = value
@@ -1538,15 +1597,18 @@ func _load_settings() -> void:
 	var cfg := ConfigFile.new()
 	if cfg.load(save_path + ".settings") == OK:
 		reduce_motion = bool(cfg.get_value("settings","reduce_motion",false))
+		low_power = bool(cfg.get_value("settings","low_power",false))
 		sound.music_enabled = bool(cfg.get_value("settings","music",true))
 		sound.effects_enabled = bool(cfg.get_value("settings","effects",true))
 		sound.set_levels(float(cfg.get_value("settings","music_level",0.5)),float(cfg.get_value("settings","effects_level",0.7)))
+	Engine.max_fps = 30 if low_power else 60
 	music_button.text = "Música" if sound.music_enabled else "Música off"
 	effects_button.text = "Efeitos" if sound.effects_enabled else "Efeitos off"
 
 func _save_settings() -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("settings","reduce_motion",reduce_motion)
+	cfg.set_value("settings","low_power",low_power)
 	cfg.set_value("settings","music",sound.music_enabled)
 	cfg.set_value("settings","effects",sound.effects_enabled)
 	cfg.set_value("settings","music_level",sound.music_level)
