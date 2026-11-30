@@ -52,7 +52,7 @@ node tools/collect_ci_evidence.mjs Joas-Pin/gacha-rpg > release-evidence/ci.json
 node tools/assemble_release_evidence.mjs release-evidence
 node tools/release_gate.mjs release-evidence
 ```
-The assembler refuses missing/wrong-commit files and refuses to overwrite an existing manifest. Policy v3 additionally verifies image/workflow/Python input hashes against the exact committed Git tree and requires the original audit/SBOM evidence. Manual reviews and target-like capacity, measured disaster recovery, image integrity, offsite backup, device and security tests remain necessary. Neither CI nor the gate grants deployment authority.
+The assembler refuses missing/wrong-commit files and refuses to overwrite an existing manifest. Policy v3 additionally verifies image/workflow/Python input hashes against the exact committed Git tree and requires the existing audit/SBOM hash summaries. Keep the original audit and SBOM files for manual review; the gate does not independently attest those reports. Manual reviews and target-like capacity, measured disaster recovery, image integrity, offsite backup, device and security tests remain necessary. Neither CI nor the gate grants deployment authority.
 
 ## Update
 
