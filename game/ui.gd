@@ -1991,6 +1991,10 @@ func _defense_save() -> void:
 		ids.append(pick.get_selected_id())
 	_cloud_action({"op":"defense_set","ids":ids})
 
+func _report_player(id: String,reason: OptionButton) -> void:
+	if is_instance_valid(reason):
+		_cloud_action({"op":"social_report","target":id,"reason":["nickname","harassment","cheating","other"][reason.selected]})
+
 func _cloud_social(panel: Container,remote: Dictionary) -> void:
 	var state: Dictionary = live.social
 	if state.is_empty():
@@ -2011,7 +2015,7 @@ func _cloud_social(panel: Container,remote: Dictionary) -> void:
 	_label(panel,"ID: "+str(me["id"]),12)
 	var menu := HBoxContainer.new()
 	panel.add_child(menu)
-	for entry in [["friends","Amigos"],["guild","Guilda"],["arena","Arena"],["rank","Rankings"]]:
+	for entry in [["friends","Amigos"],["guild","Guilda"],["arena","Arena"],["rank","Rankings"],["safety","Segurança"]]:
 		var button := _button(menu,entry[1],_social_section.bind(entry[0]))
 		if social_tab==entry[0]:
 			_accent(button,PremiumUI.GOLD)
@@ -2100,6 +2104,24 @@ func _cloud_social(panel: Container,remote: Dictionary) -> void:
 			for match_row in arena.get("matches",[]):
 				var delta: int = int(match_row["delta"]) * (1 if match_row["side"]=="attack" else -1)
 				_label(panel,"%s • %s • %s • %d pontos" % [match_row["opponent"],"Ataque" if match_row["side"]=="attack" else "Defesa",match_row["outcome"],delta],14)
+		"safety":
+			_label(panel,"Segurança da comunidade",22)
+			_label(panel,"Bloqueios removem amizades e impedem novas solicitações e partidas entre os jogadores. Denúncias seguem para revisão humana; não provocam punição automática.",14).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			for blocked in state.get("blocks",[]):
+				_social_button(panel,"Desbloquear "+str(blocked["nickname"]),{"op":"social_unblock","target":blocked["id"]})
+			var targets: Dictionary = {}
+			for group in ["players","friends","members"]:
+				for player in state.get(group,[]):
+					if str(player["id"])!=str(me["id"]):
+						targets[str(player["id"])]=str(player["nickname"])
+			for id in targets:
+				_label(panel,str(targets[id]),18)
+				_social_button(panel,"Bloquear",{"op":"social_block","target":id})
+				var reason := OptionButton.new()
+				panel.add_child(reason)
+				for label in ["Apelido inadequado","Assédio","Trapaça","Outro"]:
+					reason.add_item(label)
+				_button(panel,"Enviar denúncia",_report_player.bind(id,reason)).disabled = _cloud_blocked()
 		"rank":
 			_label(panel,"Classificação da arena • "+str(state["season"]),20)
 			var position: int = 1

@@ -1,0 +1,79 @@
+import { digest,transaction } from './store.mjs';
+export class CapacityError extends Error {
+ constructor(code,status=503){super(code);this.status=status;}
+}
+// Queue bound includes active tasks. Deadlines expire before execution, not
+// during a mutation, so an expired waiting job can never commit later.
+export class BoundedQueue {
+ constructor({workers=1,capacity=16,waitMs=10000}={}){
+  this.workers=workers;this.capacity=capacity;this.waitMs=waitMs;
+  this.active=0;this.waiting=[];this.closed=false;
+ }
+ get size(){return this.active+this.waiting.length;}
+ run(fn){
+  if(this.closed||this.size>=this.capacity)return Promise.reject(new CapacityError('busy'));
+  return new Promise((resolve,reject)=>{
+   const job={fn,resolve,reject,timer:null};
+   job.timer=setTimeout(()=>{
+    const i=this.waiting.indexOf(job);
+    if(i>=0){this.waiting.splice(i,1);reject(new CapacityError('queue_timeout'));}
+   },this.waitMs);
+   this.waiting.push(job);this.drain();
+  });
+ }
+ drain(){
+  while(!this.closed&&this.active<this.workers&&this.waiting.length){
+   const job=this.waiting.shift();clearTimeout(job.timer);this.active++;
+   Promise.resolve().then(job.fn).then(job.resolve,job.reject).finally(()=>{this.active--;this.drain();});
+  }
+ }
+ close(){
+  this.closed=true;
+  for(const job of this.waiting.splice(0)){clearTimeout(job.timer);job.reject(new CapacityError('shutting_down'));}
+ }
+ async idle(){while(this.active)await new Promise(r=>setTimeout(r,20));}
+}
+export function boundedInt(value,fallback,min,max){
+ if(value===undefined||value==='')return fallback;
+ const n=Number(value);if(!Number.isInteger(n)||n<min||n>max)throw Error('invalid_runtime_limit');return n;
+}
+// Persistent fixed UTC-minute limits. Hash subjects; never store raw IPs,
+// account names or bearer tokens. Per-subject and global limits are separate.
+export function consumeLimit(db,scope,subject,limit,now=Date.now()){
+ const window=Math.floor(now/60000);
+ const key=digest(String(subject));
+ return transaction(db,()=>{
+  db.prepare('DELETE FROM rate_windows WHERE window<?').run(window-2);
+  const row=db.prepare('SELECT window,hits FROM rate_windows WHERE scope=? AND subject=?').get(scope,key);
+  if(row&&row.window>=window&&row.hits>=limit)return false;
+  // Hard cap on tracked subjects for bounded storage under address churn.
+  if(!row&&db.prepare('SELECT count(*) AS n FROM rate_windows').get().n>=20000)return false;
+  db.prepare('INSERT INTO rate_windows VALUES(?,?,?,1) ON CONFLICT(scope,subject) DO UPDATE SET hits=CASE WHEN window>=excluded.window THEN hits+1 ELSE 1 END,window=max(window,excluded.window)').run(scope,key,window);
+  return true;
+ });
+}
+export function createMetrics({log=false}={}){
+ const counts=new Map();let duration=0,total=0,rpc=0,rpcFailed=0,rpcSeconds=0;
+ function route(url){
+  const path=String(url||'').split('?')[0];
+  if(['/health','/ready','/metrics','/v1/catalog','/v1/live','/v1/social','/v1/profile','/v1/action','/v1/session','/v1/session/refresh','/v1/logout'].includes(path))return path;
+  return path.startsWith('/v1/account/')?'/v1/account/*':'other';
+ }
+ return {
+  observe(req,status,start,id){
+   const path=route(req.url),method=['GET','POST','OPTIONS'].includes(req.method)?req.method:'OTHER';
+   const seconds=(performance.now()-start)/1000;
+   const labels='method="'+method+'",route="'+path+'",status="'+status+'"';
+   counts.set(labels,(counts.get(labels)||0)+1);total++;duration+=seconds;
+   if(log)console.log(JSON.stringify({event:'http',request_id:id,method,route:path,status,duration_ms:Math.round(seconds*1000)}));
+  },
+  engine(seconds,failed){rpc++;rpcSeconds+=seconds;if(failed)rpcFailed++;},
+  render(queues){
+   return ['# TYPE astral_http_requests_total counter',...Array.from(counts,([labels,n])=>'astral_http_requests_total{'+labels+'} '+n),
+    '# TYPE astral_http_duration_seconds summary','astral_http_duration_seconds_sum '+duration,'astral_http_duration_seconds_count '+total,
+    '# TYPE astral_engine_calls_total counter','astral_engine_calls_total '+rpc,'astral_engine_failures_total '+rpcFailed,'astral_engine_duration_seconds_sum '+rpcSeconds,
+    '# TYPE astral_queue_depth gauge',...Object.entries(queues).map(([name,q])=>'astral_queue_depth{queue="'+name+'"} '+q.size),
+    '# TYPE astral_process_rss_bytes gauge','astral_process_rss_bytes '+process.memoryUsage().rss].join('\n')+'\n';
+  }
+ };
+}

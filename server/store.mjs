@@ -13,7 +13,7 @@ export function openStore(path) {
       CREATE TABLE receipts(player_id TEXT NOT NULL REFERENCES players(id), key TEXT NOT NULL, fingerprint TEXT NOT NULL, response TEXT NOT NULL, PRIMARY KEY(player_id,key));
       PRAGMA user_version=1;
       COMMIT;`);
-  } else if (version !== 1 && version !== 2 && version !== 3 && version !== 4) { db.close(); throw new Error('unsupported_schema'); }
+  } else if (version !== 1 && version !== 2 && version !== 3 && version !== 4 && version !== 5) { db.close(); throw new Error('unsupported_schema'); }
   if (version < 2) {
     transaction(db,()=>{
       db.exec(`ALTER TABLE sessions ADD COLUMN family TEXT;
@@ -42,6 +42,14 @@ export function openStore(path) {
       CREATE INDEX arena_attacker_day ON arena_matches(attacker,day);
       CREATE INDEX guild_members_guild ON guild_members(guild_id);
       PRAGMA user_version=4;`);
+  });
+  if (version < 5) transaction(db,()=>{
+    db.exec(`CREATE TABLE social_blocks(blocker TEXT NOT NULL REFERENCES social_profiles(player_id),target TEXT NOT NULL REFERENCES social_profiles(player_id),PRIMARY KEY(blocker,target),CHECK(blocker<>target));
+      CREATE TABLE social_reports(id TEXT PRIMARY KEY,reporter TEXT NOT NULL REFERENCES social_profiles(player_id),target TEXT NOT NULL REFERENCES social_profiles(player_id),reason TEXT NOT NULL CHECK(reason IN ('nickname','harassment','cheating','other')),day INTEGER NOT NULL,created INTEGER NOT NULL,status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','dismissed','reviewed')),UNIQUE(reporter,target,day),CHECK(reporter<>target));
+      CREATE INDEX reports_status ON social_reports(status,created);
+      CREATE TABLE rate_windows(scope TEXT NOT NULL,subject TEXT NOT NULL,window INTEGER NOT NULL,hits INTEGER NOT NULL,PRIMARY KEY(scope,subject));
+      CREATE INDEX rate_window_expiry ON rate_windows(window);
+      PRAGMA user_version=5;`);
   });
   return db;
 }

@@ -10,6 +10,11 @@ services:
     volumes:
       - astral-data:/data
     init: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    pids_limit: 256
+    stop_grace_period: 35s
     restart: unless-stopped
 volumes:
   astral-data:

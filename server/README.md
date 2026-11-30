@@ -26,3 +26,6 @@ Schema 3 migration and persisted live catalog. GET /v1/live (authenticated) prov
 
 ## v0.0.31
 SQLite schema 4, authenticated GET /v1/social?q=... and social operations through revision/idempotency protected /v1/action. Arena uses server-owned hero snapshots and no currency rewards. See [social and arena](../docs/SOCIAL_ARENA.md).
+
+## v0.0.32
+Schema 5. Optional hardened runtime (ASTRAL_HARDENED=1), bounded read workers, private staging metrics (ASTRAL_METRICS=1), moderation CLI and online consistent backup verification. See [production readiness](../docs/PRODUCTION_READINESS.md). Never expose the lab directly.
