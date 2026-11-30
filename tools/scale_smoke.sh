@@ -10,6 +10,9 @@ compose() { docker compose -p astral-ci-scale -f compose.scale.yaml "$@"; }
 scratch="$(mktemp -d)"
 trap 'compose logs --tail=25 worker astral; compose down -v; rm -rf "$scratch"' EXIT
 compose config --quiet
+# Build before capturing machine-readable output. A first compose run can
+# emit build progress on stdout, corrupting the redirected JSON manifest.
+compose build tools
 compose up -d --build --wait --wait-timeout 180 --scale worker=0
 for i in $(seq 1 30); do
   if curl -fsS http://127.0.0.1:8791/health >/dev/null; then break; fi
@@ -19,22 +22,25 @@ curl -fsS http://127.0.0.1:8791/health | node -e 'let s="";process.stdin.on("dat
 # Explicitly exercise PostgreSQL 17 locale metadata; SHOW lc_collate no
 # longer exists. Assert the initialized database satisfies the import contract.
 test "$(compose exec -T postgres psql -U astral -d astral_shadow -X -v ON_ERROR_STOP=1 -At -F ':' -c "SELECT datlocprovider::text, datcollate, datctype, pg_encoding_to_char(encoding) FROM pg_catalog.pg_database WHERE datname=current_database()")" = "c:C:C:UTF8"
+echo "Creating synthetic source fixture"
 player="$(node tools/seed_scale_fixture.mjs)"
 compose exec -T astral node server/backup.mjs backup /tmp/scale-ci.sqlite
 compose exec -T astral cat /tmp/scale-ci.sqlite > "$scratch/snapshot.sqlite"
-compose run --rm -T tools python server/scale/data.py import - < "$scratch/snapshot.sqlite" > "$scratch/import.json"
-compose run --rm -T tools python server/scale/data.py verify - < "$scratch/snapshot.sqlite" > "$scratch/verify.json"
-cmp "$scratch/import.json" "$scratch/verify.json"
-if compose run --rm -T tools python server/scale/data.py import - < "$scratch/snapshot.sqlite"; then
+compose run --no-build --no-deps --rm -T tools python server/scale/data.py import - < "$scratch/snapshot.sqlite" > "$scratch/import.json"
+compose run --no-build --no-deps --rm -T tools python server/scale/data.py verify - < "$scratch/snapshot.sqlite" > "$scratch/verify.json"
+node tools/compare_scale_manifests.mjs "$scratch/import.json" "$scratch/verify.json"
+if compose run --no-build --no-deps --rm -T tools python server/scale/data.py import - < "$scratch/snapshot.sqlite"; then
   echo "Duplicate import should fail" >&2
   exit 1
 fi
-compose run --rm -T tools python server/scale/test_jobs.py "$player"
+echo "Testing lease recovery and Redis admission"
+compose run --no-build --no-deps --rm -T tools python server/scale/test_jobs.py "$player"
 job_a="$(cat /proc/sys/kernel/random/uuid)"
 job_b="$(cat /proc/sys/kernel/random/uuid)"
 for job in "$job_a" "$job_b"; do
-  compose run --rm -T tools python server/scale/jobs.py enqueue "$job" "$player" 1
+  compose run --no-build --no-deps --rm -T tools python server/scale/jobs.py enqueue "$job" "$player" 1
 done
+echo "Testing distributed preview execution"
 compose up -d --build --scale worker=2 worker
 for i in $(seq 1 60); do
   done_count="$(compose exec -T postgres psql -U astral -d astral_shadow -Atc "SELECT count(*) FROM astral_queue.jobs WHERE status='done'")"
@@ -42,14 +48,15 @@ for i in $(seq 1 60); do
   sleep 1
 done
 test "$(compose exec -T postgres psql -U astral -d astral_shadow -Atc "SELECT count(*) FROM astral_queue.jobs WHERE status='done' AND attempts=1 AND result->>'preview'='true' AND profile IS NULL")" = 2
-compose run --rm -T tools python server/scale/data.py verify - < "$scratch/snapshot.sqlite" > "$scratch/after-jobs.json"
-cmp "$scratch/import.json" "$scratch/after-jobs.json"
+compose run --no-build --no-deps --rm -T tools python server/scale/data.py verify - < "$scratch/snapshot.sqlite" > "$scratch/after-jobs.json"
+node tools/compare_scale_manifests.mjs "$scratch/import.json" "$scratch/after-jobs.json"
 # PostgreSQL dump/restore and full manifest verification in a second database.
+echo "Testing PostgreSQL dump and restore"
 compose exec -T postgres pg_dump -U astral -d astral_shadow -Fc > "$scratch/shadow.dump"
 compose exec -T postgres createdb -U astral -T template0 --locale=C --encoding=UTF8 astral_restore
 compose exec -T postgres pg_restore --exit-on-error -U astral -d astral_restore < "$scratch/shadow.dump"
-compose run --rm -T -e PGDATABASE=astral_restore tools python server/scale/data.py verify - < "$scratch/snapshot.sqlite" > "$scratch/restored.json"
-cmp "$scratch/import.json" "$scratch/restored.json"
+compose run --no-build --no-deps --rm -T -e PGDATABASE=astral_restore tools python server/scale/data.py verify - < "$scratch/snapshot.sqlite" > "$scratch/restored.json"
+node tools/compare_scale_manifests.mjs "$scratch/import.json" "$scratch/restored.json"
 for i in $(seq 1 30); do
   if curl -fsS http://127.0.0.1:3001/api/health >/dev/null; then break; fi
   sleep 1
