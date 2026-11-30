@@ -18,7 +18,7 @@ concurrency:
 jobs:
   android:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     env:
       GODOT_VERSION: 4.4.1
     steps:
@@ -168,6 +168,21 @@ jobs:
           grep -q "versionName='0.0.39'" /tmp/apk-badging.txt
           grep -q "package: name='tech.manjo.astral'" /tmp/apk-badging.txt
           python3 tools/release_manifest.py build/android android-debug
+      - name: Smoke test release-mode export with disposable CI key
+        if: github.event_name != 'workflow_dispatch' || !inputs.persistent_beta
+        shell: bash
+        run: |
+          set -euo pipefail
+          export GODOT_ANDROID_KEYSTORE_RELEASE_PATH="$HOME/.android/astral-debug.keystore"
+          export GODOT_ANDROID_KEYSTORE_RELEASE_USER=androiddebugkey
+          export GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=android
+          godot --headless --path game --export-release Android "$RUNNER_TEMP/astral-release-smoke.apk" 2>&1 | tee /tmp/android-release-smoke.log
+          if grep -E "SCRIPT ERROR|Parse Error|ERROR:" /tmp/android-release-smoke.log; then exit 1; fi
+          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify "$RUNNER_TEMP/astral-release-smoke.apk"
+          "$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging "$RUNNER_TEMP/astral-release-smoke.apk" > /tmp/android-release-smoke-badging.txt
+          grep -q "versionCode='39'" /tmp/android-release-smoke-badging.txt
+          if grep -q '^application-debuggable' /tmp/android-release-smoke-badging.txt; then exit 1; fi
+          rm -f "$RUNNER_TEMP/astral-release-smoke.apk"
       - name: Export signed release-mode beta APK
         if: github.event_name == 'workflow_dispatch' && inputs.persistent_beta && github.ref == 'refs/heads/main'
         shell: bash

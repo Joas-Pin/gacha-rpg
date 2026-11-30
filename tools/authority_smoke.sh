@@ -190,7 +190,11 @@ curl -fsS http://127.0.0.1:3002/api/health
 # Never initialize beta on the user's persistent authority database.
 compose stop gateway api-a api-b worker
 beta() { compose -f compose.authority.beta.yaml "$@"; }
-beta run --no-deps --rm -T tools python server/authority/beta_admin.py init
+if beta run --no-deps --rm -T tools python server/authority/beta_admin.py init > "$scratch/beta-init.stdout" 2> "$scratch/beta-init.stderr"; then
+  echo "Expected refusal to convert nonempty authority" >&2; exit 1
+fi
+grep -Fxq 'beta_admin_failed:fresh_empty_beta_required' "$scratch/beta-init.stderr"
+beta run --no-deps --rm -T -e GITHUB_ACTIONS=true tools python server/authority/beta_admin.py init --ci-fixture
 beta run --no-deps --rm -T tools python server/authority/beta_admin.py init
 # No fallback to open lab access against an initialized beta database.
 if compose run --no-deps --rm -T -e PGUSER=astral_runtime -e PGPASSWORD="$AUTHORITY_RUNTIME_PASSWORD" tools node server/server.mjs > "$scratch/beta-lab.stdout" 2> "$scratch/beta-lab.stderr"; then

@@ -25,7 +25,7 @@ beta up -d --build --wait --scale worker=2 api-a api-b worker dispatcher observe
 beta up -d --wait gateway prometheus grafana
 curl -fsS http://127.0.0.1:8794/v1/beta/status
 ```
-Start with maintenance enabled. Beta admin init is idempotent; do not rerun activation on an activated database. Ports: API 8794 (loopback), TLS optional 8795, Prometheus 9094, Grafana 3004. Existing authority ports unchanged. Optional observability override may be inserted before beta override in beta helper; keep the exact same compose files for lifecycle operations. Existing authority backup script targets astral-authority only: do not use it for beta backup.
+Start with maintenance enabled. Beta admin init is idempotent and refuses a nonempty or imported database at initial creation; CI has an explicitly guarded synthetic fixture path. Do not rerun activation on an activated database. Ports: API 8794 (loopback), TLS optional 8795, Prometheus 9094, Grafana 3004. Existing authority ports unchanged. Optional observability override may be inserted before beta override in beta helper; keep the exact same compose files for lifecycle operations. Existing authority backup script targets astral-authority only: do not use it for beta backup.
 
 ## Operator CLI and test accounts
 ```bash
@@ -38,6 +38,7 @@ Invite token is output once. Store/distribute privately; do not paste into suppo
 
 ```bash
 beta_admin members
+beta_admin audit
 beta_admin suspend PLAYER_UUID
 beta_admin restore PLAYER_UUID
 beta_admin policy min_build 39
@@ -67,7 +68,7 @@ beta -f compose.authority.beta-tls.yaml up -d --force-recreate --no-deps gateway
 Only 127.0.0.1:8795 remains bound; plaintext 8794 removed. Keep TLS override on subsequent gateway lifecycle commands. CI exercises trusted and untrusted certificates, HSTS, blocked metrics/ready and removal of plaintext. Cloudflare integration is a host-side systemd example in infra/astral-beta-cloudflared.service.example, not installed. After independent review and explicit owner approval, create a named remotely managed tunnel in Cloudflare, enforce edge HTTPS, use a single approved hostname routed to https://127.0.0.1:8795, configure CA pool and originServerName to validate the actual origin cert (never noTLSVerify), disable caching for API/status/auth and apply WAF/rate policies. Use an installed verified cloudflared binary supporting --token-file, dedicated service user and protected token file. See https://developers.cloudflare.com/tunnel/reference/run-parameters/ and https://developers.cloudflare.com/tunnel/reference/origin-parameters/. No shared Cloudflare Access service token embedded in client. Nginx deliberately does not trust CF-Connecting-IP on arbitrary requests; tunnel clients share local gateway IP rate bucket until a separately verified proxy trust design is deployed. This limits throughput; external per-client throttling, ingress penetration testing, external health checks and end-to-end device verification remain mandatory. Disable public route and stop tunnel immediately if rollback/security incident.
 
 ## Android release channel
-Existing manual persistent_beta workflow on main now exports a release-mode APK with the persistent keystore via Godot release env variables. It verifies signature, package, version and absence of debuggable flag. Debug workflows remain unchanged except version bump. Required GitHub secrets ASTRAL_BETA_KEYSTORE_B64, ASTRAL_BETA_KEYSTORE_PASSWORD, ASTRAL_BETA_KEY_ALIAS; use distinct protected beta key, encrypted offline backup and fingerprint verification out-of-band. No private keys in Git. Manual signing path not exercised by ordinary CI; use protected repository environment and restricted access to workflow dispatch before external distribution. Debug APK is not approved release.
+Existing manual persistent_beta workflow on main now exports a release-mode APK with the persistent keystore via Godot release env variables. It verifies signature, package, version and absence of debuggable flag. Debug workflows remain unchanged except version bump. Required GitHub secrets ASTRAL_BETA_KEYSTORE_B64, ASTRAL_BETA_KEYSTORE_PASSWORD, ASTRAL_BETA_KEY_ALIAS; use distinct protected beta key, encrypted offline backup and fingerprint verification out-of-band. No private keys in Git. Ordinary CI exports and verifies a release-mode APK with a disposable CI key (not uploaded). Persistent signing with the real key is not exercised by ordinary CI; use protected repository environment and restricted access to workflow dispatch before external distribution. Debug APK is not approved release.
 
 ## Backup, rollback and release
 Stop gateway and writers before backup (including dispatcher and consumer), preserve the private environment and database roles/credentials separately. Use beta-specific PostgreSQL dump, not backup_authority.sh:

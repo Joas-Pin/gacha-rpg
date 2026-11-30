@@ -286,7 +286,7 @@ export async function makeServer({ dataDir = process.env.DATA_DIR || resolve(roo
         if(schema!==6||!ready)throw new HttpError(503,'not_ready');
         if(distributed&&!await db.pingCacheAsync())throw new HttpError(503,'rate_service_unavailable');
         if(beta)await betaPolicy(db);
-        respond(res,200,{ok:true,api:1,schema,...(distributed?{backend:'postgres',async_actions:true}:{})});return;
+        respond(res,200,{ok:true,api:1,schema,...(distributed?{backend:'postgres',async_actions:true}:{}) ,...(beta?{channel:'closed-beta'}:{})});return;
       }
       const forwarded=req.headers['x-astral-client-ip'];
       const ip=trustProxy&&typeof forwarded==='string'&&isIP(forwarded)?forwarded:(req.socket.remoteAddress||'unknown'),now=Date.now();

@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import os
 import secrets
 import sys
 import time
@@ -15,7 +16,7 @@ def audit(conn,action,subject):
 def main():
     p=argparse.ArgumentParser()
     sub=p.add_subparsers(dest="cmd",required=True)
-    sub.add_parser("init")
+    initialize=sub.add_parser("init");initialize.add_argument("--ci-fixture",action="store_true")
     sub.add_parser("status")
     invite=sub.add_parser("invite");invite.add_argument("--hours",type=int,default=24)
     revoke=sub.add_parser("revoke-invite");revoke.add_argument("hash")
@@ -25,6 +26,7 @@ def main():
     sub.add_parser("members")
     sub.add_parser("feedback")
     sub.add_parser("privacy")
+    sub.add_parser("audit")
     resolve=sub.add_parser("resolve-privacy");resolve.add_argument("id");resolve.add_argument("status",choices=["resolved","declined"])
     args=p.parse_args()
     result=None
@@ -34,6 +36,11 @@ def main():
         conn.execute("SELECT pg_advisory_xact_lock(87234001)")
         if not conn.execute("SELECT 1 FROM astral_authority.control WHERE singleton=1").fetchone():raise ValueError("activate_first")
         if args.cmd=="init":
+            if args.ci_fixture and os.environ.get("GITHUB_ACTIONS")!="true":raise ValueError("ci_fixture_only")
+            installed=conn.execute("SELECT to_regnamespace('astral_beta') IS NOT NULL").fetchone()[0]
+            if not installed and not args.ci_fixture:
+                if conn.execute("SELECT mode FROM astral_authority.control WHERE singleton=1").fetchone()[0]!="empty" or conn.execute("SELECT 1 FROM astral_data.players LIMIT 1").fetchone():
+                    raise ValueError("fresh_empty_beta_required")
             conn.execute(Path(__file__).with_name("beta.sql").read_text())
             result={"ok":True,"beta_schema":1}
         elif args.cmd=="status":
@@ -65,6 +72,8 @@ def main():
             result=conn.execute("SELECT category,rating,count(*) FROM astral_beta.feedback GROUP BY category,rating ORDER BY category,rating").fetchall()
         elif args.cmd=="privacy":
             result=conn.execute("SELECT id,player_id,kind,created FROM astral_beta.privacy_requests WHERE status='pending' ORDER BY created LIMIT 100").fetchall()
+        elif args.cmd=="audit":
+            result=conn.execute("SELECT action,subject,created FROM astral_beta.audit ORDER BY created DESC LIMIT 100").fetchall()
         elif args.cmd=="resolve-privacy":
             if conn.execute("UPDATE astral_beta.privacy_requests SET status=%s,resolved=%s WHERE id=%s AND status='pending'",(args.status,now(),args.id)).rowcount!=1:raise ValueError("pending_request_not_found")
             audit(conn,"privacy_"+args.status,args.id);result={"ok":True}
