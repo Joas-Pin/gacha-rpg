@@ -34,6 +34,10 @@ func _run() -> void:
 	check(scene.page == "practice","Isolated interactive combat practice")
 	scene._practice_step()
 	check(scene.practice_turns == 1 and scene.profile.gold == practice_gold and scene.profile.heroes == before_practice,"Practice never mutates progression")
+	var first_turn: String = scene.practice.history[0]
+	scene._practice_start()
+	scene._practice_step()
+	check(scene.practice.history[0] == first_turn,"Practice uses deterministic seed")
 	scene._tutorial()
 	scene.tutorial_step = 0
 	scene._home()
@@ -271,6 +275,8 @@ func _run() -> void:
 	for i in range(4):
 		scene._tutorial_move(1)
 	check(scene.profile.tutorial_seen and scene.page == "home","Tutorial completion")
+	scene._offline_entry()
+	check(scene.page == "home","Returning traveler bypasses initial guide")
 	scene._backup_page()
 	scene._export_backup()
 	check(scene.backup_input.text.begins_with("ASTRAL2."),"Portable backup UI")

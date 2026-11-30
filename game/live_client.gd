@@ -88,7 +88,7 @@ func send(path: String, method: int = HTTPClient.METHOD_GET, body: Dictionary = 
 	if not parsed is Dictionary:
 		return {"ok":false,"error":"invalid_response","uncertain":true}
 	var data: Dictionary = parsed
-	if int(response[1]) >= 500 or int(response[1]) in [429,426] or data.get("error","") == "beta_access_denied":
+	if int(response[1]) >= 500 or int(response[1]) == 429:
 		data["uncertain"] = true
 	if data.get("ok",false) and data.has("profile") and data.has("revision"):
 		if not data["profile"] is Dictionary:
@@ -185,6 +185,9 @@ func action(inputs: Dictionary) -> Dictionary:
 				return {"ok":false,"error":"invalid_job","uncertain":true}
 			await get_tree().create_timer(0.75).timeout
 			data = await send("/v1/jobs/"+job)
+	if data.get("error","") in ["client_update_required","beta_access_denied"]:
+		# The access gate may have hidden a committed receipt. Keep exact key/body.
+		data["uncertain"] = true
 	if not data.get("uncertain",false) and data.get("error","") != "unauthorized":
 		pending_key = ""
 		pending_body.clear()
