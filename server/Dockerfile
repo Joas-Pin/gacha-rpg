@@ -28,7 +28,10 @@ CMD ["python","server/scale/jobs.py","worker"]
 
 FROM scale-tools AS authority-tools
 USER root
-RUN npm install --prefix /opt/astral-native --no-save --ignore-scripts --no-audit --no-fund pg@8.16.3 redis@4.7.0 && npm cache clean --force
+COPY server/native/package*.json /opt/astral-native/
+# CI generates a reviewable candidate until a transitive lock is committed.
+# A private lab can still build without it; the release gate rejects that case.
+RUN if [ -f /opt/astral-native/package-lock.json ]; then npm ci --prefix /opt/astral-native --omit=dev --ignore-scripts --no-audit --no-fund; else npm install --prefix /opt/astral-native --omit=dev --ignore-scripts --no-audit --no-fund; fi && npm cache clean --force
 USER node
 
 FROM runtime AS default
