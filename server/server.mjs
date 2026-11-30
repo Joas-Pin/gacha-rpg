@@ -10,6 +10,8 @@ import { IdentityError, credentials, passwordHash, verifyPassword, recoveryCode,
 
 import { active,utcDay,publicCatalog,readLive,writeLive,eventState,countEvents,loadCatalog,publish } from './live.mjs';
 
+import { SocialError,socialOp,socialInput,socialView,planSocial,updatePublic } from './social.mjs';
+
 const exec = promisify(execFile);
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const MAX_BODY = 8192;
@@ -34,6 +36,7 @@ async function readJson(req) {
   } catch { throw new HttpError(400,'invalid_json'); }
 }
 function actionInput(body) {
+  if (typeof body.op==='string'&&socialOp(body.op))return socialInput(body);
   if (!actions.has(body.op)) throw new HttpError(400,'unknown_action');
   // Explicit allowlist, stable property order; never trust outcomes, balances or seeds.
   switch(body.op) {
@@ -105,7 +108,7 @@ export async function makeServer({ dataDir = process.env.DATA_DIR || resolve(roo
       }
       if(req.method==='OPTIONS'){res.writeHead(204);res.end();return;}
       if(req.method==='GET' && req.url==='/health'){
-        db.prepare('SELECT 1').get();respond(res,200,{ok:true,api:1,schema:3});return;
+        db.prepare('SELECT 1').get();respond(res,200,{ok:true,api:1,schema:4});return;
       }
       const ip=req.socket.remoteAddress || 'unknown', now=Date.now();
       if(rate.size>1024) for(const [key,value] of rate) if(now-value.start>60000) rate.delete(key);
@@ -119,6 +122,14 @@ export async function makeServer({ dataDir = process.env.DATA_DIR || resolve(roo
       if(req.method==='GET' && req.url==='/v1/live'){
         const row=authenticate(req);
         respond(res,200,{ok:true,player_id:row.id,revision:row.revision,catalog:publicCatalog(loadCatalog(db),now),live:readLive(db,row.id)});return;
+      }
+      if(req.method==='GET' && (req.url==='/v1/social'||req.url.startsWith('/v1/social?'))){
+        const data=await enqueue(()=>{
+          const row=authenticate(req);
+          const query=new URL(req.url,'http://localhost').searchParams.get('q')||'';
+          return {ok:true,player_id:row.id,revision:row.revision,social:socialView(db,row.id,Date.now(),query)};
+        });
+        respond(res,200,data);return;
       }
       if(req.method==='POST' && req.url==='/v1/session'){
         const token=randomBytes(32).toString('hex'), id=randomUUID(), expires=now+SESSION_TTL;
@@ -222,7 +233,8 @@ export async function makeServer({ dataDir = process.env.DATA_DIR || resolve(roo
         if(row.revision!==body.revision) return {status:409,body:{ok:false,error:'revision_conflict',revision:row.revision}};
         if(db.prepare('SELECT count(*) AS n FROM receipts WHERE player_id=?').get(row.id).n>=MAX_RECEIPTS) throw new HttpError(409,'receipt_limit');
         const acceptedAt=Date.now(),catalog=loadCatalog(db),live=readLive(db,row.id);
-        let request={...operation,seed:randomInt(1,2147483647)};
+        const social=socialOp(operation.op)?planSocial(db,row.id,operation,acceptedAt):null;
+        let request=social?social.request:{...operation,seed:randomInt(1,2147483647)};
         if(['banner_pull','event_claim','event_battle','login_claim'].includes(operation.op)){
           if(operation.catalog_version!==catalog.version)throw new HttpError(409,'catalog_conflict');
           if(operation.op==='banner_pull'){
@@ -257,13 +269,15 @@ export async function makeServer({ dataDir = process.env.DATA_DIR || resolve(roo
           const updated=db.prepare('UPDATE players SET profile=?,revision=revision+1 WHERE id=? AND revision=?').run(next.profile,row.id,row.revision);
           if(updated.changes!==1) throw new HttpError(409,'revision_conflict');
           writeLive(db,row.id,live);
+          if(social){social.commit(next);response.result=social.getResult(next);}
+          updatePublic(db,row.id,next.result.profile);
           db.prepare('INSERT INTO receipts(player_id,key,fingerprint,response) VALUES(?,?,?,?)').run(row.id,key,fingerprint,JSON.stringify(response));
         });
         return {status:200,body:response};
       });
       respond(res,data.status,data.body);
     }catch(err){
-      if(!res.headersSent && !res.destroyed) respond(res,(err instanceof HttpError||err instanceof IdentityError)?err.status:500,{ok:false,error:(err instanceof HttpError||err instanceof IdentityError)?err.message:'internal_error'});
+      if(!res.headersSent && !res.destroyed) respond(res,(err instanceof HttpError||err instanceof IdentityError||err instanceof SocialError)?err.status:500,{ok:false,error:(err instanceof HttpError||err instanceof IdentityError||err instanceof SocialError)?err.message:'internal_error'});
     }
   });
   server.requestTimeout=20000;

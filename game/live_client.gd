@@ -10,6 +10,7 @@ var revision: int = -1
 var snapshot: Dictionary = {}
 var live_catalog: Dictionary = {}
 var live_state: Dictionary = {}
+var social: Dictionary = {}
 var pending_key: String = ""
 var pending_body: Dictionary = {}
 var request: HTTPRequest
@@ -36,6 +37,7 @@ func clear_session() -> void:
 	snapshot.clear()
 	live_catalog.clear()
 	live_state.clear()
+	social.clear()
 	pending_key = ""
 	pending_body.clear()
 
@@ -99,6 +101,7 @@ func send(path: String, method: int = HTTPClient.METHOD_GET, body: Dictionary = 
 			snapshot.clear()
 			live_catalog.clear()
 			live_state.clear()
+			social.clear()
 			pending_key = ""
 			pending_body.clear()
 			player_id = incoming_player
@@ -112,6 +115,14 @@ func send(path: String, method: int = HTTPClient.METHOD_GET, body: Dictionary = 
 		live_state = data["live"]
 		if data.get("catalog") is Dictionary:
 			live_catalog = data["catalog"]
+	return data
+
+func refresh_social(query: String = "") -> Dictionary:
+	var data: Dictionary = await send("/v1/social?q="+query.uri_encode())
+	if data.get("ok",false) and data.get("social") is Dictionary and str(data.get("player_id",""))==player_id and int(data.get("revision",-1))>=revision:
+		social = data["social"]
+	elif not data.get("ok",false):
+		social.clear()
 	return data
 
 func refresh_live() -> Dictionary:

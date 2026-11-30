@@ -23,3 +23,6 @@ New /v1/action ops equip(id,relic), claim_daily(index,day), claim_achievement(in
 
 ## v0.0.30
 Schema 3 migration and persisted live catalog. GET /v1/live (authenticated) provides active catalog, server clock and player state; GET /v1/catalog remains public. New actions banner_pull, event_battle, event_claim, login_claim require catalog_version. See [live events](../docs/LIVE_EVENTS.md) for backup and admin CLI.
+
+## v0.0.31
+SQLite schema 4, authenticated GET /v1/social?q=... and social operations through revision/idempotency protected /v1/action. Arena uses server-owned hero snapshots and no currency rewards. See [social and arena](../docs/SOCIAL_ARENA.md).

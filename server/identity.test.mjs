@@ -30,11 +30,11 @@ test('schema v1 migration, account linking, login, rotation and recovery',{timeo
     await stop();
     // Reconstruct an exact schema v1 from populated v2 base tables.
     const db=new DatabaseSync(path);
-    db.exec('DROP TABLE live_players; DROP TABLE live_definitions; DROP TABLE live_catalog; DROP TABLE refresh_tokens; DROP TABLE accounts; DROP INDEX session_family; ALTER TABLE sessions DROP COLUMN family; PRAGMA user_version=1;');
+    db.exec('DROP TABLE arena_matches; DROP TABLE arena_ratings; DROP TABLE guild_daily; DROP TABLE guild_requests; DROP TABLE guild_members; DROP TABLE guilds; DROP TABLE friends; DROP TABLE social_profiles; DROP TABLE live_players; DROP TABLE live_definitions; DROP TABLE live_catalog; DROP TABLE refresh_tokens; DROP TABLE accounts; DROP INDEX session_family; ALTER TABLE sessions DROP COLUMN family; PRAGMA user_version=1;');
     db.prepare('UPDATE sessions SET token_hash=? WHERE player_id=?').run(digest(legacyToken),guest.player_id);
     db.close();
     await start();
-    assert.equal((await call('/health')).data.schema,3);
+    assert.equal((await call('/health')).data.schema,4);
     const before=(await call('/v1/profile',null,legacyToken)).data;
     assert.equal(before.revision,1);
     assert.deepEqual(before.profile,spent.profile);

@@ -266,7 +266,7 @@ func _run() -> void:
 	scene._settings()
 	check(scene.page == "settings", "Settings open")
 	scene._diagnostics_page()
-	check(scene.page == "diagnostics" and scene._diagnostics_text().contains("0.0.30"),"Local diagnostics version")
+	check(scene.page == "diagnostics" and scene._diagnostics_text().contains("0.0.31"),"Local diagnostics version")
 	var saved_count: int = scene.battle.history.size()
 	scene._set_quality(1)
 	check(scene.low_power and Engine.max_fps == 30 and scene.battle.history.size() == saved_count,"Economy profile does not step battle")
@@ -290,7 +290,7 @@ func _run() -> void:
 	check(scene.page == "account" and scene.account_password.secret and scene.account_recovery.secret,"Account UI masks secrets")
 	scene.live.snapshot = {"gold":123,"gems":456,"stage":1,"cleared":0,"heroes":{"0":{"level":2,"gear":0,"rank":0,"shards":0}},"team":[0,1,2,3]}
 	scene.live.revision = 1
-	for tab in ["campaign","heroes","summon","team","missions","history","endgame","events"]:
+	for tab in ["campaign","heroes","summon","team","missions","history","endgame","events","social"]:
 		scene._cloud_page(tab)
 		check(scene.page == "cloud" and scene.cloud_tab == tab and scene.gold_label.text.contains("123"),"Remote tab: " + tab)
 	check(scene.profile.export_code() == offline_before,"Online lab preserves offline profile")

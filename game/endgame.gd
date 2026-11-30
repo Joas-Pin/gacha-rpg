@@ -28,6 +28,7 @@ static func modifiers(mode: String, index: int) -> Dictionary:
 
 static func title(mode: String, index: int) -> String:
 	match mode:
+		"arena": return "Arena competitiva"
 		"tower": return "Torre • andar %d" % index
 		"survival": return "Sobrevivência • onda %d/%d" % [index,WAVES]
 		"boss": return ["Provação Solar","Provação Lunar","Provação do Eclipse"][clampi(index-1,0,2)]

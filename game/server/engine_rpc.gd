@@ -95,6 +95,31 @@ func _initialize() -> void:
 			if result.is_empty():
 				_reply({"ok":false,"error":"invalid_battle"})
 				return
+		"defense_snapshot":
+			var ids: Array[int] = _team_ids(request.get("ids"))
+			var units: Array = _hero_units(p,ids)
+			if units.is_empty():
+				_reply({"ok":false,"error":"invalid_formation"})
+				return
+			result = {"defense":units,"ids":ids}
+		"guild_donate":
+			if p.gold < 100:
+				_reply({"ok":false,"error":"insufficient_gold"})
+				return
+			p.gold -= 100
+			result = {"reward":"100 ouro • +100 contribuição"}
+		"arena_battle":
+			var left: Array = _hero_units(p,p.team)
+			var right: Variant = request.get("defense")
+			var b = Battle.new()
+			if not right is Array or not b.reset_pvp(left,right,_number(request.get("seed"))):
+				_reply({"ok":false,"error":"invalid_battle"})
+				return
+			var wave: Dictionary = Replay.record(b,"arena",1,1)
+			if b.outcome.is_empty():
+				_reply({"ok":false,"error":"invalid_battle"})
+				return
+			result = {"outcome":b.outcome,"history":b.history,"mode":"arena","stage":1,"waves":[wave]}
 		"upgrade":
 			var id: int = _number(request.get("id"))
 			var kind: String = str(request.get("kind",""))
@@ -193,6 +218,34 @@ func _combat(p: RefCounted, mode: String, index: int, seed_value: int, grant: bo
 		for i in range(4):
 			carry.append(int(b.units[i]["hp"]))
 	return {"outcome":last["outcome"],"history":history,"reward":" | ".join(rewards),"stage":last["stage"],"mode":mode,"waves":waves}
+
+func _team_ids(raw: Variant) -> Array[int]:
+	var ids: Array[int] = []
+	if raw is Array and raw.size()==4:
+		for id in raw:
+			ids.append(_number(id))
+	return ids
+
+func _hero_units(p: RefCounted,ids: Array[int]) -> Array:
+	if ids.size()!=4:
+		return []
+	var lv: Array[int] = []
+	var gear: Array[int] = []
+	var ranks: Array[int] = []
+	var relics: Array[Dictionary] = []
+	var bonds: Array[int] = []
+	for id in ids:
+		if not p.owns(id):
+			return []
+		lv.append(p.heroes[id]["level"])
+		gear.append(p.heroes[id]["gear"])
+		ranks.append(p.heroes[id]["rank"])
+		relics.append(p.relic_bonus(id))
+		bonds.append(p.affinity_shield(id,ids))
+	var model = Battle.new()
+	if not model.reset(ids,lv,1,gear,ranks,42,relics,{},[],bonds):
+		return []
+	return model.units.slice(0,4)
 
 func _number(value: Variant) -> int:
 	if (value is int or value is float) and value >= 0 and value <= 2147483647 and float(value) == floorf(float(value)):

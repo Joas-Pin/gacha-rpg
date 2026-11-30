@@ -20,11 +20,11 @@ static func integer(value: Variant, low: int, high: int) -> bool:
 static func valid_wave(wave: Variant) -> bool:
 	if not wave is Dictionary or not integer(wave.get("version"),VERSION,VERSION) or not integer(wave.get("stage"),1,12) or not integer(wave.get("index"),1,12):
 		return false
-	if not wave.get("mode") in Endgame.MODES or not wave.get("reward") is String:
+	if not (wave.get("mode") in Endgame.MODES or wave.get("mode")=="arena") or not wave.get("reward") is String:
 		return false
 	var mode: String = str(wave["mode"])
 	var index: int = int(wave["index"])
-	if index > (5 if mode=="survival" else (3 if mode=="boss" else 12)) or int(wave["stage"]) != Endgame.stage_for(mode,index):
+	if index > (1 if mode=="arena" else (5 if mode=="survival" else (3 if mode=="boss" else 12))) or int(wave["stage"]) != Endgame.stage_for(mode,index):
 		return false
 	var units: Variant = wave.get("units")
 	var frames: Variant = wave.get("frames")

@@ -67,3 +67,6 @@ Server records versioned combat snapshots per turn; client reuses existing arena
 
 ## v0.0.30 Dynamic Live Events & Banner System
 SQLite v3 adds catalog, immutable definition registry and per-player live state. Admin CLI publishes versioned content without app rebuild or server restart; standard gacha stays unchanged, featured banners share 50% of SSR outcomes with independent pity. UTC login reward, event counters and challenges, atomic claims with receipts, opt-in cloud UI. Existing save format and offline rules unchanged. 84 visual captures planned. Physical device and production review remain pending.
+
+## v0.0.31 Guilds, Social & Competitive Foundation
+Schema v4, explicit account-only public profile, friendships, guild approval/roles/contributions, monthly Elo-style arena with published defense snapshots and server match selection, progression and guild rankings, Godot Alliance hub and replay. No chat, no PvP currency rewards. 88 planned visual captures. Production abuse controls, device tests and gameplay balance remain pending.

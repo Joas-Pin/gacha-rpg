@@ -62,6 +62,10 @@ var cloud_result: Dictionary = {}
 var cloud_hero: int = 0
 var cloud_picks: Array[OptionButton] = []
 var cloud_stage: OptionButton
+var social_tab: String = "friends"
+var social_input: LineEdit
+var social_query: String = ""
+var defense_picks: Array[OptionButton] = []
 var replay_online: bool = false
 var replay_waves: Array = []
 var replay_wave: int = 0
@@ -1748,6 +1752,8 @@ func _enter_cloud() -> void:
 	cloud_result = {}
 	live_busy = true
 	var content: Dictionary = await live.refresh_live()
+	social_query = ""
+	await live.refresh_social()
 	live_busy = false
 	if page != origin_page:
 		return
@@ -1757,7 +1763,7 @@ func _enter_cloud() -> void:
 func _cloud_page(tab: String = "campaign") -> void:
 	replay_online = false
 	cloud_tab = tab
-	_screen("cloud","ONLINE • " + {"campaign":"Campanha","heroes":"Heróis","summon":"Invocação","team":"Formação","missions":"Missões","history":"Histórico","endgame":"Desafios","events":"Eventos"}.get(tab,"Jornada"))
+	_screen("cloud","ONLINE • " + {"campaign":"Campanha","heroes":"Heróis","summon":"Invocação","team":"Formação","missions":"Missões","history":"Histórico","endgame":"Desafios","events":"Eventos","social":"Aliança"}.get(tab,"Jornada"))
 	var remote: Dictionary = live.snapshot
 	var menu := HBoxContainer.new()
 	body.add_child(menu)
@@ -1770,6 +1776,7 @@ func _cloud_page(tab: String = "campaign") -> void:
 	_button(controls,"Sincronizar",_cloud_refresh).disabled = live_busy
 	_button(controls,"Repetir pendência",_cloud_retry).disabled = live_busy or live.pending_key.is_empty() or live.revision < 0
 	_button(controls,"Eventos",_cloud_page.bind("events"))
+	_button(controls,"Aliança",_cloud_page.bind("social"))
 	_button(controls,"Conta",_account_page)
 	_button(controls,"Offline",_home)
 	var scroll := ScrollContainer.new()
@@ -1873,6 +1880,8 @@ func _cloud_page(tab: String = "campaign") -> void:
 				var task: Array = Progression.ACHIEVEMENTS[i]
 				var progress: int = heroes.size() if i == 3 else int(remote.get("cleared",0))
 				_button(panel,"%s • %d/%d%s" % [task[1],progress,task[2]," • resgatado" if i in awards else " • resgatar"],_cloud_action.bind({"op":"claim_achievement","index":i})).disabled = _cloud_blocked() or i in awards or progress<int(task[2])
+		"social":
+			_cloud_social(panel,remote)
 		"events":
 			_cloud_events(panel,remote)
 		"endgame":
@@ -1943,6 +1952,169 @@ func _cloud_events(panel: Container,remote: Dictionary) -> void:
 	if Replay.valid_bundle(cloud_result.get("waves")):
 		_button(panel,"Rever combate",_start_cloud_replay)
 
+func _social_section(tab: String) -> void:
+	social_tab = tab
+	_cloud_page("social")
+
+func _social_button(panel: Container,label: String,inputs: Dictionary,disabled: bool = false) -> void:
+	_button(panel,label,_cloud_action.bind(inputs)).disabled = _cloud_blocked() or disabled
+
+func _social_text(panel: Container,placeholder: String) -> LineEdit:
+	var field := LineEdit.new()
+	field.placeholder_text = placeholder
+	field.max_length = 24
+	panel.add_child(field)
+	return field
+
+func _social_join() -> void:
+	if is_instance_valid(social_input):
+		_cloud_action({"op":"social_join","nickname":social_input.text.strip_edges()})
+
+func _guild_create() -> void:
+	if is_instance_valid(social_input):
+		_cloud_action({"op":"guild_create","name":social_input.text.strip_edges()})
+
+func _social_search() -> void:
+	if live_busy or not is_instance_valid(social_input) or page!="cloud":
+		return
+	social_query = social_input.text.strip_edges()
+	live_busy = true
+	var data: Dictionary = await live.refresh_social(social_query)
+	live_busy = false
+	cloud_message = "Aliança sincronizada." if data.get("ok",false) else "Falha: "+str(data.get("error","unknown"))
+	if page=="cloud":
+		_cloud_page(cloud_tab)
+
+func _defense_save() -> void:
+	var ids: Array[int] = []
+	for pick in defense_picks:
+		ids.append(pick.get_selected_id())
+	_cloud_action({"op":"defense_set","ids":ids})
+
+func _cloud_social(panel: Container,remote: Dictionary) -> void:
+	var state: Dictionary = live.social
+	if state.is_empty():
+		_label(panel,"Aliança indisponível. Sincronize o perfil.",18)
+		return
+	if not state.get("enabled",false):
+		_label(panel,"ALIANÇA • Jornada social",24)
+		_label(panel,"Participação opcional. Seu apelido, identificador público, progresso e classificação serão visíveis a outros participantes. O login e as moedas permanecem privados.",15).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		if not state.get("registered",false):
+			_label(panel,"Vincule uma conta permanente antes de participar.",16)
+			_button(panel,"Conta",_account_page)
+			return
+		social_input = _social_text(panel,"Apelido público (3–24 caracteres)")
+		_button(panel,"Publicar perfil",_social_join).disabled = _cloud_blocked()
+		return
+	var me: Dictionary = state["me"]
+	_label(panel,str(me["nickname"])+" • Aliança",22)
+	_label(panel,"ID: "+str(me["id"]),12)
+	var menu := HBoxContainer.new()
+	panel.add_child(menu)
+	for entry in [["friends","Amigos"],["guild","Guilda"],["arena","Arena"],["rank","Rankings"]]:
+		var button := _button(menu,entry[1],_social_section.bind(entry[0]))
+		if social_tab==entry[0]:
+			_accent(button,PremiumUI.GOLD)
+	match social_tab:
+		"friends":
+			_label(panel,"Buscar jogadores",18)
+			social_input = _social_text(panel,"Apelido")
+			social_input.text = social_query
+			_button(panel,"Buscar / atualizar",_social_search).disabled = live_busy
+			var known: Dictionary = {}
+			for friend in state.get("friends",[]):
+				var id: String = str(friend["id"])
+				known[id] = true
+				var row := HBoxContainer.new()
+				panel.add_child(row)
+				_label(row,str(friend["nickname"])+" • "+("Amigo" if int(friend["accepted"])==1 else ("Recebida" if friend["direction"]=="incoming" else "Enviada")),15).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				if int(friend["accepted"])==0 and friend["direction"]=="incoming":
+					_social_button(row,"Aceitar",{"op":"friend_accept","target":id})
+				_social_button(row,"Remover / cancelar",{"op":"friend_remove","target":id})
+			for player in state.get("players",[]):
+				var id: String = str(player["id"])
+				if not known.has(id):
+					_social_button(panel,str(player["nickname"])+" • adicionar amigo",{"op":"friend_request","target":id})
+			_social_button(panel,"Ocultar perfil e remover amizades",{"op":"social_hide"},state.get("guild")!=null)
+		"guild":
+			var guild: Variant = state.get("guild")
+			if guild==null:
+				_label(panel,"Fundar guilda",20)
+				social_input = _social_text(panel,"Nome da guilda")
+				_button(panel,"Criar",_guild_create).disabled = _cloud_blocked()
+				if state.get("application")!=null:
+					_social_button(panel,"Cancelar solicitação",{"op":"guild_cancel"})
+				for candidate in state.get("guilds",[]):
+					_social_button(panel,"%s • %d/30 • %d pontos" % [candidate["name"],int(candidate["members"]),int(candidate["points"])],{"op":"guild_apply","guild":candidate["id"]},state.get("application")!=null or int(candidate["members"])>=30)
+			else:
+				var membership: Dictionary = state["membership"]
+				var role: String = str(membership["role"])
+				_label(panel,"%s • %d pontos • %s" % [guild["name"],int(guild["points"]),role],20)
+				_label(panel,"Sua contribuição nesta guilda: %d" % int(membership["contributed"]),15)
+				_social_button(panel,"Contribuir 100 ouro • uma vez/dia",{"op":"guild_contribute"},int(membership["last_day"])>=int(state["day"]) or int(remote.get("gold",0))<100)
+				for player in state.get("members",[]):
+					var id: String = str(player["id"])
+					var target_role: String = str(player["role"])
+					_label(panel,"%s • %s • %d pontos" % [player["nickname"],target_role,int(player["contributed"])],15)
+					if id==str(me["id"]) or target_role=="leader":
+						continue
+					var row := HBoxContainer.new()
+					panel.add_child(row)
+					if role=="leader":
+						_social_button(row,"Promover" if target_role=="member" else "Rebaixar",{"op":"guild_role","target":id,"role":"officer" if target_role=="member" else "member"})
+						_social_button(row,"Transferir liderança",{"op":"guild_transfer","target":id})
+					if role=="leader" or (role=="officer" and target_role=="member"):
+						_social_button(row,"Expulsar",{"op":"guild_kick","target":id})
+				for applicant in state.get("applicants",[]):
+					var row := HBoxContainer.new()
+					panel.add_child(row)
+					_label(row,str(applicant["nickname"]),15).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+					_social_button(row,"Aceitar",{"op":"guild_accept","target":applicant["id"]})
+					_social_button(row,"Recusar",{"op":"guild_reject","target":applicant["id"]})
+				_social_button(panel,"Sair da guilda",{"op":"guild_leave"},role=="leader" and state.get("members",[]).size()>1)
+		"arena":
+			var arena: Dictionary = state["arena"]
+			_label(panel,"Arena • temporada "+str(state["season"]),22)
+			_feature(panel,"seraphine",PremiumUI.LUNAR,90,true)
+			_label(panel,"%d pontos • %d V / %d D / %d E • %d/%d ataques hoje" % [int(arena["rating"]),int(arena["wins"]),int(arena["losses"]),int(arena["draws"]),int(arena["used"]),int(arena["limit"])],16)
+			_label(panel,"Defesa publicada é um retrato dos atributos atuais. Republique após evoluir os heróis. Ataque utiliza sua equipe de campanha; sem prêmio em moedas.",14).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			var saved: Array = arena.get("defense",[])
+			var ids: Array = saved if saved.size()==4 else remote.get("team",[])
+			var heroes: Dictionary = remote.get("heroes",{})
+			defense_picks.clear()
+			for slot in range(4):
+				var pick := OptionButton.new()
+				panel.add_child(pick)
+				for key in heroes:
+					var id: int = int(key)
+					if id<0 or id>=Roster.HEROES.size():
+						continue
+					pick.add_item(Roster.HEROES[id][1],id)
+					if slot<ids.size() and id==int(ids[slot]):
+						pick.select(pick.item_count-1)
+				defense_picks.append(pick)
+			_button(panel,"Publicar defesa",_defense_save).disabled = _cloud_blocked()
+			_social_button(panel,"Encontrar adversário e batalhar",{"op":"arena_match","season":state["season"]},saved.size()!=4 or int(arena["used"])>=int(arena["limit"]))
+			if Replay.valid_bundle(cloud_result.get("waves")) and cloud_result.get("mode","")=="arena":
+				_button(panel,"Rever última partida",_start_cloud_replay)
+			for match_row in arena.get("matches",[]):
+				var delta: int = int(match_row["delta"]) * (1 if match_row["side"]=="attack" else -1)
+				_label(panel,"%s • %s • %s • %d pontos" % [match_row["opponent"],"Ataque" if match_row["side"]=="attack" else "Defesa",match_row["outcome"],delta],14)
+		"rank":
+			_label(panel,"Classificação da arena • "+str(state["season"]),20)
+			var position: int = 1
+			for player in state.get("rankings",[]):
+				_label(panel,"%02d • %s • %d pts" % [position,player["nickname"],int(player["rating"])],15)
+				position += 1
+			_label(panel,"Progressão • campanha e torre",20)
+			position = 1
+			for player in state.get("progression",[]):
+				_label(panel,"%02d • %s • fase %d • torre %d" % [position,player["nickname"],int(player["cleared"]),int(player["tower"])],15)
+				position += 1
+			_label(panel,"Guildas • contribuição coletiva",20)
+			for guild in state.get("guilds",[]):
+				_label(panel,"%s • %d pts" % [guild["name"],int(guild["points"])],15)
+
 func _cloud_blocked() -> bool:
 	return live_busy or not live.pending_key.is_empty() or live.revision < 0
 
@@ -1962,6 +2134,8 @@ func _cloud_action(inputs: Dictionary) -> void:
 	live_busy = true
 	note.text = "Processando no servidor..."
 	var data: Dictionary = await live.action(inputs)
+	if data.get("ok",false) and cloud_tab=="social":
+		await live.refresh_social(social_query)
 	live_busy = false
 	_cloud_finish(data)
 
@@ -1970,6 +2144,8 @@ func _cloud_retry() -> void:
 		return
 	live_busy = true
 	var data: Dictionary = await live.retry_pending()
+	if data.get("ok",false) and cloud_tab=="social":
+		await live.refresh_social(social_query)
 	live_busy = false
 	_cloud_finish(data)
 
@@ -1982,6 +2158,7 @@ func _cloud_refresh() -> void:
 		var content: Dictionary = await live.refresh_live()
 		if not content.get("ok",false):
 			live.live_catalog.clear()
+		await live.refresh_social(social_query)
 	live_busy = false
 	cloud_message = "Perfil sincronizado." if data.get("ok",false) else "Falha: " + str(data.get("error","unknown"))
 	if page == "cloud":
@@ -1995,7 +2172,7 @@ func _cloud_finish(data: Dictionary) -> void:
 		cloud_message = "Falha: " + str(data.get("error","unknown"))
 		if data.get("uncertain",false):
 			cloud_message += " | Repita a pendência com a mesma chave."
-		elif data.get("error","") in ["revision_conflict","catalog_conflict"]:
+		elif data.get("error","") in ["revision_conflict","catalog_conflict","season_conflict"]:
 			cloud_message += " | Sincronize antes de escolher uma nova ação."
 	if page == "cloud":
 		_cloud_page(cloud_tab)
