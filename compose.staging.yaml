@@ -1,0 +1,66 @@
+# Isolated, loopback-only production candidate. Use -p astral-staging.
+services:
+  astral:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    environment:
+      ALLOWED_ORIGIN: "${ALLOWED_ORIGIN:-}"
+      ASTRAL_HARDENED: "1"
+      ASTRAL_TRUST_PROXY: "1"
+      ASTRAL_METRICS: "1"
+      ASTRAL_LOGS: "1"
+      ASTRAL_READ_WORKERS: "2"
+    volumes:
+      - staging-data:/data
+    expose: ["8787"]
+    networks: [backend]
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=128m,mode=1777
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 256
+    mem_limit: 1g
+    cpus: 2.0
+    stop_grace_period: 35s
+    restart: unless-stopped
+  gateway:
+    image: nginx:1.28-alpine
+    ports: ["127.0.0.1:8790:8080"]
+    volumes:
+      - ./infra/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      astral:
+        condition: service_healthy
+    networks: [edge,backend]
+    read_only: true
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=32m,mode=1777
+    user: "101:101"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 64
+    restart: unless-stopped
+    entrypoint: ["nginx","-g","daemon off;"]
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    command: ["--config.file=/etc/prometheus/prometheus.yml","--storage.tsdb.path=/prometheus","--storage.tsdb.retention.time=7d","--storage.tsdb.retention.size=512MB"]
+    volumes:
+      - ./infra/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./infra/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - staging-metrics:/prometheus
+    ports: ["127.0.0.1:9090:9090"]
+    networks: [backend,edge]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+    restart: unless-stopped
+networks:
+  edge: {}
+  backend:
+    internal: true
+volumes:
+  staging-data:
+  staging-metrics:

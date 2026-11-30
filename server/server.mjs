@@ -103,6 +103,7 @@ export async function makeServer({ dataDir = process.env.DATA_DIR || resolve(roo
     res.setHeader('x-request-id',requestId);
     res.setHeader('x-frame-options','DENY');
     res.setHeader('referrer-policy','no-referrer');
+    res.setHeader('x-content-type-options','nosniff');
     res.on('finish',()=>metrics.observe(req,res.statusCode,start,requestId));
     try {
       if(String(req.url||'').length>512)throw new HttpError(414,'uri_too_long');
@@ -303,7 +304,7 @@ export async function makeServer({ dataDir = process.env.DATA_DIR || resolve(roo
       });
       respond(res,data.status,data.body);
     }catch(err){
-      if(err.status===429||err.status===503)res.setHeader('retry-after',err.status===429?'60':'2');
+      if(!res.headersSent&&(err.status===429||err.status===503))res.setHeader('retry-after',err.status===429?'60':'2');
       if(structuredLogs&&!(err instanceof HttpError||err instanceof IdentityError||err instanceof SocialError||err instanceof CapacityError))console.error(JSON.stringify({event:'internal_error',request_id:requestId,category:'unexpected'}));
       if(!res.headersSent && !res.destroyed) respond(res,(err instanceof HttpError||err instanceof IdentityError||err instanceof SocialError||err instanceof CapacityError)?err.status:500,{ok:false,error:(err instanceof HttpError||err instanceof IdentityError||err instanceof SocialError||err instanceof CapacityError)?err.message:'internal_error'});
     }

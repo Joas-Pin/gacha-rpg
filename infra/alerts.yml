@@ -1,0 +1,18 @@
+groups:
+  - name: astral
+    rules:
+      - alert: AstralDown
+        expr: up{job="astral"} == 0
+        for: 1m
+        labels:
+          severity: critical
+      - alert: AstralHighErrorRate
+        expr: sum(rate(astral_http_requests_total{status=~"5.."}[5m])) > 0.2
+        for: 2m
+        labels:
+          severity: warning
+      - alert: AstralQueueSaturated
+        expr: astral_queue_depth{queue="writes"} >= 12
+        for: 1m
+        labels:
+          severity: warning
