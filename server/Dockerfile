@@ -6,6 +6,9 @@ COPY server/ server/
 COPY game/profile.gd game/battle.gd game/roster.gd game/progression.gd game/endgame.gd game/
 COPY game/server/engine_rpc.gd game/server/
 RUN printf 'config_version=5\n[application]\nconfig/name="Astral server"\n[rendering]\nrenderer/rendering_method="gl_compatibility"\n' > game/project.godot && mkdir -p /data && chown node:node /data && godot --version
+# Normalize copied source modes independently of the host checkout umask.
+# Keep code root-owned and read-only to the runtime user; /data remains writable.
+RUN find /app -type d -exec chmod 0755 {} + && find /app -type f -exec chmod 0644 {} +
 USER node
 ENV HOST=0.0.0.0 PORT=8787 DATA_DIR=/data
 EXPOSE 8787

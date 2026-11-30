@@ -8,13 +8,18 @@ POST /v1/account/register e /login, /link, /recover, /recovery-code (todos sob /
 A partir da branch v0.0.26, faça backup com o serviço parado, antes de iniciar a nova imagem. Não use docker compose down -v. Guarde a cópia em diretório privado e confira o conteúdo.
 ```bash
 cd /opt/astral/gacha-rpg
+(
 umask 077
 mkdir -p "$HOME/astral-backups"
 docker compose stop astral
 backup="$HOME/astral-backups/astral-v1-$(date +%Y%m%d-%H%M%S).tar.gz"
 docker compose run -T --rm --no-deps --entrypoint tar astral -czf - -C /data . > "$backup" && tar -tzf "$backup"
+)
 ```
 Somente após conferir a cópia, troque a branch para feat/cloud-identity-account-management e rode docker compose up --build -d. GET /health deve retornar schema:2. O migration roda em transação, preserva players, sessions, receipts e acrescenta accounts/refresh_tokens. Imagem antiga não aceita schema 2; rollback exige restauração integral da cópia v1 em volume separado ou após parar todos os writers, perdendo alterações posteriores. Não restaure sobre serviço ativo.
 
 ## QA e limites
 CI cobre migração de banco populado, vínculo, login, duplicatas, token replay/revogação, recuperação, restart, isolamento e integração Godot. Cliente mantém perfil online separado e só invocação online está integrada; as telas principais continuam offline. Rate limiting por IP, processo único e quota de recibos já existentes. Não há TLS configurado, armazenamento de segredo nativo, recuperação por email, política de retenção, implantação pública ou auditoria de segurança. Para VM, mantenha loopback e use túnel SSH para teste local; produção exigirá proxy HTTPS e revisão.
+
+### Container startup permissions
+The Dockerfile normalizes application source files to 0644 and directories to 0755 inside the image, with root ownership and the existing non-root runtime user. This permits startup even if the host checkout was created with umask 077. The database volume is unaffected. Keep restrictive umask scoped to the backup subshell; do not chmod the data directory or run as root to work around source permission errors.

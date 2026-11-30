@@ -127,6 +127,8 @@ jobs:
       - name: Build and smoke test local service container
         run: |
           set -euo pipefail
+          # Reproduce a checkout created with a restrictive umask before building.
+          chmod -R go-rwx server game
           docker build -f server/Dockerfile -t astral-dev .
           docker run -d --name astral-ci -p 127.0.0.1:18787:8787 astral-dev
           trap 'docker logs astral-ci; docker rm -f astral-ci' EXIT
