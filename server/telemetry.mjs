@@ -12,11 +12,11 @@ export function routeLabel(url){
  return ['/health','/ready','/metrics','/v1/jobs','/v1/catalog','/v1/live','/v1/social','/v1/profile','/v1/action','/v1/session','/v1/session/refresh','/v1/logout'].includes(path)?path:'other';
 }
 const attr=(key,value)=>({key,value:typeof value==='number'?{intValue:String(value)}:{stringValue:value}});
-export function createTracer({enabled=false,sample=0.1,send=payload=>fetch('http://otel:4318/v1/traces',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload),signal:AbortSignal.timeout(2000)}),capacity=256,batch=32,service='astral-api'}={}){
+export function createTracer({enabled=false,sample=0.1,send=payload=>fetch('http://otel:4318/v1/traces',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload),signal:AbortSignal.timeout(2000)}),capacity=256,batch=32,service='astral-api',instance=hex(8)}={}){
  if(!Number.isFinite(sample)||sample<0||sample>1)throw Error('invalid_trace_sampling');
  const context=new AsyncLocalStorage(),queue=[];
  let active=null,closed=false,dropped=0,exported=0,failed=0;
- const resource={attributes:[attr('service.name',service)]};
+ const resource={attributes:[attr('service.name',service),attr('service.instance.id',instance)]};
  function push(span){if(closed||queue.length>=capacity){dropped++;return;}queue.push(span);}
  async function flush(){
   if(active)return active;
@@ -46,7 +46,7 @@ export function createTracer({enabled=false,sample=0.1,send=payload=>fetch('http
    finally{
     const code=status?.();
     if(Number.isInteger(code)&&code>=100&&code<=599)span.attributes.push(attr('http.response.status_code',code));
-    span.endTimeUnixNano=timestamp();span.status={code:error||code>=500?2:1};
+    span.endTimeUnixNano=timestamp();span.status={code:error||code===499||code>=500?2:1};
     push(span);
    }
   },
