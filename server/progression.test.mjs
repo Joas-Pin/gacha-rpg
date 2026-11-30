@@ -4,6 +4,7 @@ import { mkdtemp,rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { makeServer } from './server.mjs';
+import { DatabaseSync } from 'node:sqlite';
 
 test('cloud progression: authoritative missions, relics and replay',{timeout:120000},async()=>{
  const dataDir=await mkdtemp(join(tmpdir(),'astral-progression-'));
@@ -41,18 +42,50 @@ test('cloud progression: authoritative missions, relics and replay',{timeout:120
   assert.equal(battle.status,200);
   assert.equal(battle.data.profile.records[0].result,battle.data.result.outcome);
   assert.equal(battle.data.profile.records[0].stage,1);
-  if(battle.data.result.outcome==='Vitória'){
-   assert.equal(battle.data.profile.cleared,1);
-   const equipped=await act({op:'equip',id:0,relic:0});
-   assert.equal(equipped.status,200);
-   assert.equal(equipped.data.profile.equipped['0'],0);
-   const moved=await act({op:'equip',id:1,relic:0});
-   assert.equal(moved.status,200);
-   assert.equal(moved.data.profile.equipped['0'],undefined);
-   assert.equal(moved.data.profile.equipped['1'],0);
-  }
+  assert.equal(battle.data.profile.cleared,battle.data.result.outcome==='Vitória'?1:0);
+  // The first relic unlocks after clearing stage 2, not stage 1.
+  const locked=await act({op:'equip',id:0,relic:0});
+  assert.equal(locked.status,400,JSON.stringify(locked.data));
+  assert.equal(locked.data.error,'invalid_relic');
   const current=await call('/v1/profile');
   assert.equal(current.data.revision,rev);
   assert.ok(current.data.profile.daily_claimed.includes(1));
+
+  // A separate, server-created player in the temporary test DB supplies a
+  // deterministic post-stage-2 fixture. Never expose fixture setup via HTTP.
+  // This ensures the equip/transfer assertions run even if a battle is lost.
+  const fixture=await call('/v1/session',{});
+  assert.equal(fixture.status,201);
+  const db=new DatabaseSync(join(dataDir,'astral.sqlite'));
+  try {
+   const id=fixture.data.player_id;
+   const row=db.prepare('SELECT profile,revision FROM players WHERE id=?').get(id);
+   assert.equal(row.revision,0);
+   const unlockedProfile=row.profile.replace(/^cleared[ \t]*=[ \t]*0[ \t]*$/m,'cleared=2');
+   assert.notEqual(unlockedProfile,row.profile,'Expected a fresh Godot profile');
+   assert.equal(db.prepare('UPDATE players SET profile=? WHERE id=? AND revision=0').run(unlockedProfile,id).changes,1);
+  }finally{db.close();}
+  token=fixture.data.token;rev=0;
+  const unlocked=await call('/v1/profile');
+  assert.equal(unlocked.status,200,JSON.stringify(unlocked.data));
+  assert.equal(unlocked.data.profile.cleared,2);
+  assert.equal(unlocked.data.profile.stage,3);
+  const stillLocked=await act({op:'equip',id:0,relic:1});
+  assert.equal(stillLocked.status,400);
+  assert.equal(stillLocked.data.error,'invalid_relic');
+  const equipped=await act({op:'equip',id:0,relic:0});
+  assert.equal(equipped.status,200,JSON.stringify(equipped.data));
+  assert.equal(equipped.data.revision,1);
+  assert.equal(equipped.data.profile.equipped['0'],0);
+  const moved=await act({op:'equip',id:1,relic:0});
+  assert.equal(moved.status,200,JSON.stringify(moved.data));
+  assert.equal(moved.data.profile.equipped['0'],undefined);
+  assert.equal(moved.data.profile.equipped['1'],0);
+  const persisted=await call('/v1/profile');
+  assert.deepEqual(persisted.data.profile.equipped,{'1':0});
+  assert.equal(persisted.data.revision,2);
+  const removed=await act({op:'equip',id:1,relic:-1});
+  assert.equal(removed.status,200,JSON.stringify(removed.data));
+  assert.deepEqual(removed.data.profile.equipped,{});
  }finally{await new Promise(resolve=>server.close(resolve));await rm(dataDir,{recursive:true,force:true});}
 });
