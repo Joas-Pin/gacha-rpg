@@ -71,7 +71,7 @@ static func normalize_profile(raw: Dictionary) -> Dictionary:
 func send(path: String, method: int = HTTPClient.METHOD_GET, body: Dictionary = {}, key: String = "") -> Dictionary:
 	if not valid_endpoint(endpoint) or request == null:
 		return {"ok":false,"error":"invalid_endpoint"}
-	var headers := PackedStringArray(["Accept: application/json"])
+	var headers := PackedStringArray(["Accept: application/json","X-Astral-Client-Version: 39"])
 	if not token.is_empty():
 		headers.append("Authorization: Bearer " + token)
 	if method == HTTPClient.METHOD_POST:
@@ -202,10 +202,10 @@ func _adopt_tokens(data: Dictionary) -> void:
 	if data.has("player_id"):
 		player_id = str(data["player_id"])
 
-func account(kind: String, name: String, password: String, code: String = "") -> Dictionary:
+func account(kind: String, name: String, password: String, code: String = "", invite: String = "", notice_version: int = 0) -> Dictionary:
 	if kind not in ["register","link","login","recover","recovery-code"]:
 		return {"ok":false,"error":"invalid_action"}
-	var data: Dictionary = await send("/v1/account/" + kind,HTTPClient.METHOD_POST,{"username":name,"password":password,"recovery_code":code})
+	var data: Dictionary = await send("/v1/account/" + kind,HTTPClient.METHOD_POST,{"username":name,"password":password,"recovery_code":code,"invite":invite,"notice_version":notice_version})
 	if data.get("ok",false) and kind != "recovery-code":
 		_adopt_tokens(data)
 	return data
@@ -227,3 +227,12 @@ func sign_out() -> Dictionary:
 	if data.get("ok",false):
 		clear_session()
 	return data
+
+func beta_status() -> Dictionary:
+	return await send("/v1/beta/status")
+
+func beta_feedback(category: String, rating: int) -> Dictionary:
+	return await send("/v1/beta/feedback",HTTPClient.METHOD_POST,{"category":category,"rating":rating})
+
+func beta_privacy(kind: String) -> Dictionary:
+	return await send("/v1/beta/privacy",HTTPClient.METHOD_POST,{"kind":kind})

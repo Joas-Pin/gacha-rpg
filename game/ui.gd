@@ -54,6 +54,11 @@ var live_busy: bool = false
 var account_name: LineEdit
 var account_password: LineEdit
 var account_recovery: LineEdit
+var account_invite: LineEdit
+var account_notice: CheckBox
+var account_feedback_category: OptionButton
+var account_feedback_rating: OptionButton
+var account_privacy_kind: OptionButton
 var account_status: Label
 var issued_recovery: String = ""
 var cloud_tab: String = "campaign"
@@ -1667,6 +1672,15 @@ func _account_page() -> void:
 	account_recovery.secret = true
 	account_recovery.placeholder_text = "Código de recuperação (somente para recuperar)"
 	panel.add_child(account_recovery)
+	account_invite = LineEdit.new()
+	account_invite.secret = true
+	account_invite.placeholder_text = "Convite beta (somente cadastro)"
+	panel.add_child(account_invite)
+	account_notice = CheckBox.new()
+	account_notice.text = "Li o aviso de privacidade da beta"
+	panel.add_child(account_notice)
+	var notice := _label(panel,"Beta fechada: conta, progresso, feedback e solicitações de privacidade ficam no servidor. Senhas são protegidas por hash; não envie dados pessoais no feedback. Solicitações de acesso, correção e exclusão são analisadas pelo operador. Não há compras nem publicidade. Não compartilhe convites ou senhas.",13)
+	notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var actions := HBoxContainer.new()
 	panel.add_child(actions)
 	_button(actions,"Cadastrar",func(): _account_request("register"))
@@ -1684,6 +1698,24 @@ func _account_page() -> void:
 	_button(secondary,"Sair",func(): _account_request("logout"))
 	_button(secondary,"Jogar online",_enter_cloud)
 	_button(secondary,"Voltar",_live_page)
+	var beta_panel := _panel(body)
+	_label(beta_panel,"Beta fechada | Feedback e privacidade",17)
+	_button(beta_panel,"Consultar beta",func(): _account_request("beta-status"))
+	account_feedback_category = OptionButton.new()
+	for option in ["Bug","Desempenho","Balanceamento","Acessibilidade","Outro"]:
+		account_feedback_category.add_item(option)
+	beta_panel.add_child(account_feedback_category)
+	account_feedback_rating = OptionButton.new()
+	for rating in range(1,6):
+		account_feedback_rating.add_item(str(rating))
+	account_feedback_rating.select(2)
+	beta_panel.add_child(account_feedback_rating)
+	_button(beta_panel,"Enviar avaliação (1 a 5)",func(): _account_request("beta-feedback"))
+	account_privacy_kind = OptionButton.new()
+	for option in ["Acesso aos dados","Correção","Exclusão"]:
+		account_privacy_kind.add_item(option)
+	beta_panel.add_child(account_privacy_kind)
+	_button(beta_panel,"Solicitar análise de privacidade",func(): _account_request("beta-privacy"))
 	account_status = _label(panel,"Conta: " + (live.username if not live.username.is_empty() else "não autenticada"),14)
 	account_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
@@ -1701,6 +1733,9 @@ func _account_request(kind: String) -> void:
 	var name: String = account_name.text
 	var password: String = account_password.text
 	var code: String = account_recovery.text
+	var invite: String = account_invite.text.strip_edges() if kind == "register" else ""
+	var notice_version: int = 1 if account_notice.button_pressed else 0
+	account_invite.clear()
 	account_password.clear()
 	account_recovery.clear()
 	live_busy = true
@@ -1709,7 +1744,10 @@ func _account_request(kind: String) -> void:
 	match kind:
 		"renew": data = await live.renew()
 		"logout": data = await live.sign_out()
-		_: data = await live.account(kind,name,password,code)
+		"beta-status": data = await live.beta_status()
+		"beta-feedback": data = await live.beta_feedback(["bug","performance","balance","accessibility","other"][account_feedback_category.selected],account_feedback_rating.selected+1)
+		"beta-privacy": data = await live.beta_privacy(["access","correction","deletion"][account_privacy_kind.selected])
+		_: data = await live.account(kind,name,password,code,invite,notice_version)
 	live_busy = false
 	if data.get("ok",false):
 		if kind in ["register","link","login","recover","logout"]:
@@ -1717,6 +1755,12 @@ func _account_request(kind: String) -> void:
 		if data.has("recovery_code"):
 			issued_recovery = str(data["recovery_code"])
 	if page == "account" and is_instance_valid(account_status):
+		if data.get("ok",false) and kind == "beta-status":
+			account_status.text = "Canal: " + str(data.get("channel","")) + " | build mínimo: " + str(data.get("min_build",0)) + (" | manutenção" if data.get("maintenance",false) else " | disponível")
+			return
+		if data.get("ok",false) and kind == "beta-privacy":
+			account_status.text = "Solicitação pendente: " + str(data.get("id",""))
+			return
 		account_status.text = ("Operação concluída | " + live.username + (" | Copie e guarde o código de recuperação." if data.has("recovery_code") else "")) if data.get("ok",false) else "Falha: " + str(data.get("error","unknown"))
 
 func _gateway() -> void:

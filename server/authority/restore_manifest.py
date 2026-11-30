@@ -18,6 +18,11 @@ def main():
                 with conn.cursor(name="restore_auth_"+table) as cur:
                     cur.execute(sql.SQL("SELECT * FROM {} ORDER BY {}").format(sql.Identifier("astral_authority",table),sql.Identifier(order)))
                     result["authority."+table]=checksum(cur)
+            if conn.execute("SELECT to_regnamespace('astral_beta') IS NOT NULL").fetchone()[0]:
+                for table,order in [("policy","singleton"),("invites","hash"),("members","player_id"),("feedback","id"),("privacy_requests","id"),("audit","id")]:
+                    with conn.cursor(name="restore_beta_"+table) as cur:
+                        cur.execute(sql.SQL("SELECT * FROM {} ORDER BY {}").format(sql.Identifier("astral_beta",table),sql.Identifier(order)))
+                        result["beta."+table]=checksum(cur)
             with conn.cursor(name="restore_receipt_order") as cur:
                 cur.execute('SELECT receipt_order,player_id,"key",fingerprint,response FROM astral_data.receipts ORDER BY receipt_order')
                 result["receipt_order"]=checksum(cur)

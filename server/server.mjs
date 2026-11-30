@@ -74,7 +74,11 @@ export async function makeServer({ dataDir = process.env.DATA_DIR || resolve(roo
   dataDir = resolve(dataDir);
   await mkdir(dataDir,{recursive:true,mode:0o700});
   const db = distributed?await PostgresRepository.open():openStore(join(dataDir,'astral.sqlite'));
-  const bootstrap=async()=>{if(beta)await betaPolicy(db);if(!(await loadCatalog(db)))(await publish(db,JSON.parse(await readFile(catalogPath,'utf8'))));};
+  const bootstrap=async()=>{if(distributed){
+    const installed=(await db.queryAsync("SELECT to_regnamespace('astral_beta') IS NOT NULL AS installed")).rows[0].installed;
+    if(installed!==beta)throw Error('beta_channel_database_mismatch');
+    if(beta)await betaPolicy(db);
+  }if(!(await loadCatalog(db)))(await publish(db,JSON.parse(await readFile(catalogPath,'utf8'))));};
   try { if(distributed)await db.exclusive(bootstrap);else await bootstrap(); }
   catch(err){await db.close();throw err;}
   const authorityGate=new BoundedQueue({workers:distributed?boundedInt(process.env.ASTRAL_PG_POOL,4,2,8):1,capacity:16,waitMs:8000});

@@ -266,7 +266,7 @@ func _run() -> void:
 	scene._settings()
 	check(scene.page == "settings", "Settings open")
 	scene._diagnostics_page()
-	check(scene.page == "diagnostics" and scene._diagnostics_text().contains("0.0.38"),"Local diagnostics version")
+	check(scene.page == "diagnostics" and scene._diagnostics_text().contains("0.0.39"),"Local diagnostics version")
 	var saved_count: int = scene.battle.history.size()
 	scene._set_quality(1)
 	check(scene.low_power and Engine.max_fps == 30 and scene.battle.history.size() == saved_count,"Economy profile does not step battle")
