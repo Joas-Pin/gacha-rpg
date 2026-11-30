@@ -15,6 +15,7 @@ async def collect(conn,cache):
         "astral_authority_oldest_pending_seconds":"SELECT COALESCE(GREATEST(0,(extract(epoch from clock_timestamp())*1000-min(created))/1000),0)::float8 FROM astral_authority.commands WHERE status IN ('queued','running')",
         "astral_authority_outbox_pending":"SELECT count(*) FROM astral_authority.outbox o WHERE NOT EXISTS(SELECT 1 FROM astral_authority.deliveries d WHERE d.event_id=o.id)",
         "astral_authority_outbox_delivered":"SELECT count(*) FROM astral_authority.deliveries",
+        "astral_authority_events_consumed":"SELECT count(*) FROM astral_authority.consumed_events",
     }
     for name,query in queries.items():
         cursor=await conn.execute(query)

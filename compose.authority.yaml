@@ -86,6 +86,7 @@ services:
       AUTHORITY_RUNTIME_PASSWORD: "${AUTHORITY_RUNTIME_PASSWORD:?Set AUTHORITY_RUNTIME_PASSWORD}"
       AUTHORITY_DISPATCH_PASSWORD: "${AUTHORITY_DISPATCH_PASSWORD:?Set AUTHORITY_DISPATCH_PASSWORD}"
       AUTHORITY_OBSERVER_PASSWORD: "${AUTHORITY_OBSERVER_PASSWORD:?Set AUTHORITY_OBSERVER_PASSWORD}"
+      AUTHORITY_CONSUMER_PASSWORD: "${AUTHORITY_CONSUMER_PASSWORD:?Set AUTHORITY_CONSUMER_PASSWORD}"
     restart: "no"
     command: ["python","server/authority/activate.py"]
     tmpfs: ["/tmp:rw,nosuid,nodev,size=1024m,mode=1777"]
@@ -137,6 +138,19 @@ services:
       test: ["CMD","python","server/authority/healthcheck.py","observer"]
       interval: 10s
       timeout: 12s
+      retries: 6
+    mem_limit: 256m
+  consumer:
+    <<: *runtime
+    environment:
+      <<: *app-env
+      PGUSER: astral_consumer
+      PGPASSWORD: "${AUTHORITY_CONSUMER_PASSWORD:?Set AUTHORITY_CONSUMER_PASSWORD}"
+    command: ["python","server/authority/consumer.py"]
+    healthcheck:
+      test: ["CMD","python","server/authority/healthcheck.py","consumer"]
+      interval: 10s
+      timeout: 7s
       retries: 6
     mem_limit: 256m
   gateway:

@@ -5,8 +5,8 @@ from pathlib import Path
 from urllib.request import urlopen
 
 def main():
-    if sys.argv[1:] == ["dispatcher"]:
-        age=time.time()-Path("/tmp/authority-dispatcher-heartbeat").stat().st_mtime
+    if sys.argv[1:] in (["dispatcher"],["consumer"]):
+        age=time.time()-Path("/tmp/authority-"+sys.argv[1]+"-heartbeat").stat().st_mtime
         return 0 if 0<=age<=30 else 1
     if sys.argv[1:] == ["observer"]:
         for _ in range(3):
