@@ -110,6 +110,20 @@ jobs:
           godot --headless --path game --editor --import
       - name: Exercise real HTTP API and Godot rules
         run: node --test server/server.test.mjs
+      - name: Godot client HTTP integration
+        shell: bash
+        run: |
+          set -euo pipefail
+          data_dir="$(mktemp -d)"
+          DATA_DIR="$data_dir" PORT=18788 node server/server.mjs > /tmp/astral-client-api.log 2>&1 &
+          api_pid=$!
+          trap 'kill "$api_pid" 2>/dev/null || true; wait "$api_pid" 2>/dev/null || true; rm -rf "$data_dir"' EXIT
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:18788/health; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:18788/health
+          bash tools/run_godot_test.sh res://tests/live_client_test.gd
       - name: Build and smoke test local service container
         run: |
           set -euo pipefail

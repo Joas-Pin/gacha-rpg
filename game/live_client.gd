@@ -47,7 +47,7 @@ func send(path: String, method: int = HTTPClient.METHOD_GET, body: Dictionary = 
 	if not parsed is Dictionary:
 		return {"ok":false,"error":"invalid_response","uncertain":true}
 	var data: Dictionary = parsed
-	if int(response[1]) >= 500:
+	if int(response[1]) >= 500 or int(response[1]) == 429:
 		data["uncertain"] = true
 	if data.get("ok",false) and data.has("profile") and data.has("revision"):
 		if not data["profile"] is Dictionary:

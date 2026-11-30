@@ -1,5 +1,5 @@
 FROM node:22-bookworm-slim
-RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl unzip libgl1 libx11-6 libxcursor1 libxinerama1 libxrandr2 libxi6 libasound2 libpulse0 libfontconfig1 && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl unzip libgl1 libx11-6 libxcursor1 libxinerama1 libxrandr2 libxi6 libasound2 libpulse0 libfontconfig1 libdbus-1-3 libudev1 && rm -rf /var/lib/apt/lists/*
 RUN curl -fsSL --retry 3 https://github.com/godotengine/godot-builds/releases/download/4.4.1-stable/Godot_v4.4.1-stable_linux.x86_64.zip -o /tmp/godot.zip && unzip -q /tmp/godot.zip -d /tmp && install -m 755 /tmp/Godot_v4.4.1-stable_linux.x86_64 /usr/local/bin/godot && rm /tmp/godot.zip /tmp/Godot_v4.4.1-stable_linux.x86_64
 WORKDIR /app
 COPY server/ server/
