@@ -7,6 +7,7 @@ const Progression = preload("res://progression.gd")
 const Endgame = preload("res://endgame.gd")
 const Lore = preload("res://lore.gd")
 const Sound = preload("res://sound.gd")
+const LiveClient = preload("res://live_client.gd")
 const Art = preload("res://art.gd")
 const PremiumUI = preload("res://premium_ui.gd")
 const CombatFX = preload("res://combat_fx.gd")
@@ -44,6 +45,11 @@ var selected_stage: int = 1
 var battle_stage: int = 1
 var reward_text: String = ""
 var sound: Node
+var live: Node
+var live_url: LineEdit
+var live_token: LineEdit
+var live_status: Label
+var live_busy: bool = false
 var backdrop: TextureRect
 var scrim: ColorRect
 var nav_buttons: Dictionary = {}
@@ -211,6 +217,8 @@ func _ready() -> void:
 	add_child(timer)
 	sound = Sound.new()
 	add_child(sound)
+	live = LiveClient.new()
+	add_child(live)
 	_load_settings()
 	_home()
 	startup_ui_ms = Time.get_ticks_msec() - started
@@ -1526,8 +1534,72 @@ func _settings() -> void:
 	var actions := HBoxContainer.new()
 	panel.add_child(actions)
 	_button(actions,"Desempenho",_diagnostics_page)
+	_button(actions,"Online experimental",_live_page)
 	_button(actions,"Backup portátil",_backup_page)
 	_button(actions,"Voltar",_home)
+
+func _live_page() -> void:
+	_screen("live","Online experimental")
+	var panel := _panel(body)
+	var warning := _label(panel,"Laboratório opcional: perfil remoto separado do offline. Sem importação de saves. Sessão anônima de teste; guarde a chave em local seguro se desejar retornar.",14)
+	warning.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	live_url = LineEdit.new()
+	live_url.placeholder_text = "https://servidor ou http://127.0.0.1:8787"
+	live_url.text = live.endpoint
+	panel.add_child(live_url)
+	live_token = LineEdit.new()
+	live_token.secret = true
+	live_token.placeholder_text = "Chave da sessão (opcional)"
+	live_token.text = live.token
+	panel.add_child(live_token)
+	var actions := HBoxContainer.new()
+	panel.add_child(actions)
+	_button(actions,"Nova sessão",func(): _live_request("create"))
+	_button(actions,"Consultar",func(): _live_request("refresh"))
+	_button(actions,"Invocar / repetir",func(): _live_request("summon"))
+	_button(actions,"Copiar chave",func():
+		if not live.token.is_empty():
+			DisplayServer.clipboard_set(live.token))
+	_button(actions,"Voltar",_settings)
+	live_status = _label(panel,"Nenhuma conexão automática.",14)
+	live_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_live_show("Sessão local do laboratório")
+
+func _live_show(message: String) -> void:
+	if page != "live" or not is_instance_valid(live_status):
+		return
+	var remote: Dictionary = live.snapshot
+	live_status.text = message if remote.is_empty() else "%s | Rev. %d | Ouro %d | Cristais %d | Fase %d" % [message,live.revision,int(remote.get("gold",0)),int(remote.get("gems",0)),int(remote.get("stage",1))]
+
+func _live_request(kind: String) -> void:
+	if live_busy:
+		return
+	var endpoint: String = live_url.text.strip_edges().trim_suffix("/")
+	var entered: String = live_token.text.strip_edges()
+	if not LiveClient.valid_endpoint(endpoint):
+		_live_show("Use HTTPS ou HTTP exclusivamente no loopback local.")
+		return
+	if endpoint != live.endpoint or (kind != "create" and entered != live.token):
+		live.clear_session()
+	live.endpoint = endpoint
+	if kind != "create":
+		var regex := RegEx.new()
+		regex.compile("^[a-f0-9]{64}$")
+		if regex.search(entered) == null:
+			_live_show("Chave de sessão inválida.")
+			return
+		live.token = entered
+	live_busy = true
+	_live_show("Consultando servidor...")
+	var data: Dictionary = {}
+	match kind:
+		"create": data = await live.create_session()
+		"refresh": data = await live.refresh()
+		"summon": data = await live.summon()
+	live_busy = false
+	if page == "live" and is_instance_valid(live_token):
+		live_token.text = live.token
+		_live_show("Operação concluída" if data.get("ok",false) else "Falha: " + str(data.get("error","unknown")) + (" | repita a mesma operação se necessário" if data.get("uncertain",false) else ""))
 
 func _diagnostics_page() -> void:
 	_screen("diagnostics","Desempenho")

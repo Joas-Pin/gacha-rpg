@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "banners": [
+    {
+      "id": "standard",
+      "label": "Invocação padrão",
+      "cost": 100,
+      "rarity": {
+        "R": 0.7,
+        "SR": 0.25,
+        "SSR": 0.05
+      },
+      "pity": 30
+    }
+  ],
+  "events": []
+}
