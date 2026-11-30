@@ -27,6 +27,8 @@ export class PostgresRepository {
   return result.value;
  }
  query(sql,args=[]){return this.call({kind:'query',sql,args});}
+ async queryAsync(sql,args=[]){return this.callAsync({kind:'query',sql,args});}
+ async pingCacheAsync(){try{return await this.callAsync({kind:'ping'});}catch{return false;}}
  prepare(statement){
   let sql=statement==='PRAGMA user_version'?'SELECT 6 AS user_version':statement;
   // Explicit portability adaptations of the existing finite SQL vocabulary.
