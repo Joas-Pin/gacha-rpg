@@ -51,7 +51,7 @@ static func normalize_profile(raw: Dictionary) -> Dictionary:
 			if not (value is int or value is float):
 				return {}
 			var number: float = float(value)
-			if not is_finite(number) or number < 0.0 or number > float(limits[field]) or number != floorf(number):
+			if not is_finite(number) or number < (1.0 if field=="boss_claims" else 0.0) or number > float(limits[field]) or number != floorf(number):
 				return {}
 			var id: int = int(number)
 			if ids.has(id):

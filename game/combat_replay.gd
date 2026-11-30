@@ -22,6 +22,10 @@ static func valid_wave(wave: Variant) -> bool:
 		return false
 	if not wave.get("mode") in Endgame.MODES or not wave.get("reward") is String:
 		return false
+	var mode: String = str(wave["mode"])
+	var index: int = int(wave["index"])
+	if index > (5 if mode=="survival" else (3 if mode=="boss" else 12)) or int(wave["stage"]) != Endgame.stage_for(mode,index):
+		return false
 	var units: Variant = wave.get("units")
 	var frames: Variant = wave.get("frames")
 	if not units is Array or units.size() != 8 or not frames is Array or frames.size() < 2 or frames.size() > 401:
@@ -35,7 +39,7 @@ static func valid_wave(wave: Variant) -> bool:
 				return false
 		if not integer(u.get("team"),0 if i<4 else 1,0 if i<4 else 1):
 			return false
-		if not integer(u.get("slot"),i%4,i%4) or not integer(u.get("level"),1,20) or not integer(u.get("max_hp"),1,100000):
+		if not integer(u.get("slot"),i%4,i%4) or not integer(u.get("level"),1,20) or not integer(u.get("max_hp"),1,100000) or not integer(u.get("speed"),1,1000):
 			return false
 	for n in range(frames.size()):
 		var f: Variant = frames[n]
@@ -64,6 +68,13 @@ static func valid_wave(wave: Variant) -> bool:
 		if n == frames.size()-1:
 			if not outcome in ["Vitória","Derrota","Empate"] or outcome != wave.get("outcome"):
 				return false
+			var ally_alive: bool = false
+			var enemy_alive: bool = false
+			for i in range(4):
+				ally_alive = ally_alive or int(states[i][0])>0
+				enemy_alive = enemy_alive or int(states[i+4][0])>0
+			if outcome != ("Derrota" if not ally_alive else ("Vitória" if not enemy_alive else "Empate")):
+				return false
 		elif outcome != "":
 			return false
 		if n == 0 and (int(f["actor"]) != -1 or f["message"] != ""):
@@ -78,10 +89,15 @@ static func valid_bundle(waves: Variant) -> bool:
 	for i in range(waves.size()):
 		if not valid_wave(waves[i]):
 			return false
-		if waves.size()>1 and (waves[i]["mode"]!="survival" or int(waves[i]["index"])!=i+1):
+		if (waves.size()>1 or waves[i]["mode"]=="survival") and (waves[i]["mode"]!="survival" or int(waves[i]["index"])!=i+1):
 			return false
 		if i < waves.size()-1 and waves[i]["outcome"]!="Vitória":
 			return false
+		if i > 0:
+			var previous: Dictionary = waves[i-1]["frames"][-1]
+			for slot in range(4):
+				if waves[i]["units"][slot]["id"] != waves[i-1]["units"][slot]["id"] or int(waves[i]["frames"][0]["state"][slot][0]) != int(previous["state"][slot][0]):
+					return false
 	return true
 
 static func apply(b: RefCounted, wave: Dictionary, index: int) -> void:

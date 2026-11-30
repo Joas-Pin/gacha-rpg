@@ -355,6 +355,8 @@ func _wallet() -> void:
 	crystal_label.text = "Cristais %d" % profile.gems
 
 func _persist() -> void:
+	if replay_online:
+		return
 	if not profile.save(save_path):
 		note.text += " | Falha ao salvar neste dispositivo."
 	_wallet()

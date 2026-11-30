@@ -19,7 +19,8 @@ func _run() -> void:
 		Replay.apply(model,parsed,i)
 	check(model.outcome == sim.outcome and model.history == sim.history,"Replay matches outcome and log")
 	for i in range(8):
-		check(model.units[i]["hp"] == sim.units[i]["hp"] and model.units[i]["energy"] == sim.units[i]["energy"],"Final unit state")
+		for field in Replay.FIELDS:
+			check(model.units[i][field] == sim.units[i][field],"Final unit state: " + field)
 	var invalid: Dictionary = parsed.duplicate(true)
 	invalid["frames"][0]["state"][0][0] = -1
 	check(not Replay.valid_wave(invalid),"Reject corrupt HP")
