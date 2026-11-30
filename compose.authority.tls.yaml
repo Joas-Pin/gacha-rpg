@@ -1,0 +1,8 @@
+# Optional private TLS ingress. Requires Docker Compose >= 2.24.4.
+# Replaces, rather than adds to, the plaintext port mapping.
+services:
+  gateway:
+    ports: !override ["127.0.0.1:8793:8443"]
+    volumes:
+      - ./infra/nginx-authority-tls.conf:/etc/nginx/nginx.conf:ro
+      - ${ASTRAL_TLS_DIR:?Set ASTRAL_TLS_DIR to private certificate directory}:/run/astral-tls:ro
