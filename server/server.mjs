@@ -231,7 +231,7 @@ export async function makeServer({ dataDir = process.env.DATA_DIR || resolve(roo
       if(!ownsLease(db,job,Date.now()))return;
       if(result.status>=500)retryCommand(db,job,Date.now());
       else completeCommand(db,job,result.status,result.body,Date.now());
-    }));
+    },{player:['battle','challenge'].includes(operation.op)?job.player_id:null}));
     return true;
   }
   const handler=async(req,res)=>{

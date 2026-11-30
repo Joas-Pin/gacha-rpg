@@ -21,7 +21,7 @@ x-runtime: &runtime
   build:
     context: .
     dockerfile: server/Dockerfile
-    target: scale-tools
+    target: authority-tools
   networks: [backend]
   environment: *app-env
   depends_on:
