@@ -1,0 +1,12 @@
+[Unit]
+Description=Astral authority PostgreSQL backup
+Requires=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+# Adjust to your deployment user and absolute repository path.
+User=REPLACE_WITH_DEPLOY_USER
+WorkingDirectory=/opt/astral/gacha-rpg
+ExecStart=/usr/bin/bash /opt/astral/gacha-rpg/tools/backup_authority.sh
+UMask=0077

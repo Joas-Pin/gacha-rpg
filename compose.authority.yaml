@@ -13,13 +13,17 @@ x-env: &env
   ASTRAL_METRICS: "1"
   ASTRAL_LOGS: "1"
   DATA_DIR: /tmp/authority-runtime
+x-app-env: &app-env
+  <<: *env
+  PGUSER: astral_runtime
+  PGPASSWORD: "${AUTHORITY_RUNTIME_PASSWORD:?Set AUTHORITY_RUNTIME_PASSWORD}"
 x-runtime: &runtime
   build:
     context: .
     dockerfile: server/Dockerfile
     target: scale-tools
   networks: [backend]
-  environment: *env
+  environment: *app-env
   depends_on:
     postgres:
       condition: service_healthy
@@ -77,6 +81,11 @@ services:
   tools:
     <<: *runtime
     profiles: ["tools"]
+    environment:
+      <<: *env
+      AUTHORITY_RUNTIME_PASSWORD: "${AUTHORITY_RUNTIME_PASSWORD:?Set AUTHORITY_RUNTIME_PASSWORD}"
+      AUTHORITY_DISPATCH_PASSWORD: "${AUTHORITY_DISPATCH_PASSWORD:?Set AUTHORITY_DISPATCH_PASSWORD}"
+      AUTHORITY_OBSERVER_PASSWORD: "${AUTHORITY_OBSERVER_PASSWORD:?Set AUTHORITY_OBSERVER_PASSWORD}"
     restart: "no"
     command: ["python","server/authority/activate.py"]
     tmpfs: ["/tmp:rw,nosuid,nodev,size=1024m,mode=1777"]
@@ -84,21 +93,52 @@ services:
   api-a:
     <<: *api
     environment:
-      <<: *env
+      <<: *app-env
       ASTRAL_REPLICA: api-a
   api-b:
     <<: *api
     environment:
-      <<: *env
+      <<: *app-env
       ASTRAL_REPLICA: api-b
   worker:
     <<: *runtime
     environment:
-      <<: *env
+      <<: *app-env
       ASTRAL_ROLE: command-worker
     command: ["node","server/server.mjs"]
+    healthcheck:
+      test: ["CMD","node","-e","fetch('http://127.0.0.1:8787/metrics',{signal:AbortSignal.timeout(5000)}).then(async r=>{if(!r.ok||!(await r.text()).includes('astral_parallel_battles_total'))process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 7s
+      retries: 6
     deploy:
       replicas: 2
+  dispatcher:
+    <<: *runtime
+    environment:
+      <<: *app-env
+      PGUSER: astral_dispatcher
+      PGPASSWORD: "${AUTHORITY_DISPATCH_PASSWORD:?Set AUTHORITY_DISPATCH_PASSWORD}"
+    command: ["python","server/authority/dispatcher.py"]
+    healthcheck:
+      test: ["CMD","python","server/authority/healthcheck.py","dispatcher"]
+      interval: 10s
+      timeout: 7s
+      retries: 6
+    mem_limit: 256m
+  observer:
+    <<: *runtime
+    environment:
+      <<: *app-env
+      PGUSER: astral_observer
+      PGPASSWORD: "${AUTHORITY_OBSERVER_PASSWORD:?Set AUTHORITY_OBSERVER_PASSWORD}"
+    command: ["python","server/authority/observer.py"]
+    healthcheck:
+      test: ["CMD","python","server/authority/healthcheck.py","observer"]
+      interval: 10s
+      timeout: 12s
+      retries: 6
+    mem_limit: 256m
   gateway:
     image: nginx:1.28-alpine
     ports: ["127.0.0.1:8792:8080"]
@@ -122,6 +162,7 @@ services:
     command: ["--config.file=/etc/prometheus/prometheus.yml","--storage.tsdb.path=/prometheus","--storage.tsdb.retention.time=7d","--storage.tsdb.retention.size=512MB"]
     volumes:
       - ./infra/prometheus-authority.yml:/etc/prometheus/prometheus.yml:ro
+      - ./infra/alerts-authority.yml:/etc/prometheus/alerts-authority.yml:ro
       - authority-metrics:/prometheus
     networks: [backend,edge]
     ports: ["127.0.0.1:9092:9090"]

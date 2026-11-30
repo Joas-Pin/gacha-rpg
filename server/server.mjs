@@ -18,6 +18,7 @@ import { BoundedQueue,CapacityError,boundedInt,consumeLimit,createMetrics } from
 import { findReceipt,saveReceipt } from './receipts.mjs';
 
 import { PostgresRepository } from './authority/repository.mjs';
+import { prepareBattle,usableBattle } from './authority/parallel.mjs';
 import { submitCommand,findCommand,getCommand,claimCommand,ownsLease,completeCommand,retryCommand,appendOutbox,TERMINAL } from './authority/commands.mjs';
 const parsedBody=Symbol('parsedBody');
 const exec = promisify(execFile);
@@ -127,7 +128,7 @@ export async function makeServer({ dataDir = process.env.DATA_DIR || resolve(roo
     if(job.status==='failed')return {status:job.result_status===503?409:job.result_status,body:JSON.parse(job.response)};
     return {status:202,body:{ok:false,error:'job_pending',job_id:job.id,job_status:job.status,uncertain:true}};
   }
-  async function executeAction(row,operation,key,fingerprint,revision,job=null){
+  async function executeAction(row,operation,key,fingerprint,revision,job=null,prepared=null){
         const receipt=findReceipt(db,row.id,key);
         if(receipt){
           if(receipt.fingerprint!==fingerprint) throw new HttpError(409,'idempotency_conflict');
@@ -163,7 +164,7 @@ export async function makeServer({ dataDir = process.env.DATA_DIR || resolve(roo
             }
           }
         }
-        const next=await rpc(row.profile,request);
+        const next=usableBattle(prepared,row,operation,acceptedAt)?prepared.next:await rpc(row.profile,request);
         if(!next.result.ok) return {status:['save_failed','profile_unavailable'].includes(next.result.error)?500:400,body:next.result};
         if(operation.op==='banner_pull')live.pity[operation.banner]=next.result.result.banner_pity;
         countEvents(catalog,live,operation,next.result.result||{},acceptedAt);
@@ -184,6 +185,29 @@ export async function makeServer({ dataDir = process.env.DATA_DIR || resolve(roo
     if(!distributed||stopping)return false;
     const job=await authorityGate.run(()=>db.exclusive(()=>transaction(db,()=>claimCommand(db,Date.now()))));
     if(!job)return false;
+    const operation=JSON.parse(job.operation);
+    let prepared=null;
+    if(['battle','challenge'].includes(operation.op)){
+      try{
+        const snapshot=await authorityGate.run(()=>db.exclusive(()=>{
+          if(!ownsLease(db,job,Date.now()))return null;
+          const current=getCommand(db,job.player_id,job.id);
+          const row=authenticateHash(current.session_hash);
+          if(row.id!==job.player_id||row.revision!==job.revision||findReceipt(db,row.id,job.key))return null;
+          return row;
+        }));
+        // No SQL or economic mutations while the simulation runs.
+        if(snapshot){
+          metrics.parallel(1);
+          try{prepared=await prepareBattle(rpc,snapshot,operation);}finally{metrics.parallel(-1);}
+        }
+      }catch(err){
+        if(!(err instanceof HttpError||err instanceof CapacityError)){
+          await authorityGate.run(()=>db.exclusive(()=>{if(ownsLease(db,job,Date.now()))retryCommand(db,job,Date.now());}));
+          return true;
+        }
+      }
+    }
     await authorityGate.run(()=>db.exclusive(async()=>{
       if(!ownsLease(db,job,Date.now()))return;
       // Reload session hash after a duplicate submission with a renewed token.
@@ -192,7 +216,7 @@ export async function makeServer({ dataDir = process.env.DATA_DIR || resolve(roo
       try{
         const row=authenticateHash(current.session_hash);
         if(row.id!==job.player_id)throw new HttpError(401,'unauthorized');
-        result=await executeAction(row,JSON.parse(job.operation),job.key,job.fingerprint,job.revision,job);
+        result=await executeAction(row,operation,job.key,job.fingerprint,job.revision,job,prepared);
       }catch(err){
         if(err instanceof HttpError||err instanceof IdentityError||err instanceof SocialError){
           result={status:err.status===401?409:err.status,body:{ok:false,error:err.status===401?'job_session_revoked':err.message}};
@@ -223,7 +247,7 @@ export async function makeServer({ dataDir = process.env.DATA_DIR || resolve(roo
       if(req.method==='GET'&&req.url==='/metrics'){
         if(!metricsEnabled)throw new HttpError(404,'not_found');
         res.writeHead(200,{'content-type':'text/plain; version=0.0.4','cache-control':'no-store'});
-        res.end(metrics.render({writes,reads,engine}));return;
+        res.end(metrics.render(distributed?{writes,reads,engine,authority:authorityGate}:{writes,reads,engine}));return;
       }
       if(req.method==='GET'&&req.url==='/ready'){
         db.prepare('SELECT 1').get();
@@ -242,6 +266,7 @@ export async function makeServer({ dataDir = process.env.DATA_DIR || resolve(roo
       if(req.method==='GET' && req.url==='/health'){
         const schema=db.prepare('PRAGMA user_version').get().user_version;
         if(schema!==6||!loadCatalog(db))throw new HttpError(503,'not_ready');
+        if(distributed&&!db.pingCache())throw new HttpError(503,'rate_service_unavailable');
         respond(res,200,{ok:true,api:1,schema,...(distributed?{backend:'postgres',async_actions:true}:{})});return;
       }
       const forwarded=req.headers['x-astral-client-ip'];
@@ -401,6 +426,7 @@ export async function makeServer({ dataDir = process.env.DATA_DIR || resolve(roo
     }
   };
   const server=createServer({maxHeaderSize:8192},async(req,res)=>{
+    if(process.env.ASTRAL_ROLE==='command-worker'&&!(req.method==='GET'&&req.url==='/metrics')){respond(res,404,{ok:false,error:'not_found'});return;}
     if(!distributed)return handler(req,res);
     try{
       // Parse bounded bodies before taking the cross-process lock.
@@ -431,12 +457,13 @@ if(process.argv[1] && resolve(process.argv[1])===fileURLToPath(import.meta.url))
   if(process.env.ASTRAL_ROLE==='command-worker'){
     if(process.env.ASTRAL_BACKEND!=='postgres')throw Error('postgres_worker_required');
     let stop=false;
+    server.listen(port,host);
     for(const signal of ['SIGTERM','SIGINT'])process.once(signal,()=>{stop=true;});
     while(!stop){
       try{if(!await server.processCommand())await new Promise(r=>setTimeout(r,300));}
       catch{await new Promise(r=>setTimeout(r,500));}
     }
-    await server.closeAuthority();
+    await new Promise(resolve=>server.close(resolve));
   }else{
     server.listen(port,host,()=>console.log('Astral API listening on '+host+':'+port));
     for(const signal of ['SIGTERM','SIGINT'])process.once(signal,()=>{server.beginShutdown();server.close();server.closeIdleConnections();});

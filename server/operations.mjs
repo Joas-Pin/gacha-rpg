@@ -53,7 +53,7 @@ export function consumeLimit(db,scope,subject,limit,now=Date.now()){
  });
 }
 export function createMetrics({log=false}={}){
- const counts=new Map();let duration=0,total=0,rpc=0,rpcFailed=0,rpcSeconds=0;
+ const counts=new Map();let duration=0,total=0,rpc=0,rpcFailed=0,rpcSeconds=0,parallelActive=0,parallelTotal=0;
  function route(url){
   const path=String(url||'').split('?')[0];
   if(path.startsWith('/v1/jobs/'))return '/v1/jobs/:id';
@@ -69,12 +69,15 @@ export function createMetrics({log=false}={}){
    counts.set(labels,(counts.get(labels)||0)+1);total++;duration+=seconds;
    if(log)console.log(JSON.stringify({event:'http',request_id:id,method,route:path,status,duration_ms:Math.round(seconds*1000)}));
   },
+  parallel(delta){parallelActive+=delta;if(delta>0)parallelTotal++;},
   engine(seconds,failed){rpc++;rpcSeconds+=seconds;if(failed)rpcFailed++;},
   render(queues){
    return ['# TYPE astral_http_requests_total counter',...Array.from(counts,([labels,n])=>'astral_http_requests_total{'+labels+'} '+n),
     '# TYPE astral_http_duration_seconds summary','astral_http_duration_seconds_sum '+duration,'astral_http_duration_seconds_count '+total,
     '# TYPE astral_engine_calls_total counter','astral_engine_calls_total '+rpc,'astral_engine_failures_total '+rpcFailed,'astral_engine_duration_seconds_sum '+rpcSeconds,
     '# TYPE astral_queue_depth gauge',...Object.entries(queues).map(([name,q])=>'astral_queue_depth{queue="'+name+'"} '+q.size),
+    '# TYPE astral_parallel_battles_active gauge','astral_parallel_battles_active '+parallelActive,
+    '# TYPE astral_parallel_battles_total counter','astral_parallel_battles_total '+parallelTotal,
     '# TYPE astral_process_rss_bytes gauge','astral_process_rss_bytes '+process.memoryUsage().rss].join('\n')+'\n';
   }
  };

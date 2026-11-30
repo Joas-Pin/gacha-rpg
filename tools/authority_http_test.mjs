@@ -101,4 +101,11 @@ if(mode==='prepare'){
  for(const player of [a,b,c])ratings.push(success(await request('/v1/social',{token:player.token})).social.arena.rating);
  assert.equal(ratings.reduce((sum,x)=>sum+x,0),3000);
  console.log('Case-insensitive nickname, guild transactions and cross-player arena rating conservation verified');
+}else if(mode==='replicas'){
+ for(let i=0;i<30&&replicas.size<2;i++){
+  try{success(await request('/health'));}catch{}
+  await sleep(500);
+ }
+ assert.equal(replicas.size,2,'recreated replica did not rejoin gateway');
+ console.log('Both API replicas recovered without restarting gateway');
 }else throw Error('usage: authority_http_test.mjs prepare|finish|social FILE [PLAYER_UUID]');

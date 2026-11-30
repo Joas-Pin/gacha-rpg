@@ -1,0 +1,33 @@
+groups:
+  - name: astral-authority
+    rules:
+      - alert: AuthorityPostgresUnavailable
+        expr: astral_authority_postgres_up == 0 or up{job="authority-state"} == 0
+        for: 30s
+        labels:
+          severity: critical
+      - alert: AuthorityRedisUnavailable
+        expr: astral_authority_redis_up == 0
+        for: 30s
+        labels:
+          severity: critical
+      - alert: AuthorityCommandBacklog
+        expr: astral_authority_oldest_pending_seconds > 60
+        for: 1m
+        labels:
+          severity: warning
+      - alert: AuthorityExpiredLeases
+        expr: astral_authority_expired_leases > 0
+        for: 1m
+        labels:
+          severity: warning
+      - alert: AuthorityOutboxBacklog
+        expr: astral_authority_outbox_pending > 50
+        for: 2m
+        labels:
+          severity: warning
+      - alert: AuthorityNoWorker
+        expr: absent(up{job="authority-workers"} == 1)
+        for: 1m
+        labels:
+          severity: critical
