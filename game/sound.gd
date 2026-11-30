@@ -7,6 +7,8 @@ var effects_enabled: bool = true
 var unlocked: bool = false
 var desired: String = "menu"
 var playing_theme: String = ""
+const MUSIC_CACHE_LIMIT = 2
+const EFFECT_CACHE_LIMIT = 16
 var cache: Dictionary = {}
 var music_level: float = 0.5
 var effects_level: float = 0.7
@@ -31,14 +33,28 @@ func select_music(key: String) -> void:
 
 func _load_audio(key: String) -> AudioStreamWAV:
 	if cache.has(key):
-		return cache[key] as AudioStreamWAV
+		var cached := cache[key] as AudioStreamWAV
+		# Refresh insertion order so frequently used sounds stay resident.
+		cache.erase(key)
+		cache[key] = cached
+		return cached
 	var path: String = "res://assets/audio/%s.wav" % key
 	if not ResourceLoader.exists(path):
 		return null
 	var stream := load(path) as AudioStreamWAV
 	if stream != null:
 		cache[key] = stream
+		_trim_cache(key.begins_with("music_"))
 	return stream
+
+func _trim_cache(is_music: bool) -> void:
+	var limit: int = MUSIC_CACHE_LIMIT if is_music else EFFECT_CACHE_LIMIT
+	var matching: Array[String] = []
+	for key in cache.keys():
+		if str(key).begins_with("music_") == is_music:
+			matching.append(str(key))
+	while matching.size() > limit:
+		cache.erase(matching.pop_front())
 
 func _sync() -> void:
 	if music == null or not unlocked or not music_enabled:

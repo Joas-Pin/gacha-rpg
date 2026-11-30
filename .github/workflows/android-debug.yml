@@ -101,11 +101,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 tools/test_import_heroes_v019.py
-          if [ "${GITHUB_REF}" = "refs/heads/main" ]; then
-            python3 tools/import_heroes_v019.py --required
-          else
-            python3 tools/import_heroes_v019.py
-          fi
+          python3 tools/import_heroes_v019.py --required
           if [ -f astral_heroes_v019.zip ]; then
             echo "ASTRAL_HERO_EXPANSION=1" >> "$GITHUB_ENV"
             echo "Expansion art verified: 4 assets" >> "$GITHUB_STEP_SUMMARY"
@@ -117,11 +113,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 tools/test_import_visual_v020.py
-          if [ "${GITHUB_REF}" = "refs/heads/main" ]; then
-            python3 tools/import_visual_v020.py --required
-          else
-            python3 tools/import_visual_v020.py
-          fi
+          python3 tools/import_visual_v020.py --required
           if [ -f astral_visual_v020.zip ]; then
             echo "ASTRAL_VISUAL_ART=1" >> "$GITHUB_ENV"
             echo "Visual overhaul: 9 verified assets" >> "$GITHUB_STEP_SUMMARY"
@@ -133,11 +125,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 tools/test_import_premium_v022.py
-          if [ "${GITHUB_REF}" = "refs/heads/main" ]; then
-            python3 tools/import_premium_v022.py --required
-          else
-            python3 tools/import_premium_v022.py
-          fi
+          python3 tools/import_premium_v022.py --required
           if [ -f astral_premium_v022.zip ]; then
             echo "ASTRAL_PREMIUM_ART=1" >> "$GITHUB_ENV"
           else
@@ -176,6 +164,10 @@ jobs:
           "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify build/android/astral-debug.apk
           "$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging build/android/astral-debug.apk | tee /tmp/apk-badging.txt
           grep -q "application-icon-" /tmp/apk-badging.txt
+          grep -q "versionCode='24'" /tmp/apk-badging.txt
+          grep -q "versionName='0.0.24'" /tmp/apk-badging.txt
+          grep -q "package: name='tech.manjo.astral'" /tmp/apk-badging.txt
+          python3 tools/release_manifest.py build/android android-debug
       - name: Re-sign explicitly requested beta APK
         if: github.event_name == 'workflow_dispatch' && inputs.persistent_beta && github.ref == 'refs/heads/main'
         shell: bash
@@ -187,6 +179,7 @@ jobs:
           signer="$ANDROID_HOME/build-tools/34.0.0/apksigner"
           "$signer" sign --ks "$RUNNER_TEMP/astral-beta.keystore" --ks-key-alias "$BETA_KEY_ALIAS" --ks-pass env:BETA_KEYSTORE_PASSWORD --key-pass env:BETA_KEYSTORE_PASSWORD --out build/android/astral-beta.apk build/android/astral-debug.apk
           "$signer" verify --print-certs build/android/astral-beta.apk
+          python3 tools/release_manifest.py build/android android-beta
       - name: Reject beta signing outside main
         if: github.event_name == 'workflow_dispatch' && inputs.persistent_beta && github.ref != 'refs/heads/main'
         run: exit 1
@@ -197,13 +190,17 @@ jobs:
         if: github.event_name == 'workflow_dispatch' && inputs.persistent_beta && github.ref == 'refs/heads/main'
         with:
           name: astral-android-beta-signed
-          path: build/android/astral-beta.apk
+          path: |
+            build/android/astral-beta.apk
+            build/android/manifest-android-beta.json
           if-no-files-found: error
           retention-days: 7
       - uses: actions/upload-artifact@v4
         if: github.event_name != 'workflow_dispatch' || !inputs.persistent_beta
         with:
           name: astral-android-debug
-          path: build/android/astral-debug.apk
+          path: |
+            build/android/astral-debug.apk
+            build/android/manifest-android-debug.json
           if-no-files-found: error
           retention-days: 7

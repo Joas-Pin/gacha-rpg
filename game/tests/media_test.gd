@@ -99,6 +99,17 @@ func _run() -> void:
 			var rect: Rect2 = data[1]
 			check(joint.joint.texture.get_size() == rect.size,"Cropped moving texture")
 			joint.queue_free()
+	Art.thumbnails.clear()
+	for row in Roster.HEROES:
+		var thumb: Texture2D = Art.thumbnail(str(row[0]))
+		check(thumb != null,"Thumbnail " + str(row[0]))
+		if thumb != null and DisplayServer.get_name() != "headless":
+			check(maxi(thumb.get_width(),thumb.get_height()) <= Art.THUMB_SIZE,"Thumbnail dimensions")
+	var first_id: String = str(Roster.HEROES[0][0])
+	var first_thumb: Texture2D = Art.thumbnails[first_id]
+	check(Art.thumbnail(first_id) == first_thumb and Art.thumbnails.keys().back() == first_id,"Thumbnail reuse and recency")
+	check(Art.thumbnails.size() <= Art.THUMB_LIMIT,"Thumbnail cache bound")
+	Art.thumbnails.clear()
 	var s = Sound.new()
 	root.add_child(s)
 	await process_frame
@@ -111,6 +122,19 @@ func _run() -> void:
 	for hero in Roster.HEROES:
 		var cue: AudioStreamWAV = s._load_audio("sfx_ultimate_" + str(hero[0]))
 		check(cue != null and cue.get_length() > 0.2,"Individual ultimate cue " + str(hero[0]))
+	var music_keys: Array[String] = []
+	var effect_keys: Array[String] = []
+	for key in s.cache.keys():
+		if str(key).begins_with("music_"):
+			music_keys.append(str(key))
+		else:
+			effect_keys.append(str(key))
+	check(music_keys.size() == Sound.MUSIC_CACHE_LIMIT and not s.cache.has("music_menu"),"Music cache eviction")
+	check(effect_keys.size() == Sound.EFFECT_CACHE_LIMIT and not s.cache.has("sfx_click"),"Effect cache eviction")
+	var recent: AudioStreamWAV = s._load_audio("music_chronicle")
+	check(s._load_audio("music_chronicle") == recent,"Music cache reuse")
+	s._load_audio("music_menu")
+	check(s.cache.has("music_chronicle") and not s.cache.has("music_endgame"),"Music LRU recency")
 	s.select_music("battle")
 	s.unlock()
 	check(s.playing_theme == "battle", "Battle music selected")

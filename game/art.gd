@@ -58,7 +58,10 @@ static func challenge_background(mode: String, stage: int) -> Texture2D:
 
 static func thumbnail(id: String) -> Texture2D:
 	if thumbnails.has(id):
-		return thumbnails[id]
+		var cached := thumbnails[id] as Texture2D
+		thumbnails.erase(id)
+		thumbnails[id] = cached
+		return cached
 	var source: Texture2D = texture(id)
 	var result: Texture2D = source
 	# Dummy renderer cannot reliably read back texture pixels.
@@ -69,8 +72,11 @@ static func thumbnail(id: String) -> Texture2D:
 				image.decompress()
 			if not image.is_compressed():
 				var factor: float = minf(1.0,float(THUMB_SIZE)/maxi(image.get_width(),image.get_height()))
-				image.resize(maxi(1,roundi(image.get_width()*factor)),maxi(1,roundi(image.get_height()*factor)),Image.INTERPOLATE_LANCZOS)
-				result = ImageTexture.create_from_image(image)
+				if factor < 1.0:
+					image.resize(maxi(1,roundi(image.get_width()*factor)),maxi(1,roundi(image.get_height()*factor)),Image.INTERPOLATE_LANCZOS)
+					result = ImageTexture.create_from_image(image)
+	if result == null:
+		return null
 	if thumbnails.size() >= THUMB_LIMIT:
 		thumbnails.erase(thumbnails.keys()[0])
 	thumbnails[id] = result
