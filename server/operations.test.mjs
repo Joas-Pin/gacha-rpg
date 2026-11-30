@@ -140,3 +140,16 @@ test('schema 4 migration, concurrent idempotency, moderation, backup and isolate
   assert.equal((await view('a')).blocks.length,0);
  }finally{if(server)await stop();await rm(dir,{recursive:true,force:true});}
 });
+
+test('API SLI includes admission and aborted requests but excludes probes and OPTIONS',()=>{
+ const m=createMetrics();
+ for(const [url,method,status] of [['/v1/profile','GET',200],['/v1/action','POST',409],['/v1/jobs/secret','GET',429],['/v1/action','POST',503],['/v1/profile','GET',499],['/health','GET',503],['/v1/profile','OPTIONS',204]])m.observe({url,method},status,performance.now()-100,'test');
+ const wire=m.render({authority:{size:0}},{repository:{pool:{total:4,idle:1,waiting:0,max:4,discarded:2},circuits:{postgres:{state:0,rejected:0,opened:0},redis:{state:2,rejected:4,opened:1}}},trace:{queued:3,dropped:0,exported:4,failed:0}});
+ assert.ok(wire.includes('astral_api_sli_requests_total{outcome="good"} 2'));
+ assert.ok(wire.includes('astral_api_sli_requests_total{outcome="bad"} 3'));
+ assert.ok(wire.includes('astral_api_request_duration_seconds_bucket{le="+Inf"} 5'));
+ assert.ok(wire.includes('astral_api_aborted_total 1'));
+ assert.ok(wire.includes('astral_pg_pool_connections{state="idle"} 1'));
+ assert.ok(wire.includes('astral_dependency_circuit_state{dependency="redis"} 2'));
+ assert.ok(!wire.includes('secret'));
+});
