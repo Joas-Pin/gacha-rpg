@@ -429,15 +429,13 @@ func _home() -> void:
 	menu.alignment = BoxContainer.ALIGNMENT_CENTER
 	var eyebrow := _label(menu,"SUA JORNADA",12)
 	eyebrow.modulate = PremiumUI.GOLD
-	var heading := _label(menu,"O céu aguarda sua aliança.",24)
+	var goal: Dictionary = Journey.next_goal(profile)
+	var heading := _label(menu,str(goal["text"]),19)
 	heading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_label(menu,"JORNADA  •  %d/12 fases" % profile.cleared,15)
 	_thin_bar(_progress(menu,profile.cleared,12),Color("#F4C66B"),7)
 	_label(menu,"CONSTELAÇÃO  •  %d/%d heróis" % [profile.heroes.size(),Roster.HEROES.size()],15)
 	_thin_bar(_progress(menu,profile.heroes.size(),Roster.HEROES.size()),Color("#B39AF3"),7)
-	var goal: Dictionary = Journey.next_goal(profile)
-	var goal_text := _label(menu,str(goal["text"]),14)
-	goal_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var primary := _button(menu,"Continuar jornada  •  Fase %02d" % profile.stage,_campaign)
 	primary.icon = PremiumUI.icon("campaign")
 	primary.custom_minimum_size.y = 48

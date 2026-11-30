@@ -9,6 +9,7 @@ import time
 import uuid
 from pathlib import Path
 import psycopg
+from beta_privacy import export,deletion_plan,delete_pristine
 
 def now():return int(time.time()*1000)
 def audit(conn,action,subject):
@@ -27,6 +28,10 @@ def main():
     sub.add_parser("feedback")
     sub.add_parser("privacy")
     sub.add_parser("audit")
+    sub.add_parser("dashboard")
+    for action in ("export-privacy","plan-deletion","delete-pristine"):
+        cmd=sub.add_parser(action);cmd.add_argument("id")
+        if action=="delete-pristine":cmd.add_argument("--confirm",required=True)
     resolve=sub.add_parser("resolve-privacy");resolve.add_argument("id");resolve.add_argument("status",choices=["resolved","declined"])
     args=p.parse_args()
     result=None
@@ -72,6 +77,27 @@ def main():
             result=conn.execute("SELECT category,rating,count(*) FROM astral_beta.feedback GROUP BY category,rating ORDER BY category,rating").fetchall()
         elif args.cmd=="privacy":
             result=conn.execute("SELECT id,player_id,kind,created FROM astral_beta.privacy_requests WHERE status='pending' ORDER BY created LIMIT 100").fetchall()
+        elif args.cmd=="dashboard":
+            # Aggregates only; no usernames, player IDs or invite codes.
+            result={
+                "policy":list(conn.execute("SELECT maintenance,min_build,social,arena,live,feedback FROM astral_beta.policy").fetchone()),
+                "members":dict(conn.execute("SELECT status,count(*) FROM astral_beta.members GROUP BY status").fetchall()),
+                "invites_available":conn.execute("SELECT count(*) FROM astral_beta.invites WHERE used_by IS NULL AND revoked=0 AND expires>%s",(now(),)).fetchone()[0],
+                "feedback":conn.execute("SELECT category,rating,count(*) FROM astral_beta.feedback GROUP BY category,rating ORDER BY category,rating").fetchall(),
+                "privacy":conn.execute("SELECT kind,status,count(*) FROM astral_beta.privacy_requests GROUP BY kind,status ORDER BY kind,status").fetchall(),
+                "commands":dict(conn.execute("SELECT c.status,count(*) FROM astral_authority.commands c JOIN astral_beta.members m ON m.player_id=c.player_id GROUP BY c.status").fetchall())
+            }
+        elif args.cmd=="export-privacy":
+            result=export(conn,args.id)
+            audit(conn,"privacy_export_prepared",args.id)
+        elif args.cmd=="plan-deletion":
+            _,blockers=deletion_plan(conn,args.id)
+            result={"eligible_pristine":not blockers,"blockers":blockers,"requires_suspension":True}
+        elif args.cmd=="delete-pristine":
+            if args.confirm!=args.id:raise ValueError("confirmation_mismatch")
+            deletion_id=delete_pristine(conn,args.id)
+            audit(conn,"pristine_account_deleted",deletion_id)
+            result={"ok":True,"deletion_id":deletion_id,"scope":"active_postgres_only"}
         elif args.cmd=="audit":
             result=conn.execute("SELECT action,subject,created FROM astral_beta.audit ORDER BY created DESC LIMIT 100").fetchall()
         elif args.cmd=="resolve-privacy":

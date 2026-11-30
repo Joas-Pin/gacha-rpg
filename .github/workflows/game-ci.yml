@@ -118,6 +118,11 @@ jobs:
           if grep -E 'SCRIPT ERROR|Parse Error|ERROR:' /tmp/balance.log; then exit 1; fi
           python3 tools/summarize_balance.py build/balance/matrix.csv | tee build/balance/summary.md >> "$GITHUB_STEP_SUMMARY"
         shell: bash
+      - name: Starter journey qualification
+        run: |
+          set -euo pipefail
+          timeout --kill-after=10s 90s godot --headless --path game --script res://tests/starter_audit.gd -- "$PWD/build/balance/starter.json" 2>&1 | tee /tmp/starter-audit.log
+          if grep -E 'SCRIPT ERROR|Parse Error|ERROR:' /tmp/starter-audit.log; then exit 1; fi
       - name: Exhaustive roster combination audit
         timeout-minutes: 6
         shell: bash
