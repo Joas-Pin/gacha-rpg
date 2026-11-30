@@ -70,7 +70,7 @@ func _initialize() -> void:
 		_:
 			_reply({"ok":false,"error":"unknown_action"})
 			return
-	if not p.save(path + ".tmp") or DirAccess.rename_absolute(path + ".tmp", path) != OK:
+	if not p.save(path):
 		_reply({"ok":false,"error":"save_failed"})
 		return
 	_reply({"ok":true,"profile":_snapshot(p),"result":result})

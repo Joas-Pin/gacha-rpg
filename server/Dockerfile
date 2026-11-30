@@ -1,0 +1,13 @@
+FROM node:22-bookworm-slim
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl unzip libgl1 libx11-6 libxcursor1 libxinerama1 libxrandr2 libxi6 libasound2 libpulse0 libfontconfig1 && rm -rf /var/lib/apt/lists/*
+RUN curl -fsSL --retry 3 https://github.com/godotengine/godot-builds/releases/download/4.4.1-stable/Godot_v4.4.1-stable_linux.x86_64.zip -o /tmp/godot.zip && unzip -q /tmp/godot.zip -d /tmp && install -m 755 /tmp/Godot_v4.4.1-stable_linux.x86_64 /usr/local/bin/godot && rm /tmp/godot.zip /tmp/Godot_v4.4.1-stable_linux.x86_64
+WORKDIR /app
+COPY server/ server/
+COPY game/profile.gd game/battle.gd game/roster.gd game/progression.gd game/endgame.gd game/
+COPY game/server/engine_rpc.gd game/server/
+RUN printf 'config_version=5\n[application]\nconfig/name="Astral server"\n[rendering]\nrenderer/rendering_method="gl_compatibility"\n' > game/project.godot && mkdir -p /data && chown node:node /data && godot --version
+USER node
+ENV HOST=0.0.0.0 PORT=8787 DATA_DIR=/data
+EXPOSE 8787
+HEALTHCHECK --interval=30s --timeout=5s CMD node -e "fetch('http://127.0.0.1:8787/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"
+CMD ["node","server/server.mjs"]

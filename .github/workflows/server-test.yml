@@ -1,4 +1,4 @@
-name: Backend prototype CI
+name: Live Service CI
 on:
   push:
     branches: [main]
@@ -110,3 +110,15 @@ jobs:
           godot --headless --path game --editor --import
       - name: Exercise real HTTP API and Godot rules
         run: node --test server/server.test.mjs
+      - name: Build and smoke test local service container
+        run: |
+          set -euo pipefail
+          docker build -f server/Dockerfile -t astral-dev .
+          docker run -d --name astral-ci -p 127.0.0.1:18787:8787 astral-dev
+          trap 'docker logs astral-ci; docker rm -f astral-ci' EXIT
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:18787/health; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:18787/health
+          curl -fsS -X POST http://127.0.0.1:18787/v1/session | node -e 'let s="";process.stdin.on("data",x=>s+=x);process.stdin.on("end",()=>{if(JSON.parse(s).revision!==0)process.exit(1)})'
