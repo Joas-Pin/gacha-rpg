@@ -2,6 +2,10 @@ extends Node
 # Opt-in lab transport. Never reads or writes the offline Profile.
 var endpoint: String = ""
 var token: String = ""
+var refresh_token: String = ""
+var username: String = ""
+var player_id: String = ""
+var expires_at: int = 0
 var revision: int = -1
 var snapshot: Dictionary = {}
 var pending_key: String = ""
@@ -22,6 +26,10 @@ func _ready() -> void:
 
 func clear_session() -> void:
 	token = ""
+	refresh_token = ""
+	username = ""
+	player_id = ""
+	expires_at = 0
 	revision = -1
 	snapshot.clear()
 	pending_key = ""
@@ -52,6 +60,13 @@ func send(path: String, method: int = HTTPClient.METHOD_GET, body: Dictionary = 
 	if data.get("ok",false) and data.has("profile") and data.has("revision"):
 		if not data["profile"] is Dictionary:
 			return {"ok":false,"error":"invalid_profile","uncertain":true}
+		var incoming_player: String = str(data.get("player_id",""))
+		if not incoming_player.is_empty() and incoming_player != player_id:
+			revision = -1
+			snapshot.clear()
+			pending_key = ""
+			pending_body.clear()
+			player_id = incoming_player
 		var incoming: int = int(data["revision"])
 		if incoming >= revision:
 			revision = incoming
@@ -62,15 +77,23 @@ func create_session() -> Dictionary:
 	clear_session()
 	var data: Dictionary = await send("/v1/session",HTTPClient.METHOD_POST)
 	if data.get("ok",false):
-		token = str(data.get("token",""))
+		_adopt_tokens(data)
 	return data
 
 func refresh() -> Dictionary:
+	if not refresh_token.is_empty() and Time.get_unix_time_from_system()*1000.0 >= expires_at - 10000:
+		var renewed: Dictionary = await renew()
+		if not renewed.get("ok",false):
+			return renewed
 	return await send("/v1/profile")
 
 func summon() -> Dictionary:
 	if token.is_empty() or revision < 0:
 		return {"ok":false,"error":"session_required"}
+	if not refresh_token.is_empty() and Time.get_unix_time_from_system()*1000.0 >= expires_at - 10000:
+		var renewed: Dictionary = await renew()
+		if not renewed.get("ok",false):
+			return renewed
 	if pending_key.is_empty():
 		pending_key = Crypto.new().generate_random_bytes(24).hex_encode()
 		pending_body = {"op":"summon","revision":revision}
@@ -78,4 +101,39 @@ func summon() -> Dictionary:
 	if not data.get("uncertain",false):
 		pending_key = ""
 		pending_body.clear()
+	return data
+
+func _adopt_tokens(data: Dictionary) -> void:
+	token = str(data.get("token",""))
+	refresh_token = str(data.get("refresh_token",""))
+	expires_at = int(data.get("expires_at",0))
+	if data.has("username"):
+		username = str(data["username"])
+	if data.has("player_id"):
+		player_id = str(data["player_id"])
+
+func account(kind: String, name: String, password: String, code: String = "") -> Dictionary:
+	if kind not in ["register","link","login","recover","recovery-code"]:
+		return {"ok":false,"error":"invalid_action"}
+	var data: Dictionary = await send("/v1/account/" + kind,HTTPClient.METHOD_POST,{"username":name,"password":password,"recovery_code":code})
+	if data.get("ok",false) and kind != "recovery-code":
+		_adopt_tokens(data)
+	return data
+
+func renew() -> Dictionary:
+	if refresh_token.is_empty():
+		return {"ok":false,"error":"session_required"}
+	var data: Dictionary = await send("/v1/session/refresh",HTTPClient.METHOD_POST,{"refresh_token":refresh_token})
+	if data.get("ok",false):
+		_adopt_tokens(data)
+	elif data.get("uncertain",false) or data.get("error","") == "unauthorized":
+		# A lost rotation response may already have consumed the refresh token.
+		refresh_token = ""
+		data["error"] = "login_required_after_refresh"
+	return data
+
+func sign_out() -> Dictionary:
+	var data: Dictionary = await send("/v1/logout",HTTPClient.METHOD_POST)
+	if data.get("ok",false):
+		clear_session()
 	return data

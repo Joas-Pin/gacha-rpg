@@ -55,3 +55,6 @@ Local performance screen with 60/30 FPS caps, reduced idle update cadence and no
 
 ## v0.0.26 Live Service Foundation
 Optional local development API with SQLite transactional profile/revision/receipt, hashed expiring anonymous sessions, revision conflicts and replay-safe successful actions, read-only catalog and isolated Godot lab. No offline save upload, automatic merge, production deployment, paid features or analytics. Existing prototype file-based tokens are not migrated. Local Docker and real HTTP CI planned; device networking, physical beta validation and signing remain pending. Version 0.0.26/code 26.
+
+## v0.0.27 Cloud Identity & Account Management
+SQLite v1-to-v2 migration; username/password registration, guest linking, login, one-use recovery code, hashed access/refresh token rotation and family revocation. Scrypt chosen over Argon2id for dependency-free Node 22; credentials in RAM only. Remote profiles preserved, offline mode unchanged, no email recovery or public deployment. CI covers migration and identity lifecycle; physical device testing and signing still pending.

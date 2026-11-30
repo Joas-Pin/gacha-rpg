@@ -13,7 +13,17 @@ export function openStore(path) {
       CREATE TABLE receipts(player_id TEXT NOT NULL REFERENCES players(id), key TEXT NOT NULL, fingerprint TEXT NOT NULL, response TEXT NOT NULL, PRIMARY KEY(player_id,key));
       PRAGMA user_version=1;
       COMMIT;`);
-  } else if (version !== 1) { db.close(); throw new Error('unsupported_schema'); }
+  } else if (version !== 1 && version !== 2) { db.close(); throw new Error('unsupported_schema'); }
+  if (version < 2) {
+    transaction(db,()=>{
+      db.exec(`ALTER TABLE sessions ADD COLUMN family TEXT;
+        CREATE TABLE accounts(player_id TEXT PRIMARY KEY REFERENCES players(id), username TEXT NOT NULL UNIQUE, password_hash TEXT NOT NULL, recovery_hash TEXT NOT NULL);
+        CREATE TABLE refresh_tokens(token_hash TEXT PRIMARY KEY, player_id TEXT NOT NULL REFERENCES players(id), family TEXT NOT NULL, expires INTEGER NOT NULL, used INTEGER NOT NULL DEFAULT 0);
+        CREATE INDEX refresh_family ON refresh_tokens(family);
+        CREATE INDEX session_family ON sessions(family);
+        PRAGMA user_version=2;`);
+    });
+  }
   return db;
 }
 export function transaction(db, fn) {
