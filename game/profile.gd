@@ -152,8 +152,8 @@ func save(path: String = SAVE_PATH) -> bool:
 	if FileAccess.file_exists(path) and verifier._load_one(path):
 		if DirAccess.copy_absolute(absolute,previous) != OK:
 			return false
-	elif not FileAccess.file_exists(backup):
-		# First generation also gets a recovery copy.
+	elif not verifier._load_one(backup):
+		# First generation or an invalid recovery copy gets a valid backup.
 		if DirAccess.copy_absolute(temporary,previous) != OK:
 			return false
 	# Godot rename replaces an existing target; if it fails, backup remains.
