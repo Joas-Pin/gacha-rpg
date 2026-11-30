@@ -3,7 +3,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates
 RUN curl -fsSL --retry 3 https://github.com/godotengine/godot-builds/releases/download/4.4.1-stable/Godot_v4.4.1-stable_linux.x86_64.zip -o /tmp/godot.zip && unzip -q /tmp/godot.zip -d /tmp && install -m 755 /tmp/Godot_v4.4.1-stable_linux.x86_64 /usr/local/bin/godot && rm /tmp/godot.zip /tmp/Godot_v4.4.1-stable_linux.x86_64
 WORKDIR /app
 COPY server/ server/
-COPY game/profile.gd game/battle.gd game/roster.gd game/progression.gd game/endgame.gd game/
+COPY game/profile.gd game/battle.gd game/roster.gd game/progression.gd game/endgame.gd game/combat_replay.gd game/
 COPY game/server/engine_rpc.gd game/server/
 RUN printf 'config_version=5\n[application]\nconfig/name="Astral server"\n[rendering]\nrenderer/rendering_method="gl_compatibility"\n' > game/project.godot && mkdir -p /data && chown node:node /data && godot --version
 # Normalize copied source modes independently of the host checkout umask.

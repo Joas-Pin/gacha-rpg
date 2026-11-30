@@ -61,3 +61,6 @@ SQLite v1-to-v2 migration; username/password registration, guest linking, login,
 
 ## v0.0.28 Online Gameplay & Cloud Progression
 Explicit startup mode selection, isolated online tabs for campaign, collection/upgrades/relics, single summons, formation, missions and history. Server battle includes affinity/relics and records; textual result rather than animated replay. New authoritative daily/achievement/equip operations; schema v2 retained. 80 captures planned including seven gateway/cloud fixtures, not network measurements. No new art, no public deployment, no offline rule changes; device tests and signing still pending.
+
+## v0.0.29 Online Combat Replay & Premium Experience
+Server records versioned combat snapshots per turn; client reuses existing arena and effects without stepping simulation or rewarding locally. Ten pulls atomic, premium reveal, tower/boss and full server-resolved survival run with carry HP. Schema v2 unchanged. 83 visual captures planned; tests and physical device QA pending. No new art or monetization.

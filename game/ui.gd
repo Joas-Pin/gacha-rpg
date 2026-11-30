@@ -1,6 +1,7 @@
 extends Control
 
 const Battle = preload("res://battle.gd")
+const Replay = preload("res://combat_replay.gd")
 const Roster = preload("res://roster.gd")
 const Profile = preload("res://profile.gd")
 const Progression = preload("res://progression.gd")
@@ -61,6 +62,10 @@ var cloud_result: Dictionary = {}
 var cloud_hero: int = 0
 var cloud_picks: Array[OptionButton] = []
 var cloud_stage: OptionButton
+var replay_online: bool = false
+var replay_waves: Array = []
+var replay_wave: int = 0
+var replay_frame: int = 0
 var backdrop: TextureRect
 var scrim: ColorRect
 var nav_buttons: Dictionary = {}
@@ -340,16 +345,18 @@ func _screen(name: String, heading: String) -> void:
 	_wallet()
 
 func _wallet() -> void:
-	if page in ["gateway","live","account","cloud"]:
+	if page in ["gateway","live","account","cloud"] or (page == "battle" and replay_online):
 		var remote: Dictionary = live.snapshot
-		gold_label.text = "Ouro online %d" % int(remote.get("gold",0)) if page == "cloud" else "Perfil separado"
-		crystal_label.text = "Cristais %d" % int(remote.get("gems",0)) if page == "cloud" else ""
+		gold_label.text = "Ouro online %d" % int(remote.get("gold",0)) if page == "cloud" or replay_online else "Perfil separado"
+		crystal_label.text = "Cristais %d" % int(remote.get("gems",0)) if page == "cloud" or replay_online else ""
 		return
 	wallet.text = "Ouro %d  |  Cristais %d" % [profile.gold, profile.gems]
 	gold_label.text = "Ouro %d" % profile.gold
 	crystal_label.text = "Cristais %d" % profile.gems
 
 func _persist() -> void:
+	if replay_online:
+		return
 	if not profile.save(save_path):
 		note.text += " | Falha ao salvar neste dispositivo."
 	_wallet()
@@ -376,6 +383,7 @@ func _feature(parent: Container, id: String, tint: Color, minimum_height: int, s
 	return image
 
 func _home() -> void:
+	replay_online = false
 	mode = "campaign"
 	_screen("home", "Crônicas")
 	var line := HBoxContainer.new()
@@ -933,6 +941,7 @@ func _start() -> void:
 	_launch(ids)
 
 func _launch(ids: Array[int]) -> void:
+	replay_online = false
 	var index: int = selected_stage if mode == "campaign" else challenge_index
 	if not profile.can_challenge(mode,index):
 		return
@@ -952,7 +961,10 @@ func _launch(ids: Array[int]) -> void:
 	battle_stage = Endgame.stage_for(mode,index)
 	if not battle.reset(ids, levels, battle_stage, gear, ranks, randi(),relics,Endgame.modifiers(mode,index),survival_carry,bonds):
 		return
-	_screen("battle", Endgame.title(mode,index))
+	_render_battle(index)
+
+func _render_battle(index: int) -> void:
+	_screen("battle", ("ONLINE • " if replay_online else "") + Endgame.title(mode,index))
 	labels.clear()
 	bars.clear()
 	portraits.clear()
@@ -1108,6 +1120,9 @@ func _launch(ids: Array[int]) -> void:
 	timer.start()
 
 func _tick() -> void:
+	if replay_online:
+		_replay_tick()
+		return
 	if not running or not battle.step():
 		return
 	_refresh()
@@ -1163,7 +1178,7 @@ func _refresh() -> void:
 	if battle.round_number != last_visual_round:
 		last_visual_round = battle.round_number
 		note.text = "Rodada %d • Nova sequência de turnos" % last_visual_round
-	title_label.text = "ASTRAL | " + (battle.outcome if active < 0 else "%s • Rodada %d" % [Endgame.title(mode,battle_stage if mode == "campaign" else challenge_index),battle.round_number])
+	title_label.text = ("ONLINE | " if replay_online else "ASTRAL | ") + (battle.outcome if active < 0 else "%s • Rodada %d" % [Endgame.title(mode,battle_stage if mode == "campaign" else challenge_index),battle.round_number])
 	for i in range(labels.size()):
 		var u: Dictionary = battle.units[i]
 		var hp: int = int(u["hp"])
@@ -1713,6 +1728,7 @@ func _gateway() -> void:
 	_button(panel,"Sessão de convidado / chave",_live_page)
 
 func _enter_cloud() -> void:
+	replay_online = false
 	if live_busy:
 		return
 	if live.token.is_empty():
@@ -1734,12 +1750,13 @@ func _enter_cloud() -> void:
 	_cloud_page("campaign")
 
 func _cloud_page(tab: String = "campaign") -> void:
+	replay_online = false
 	cloud_tab = tab
-	_screen("cloud","ONLINE • " + {"campaign":"Campanha","heroes":"Heróis","summon":"Invocação","team":"Formação","missions":"Missões","history":"Histórico"}.get(tab,"Jornada"))
+	_screen("cloud","ONLINE • " + {"campaign":"Campanha","heroes":"Heróis","summon":"Invocação","team":"Formação","missions":"Missões","history":"Histórico","endgame":"Desafios"}.get(tab,"Jornada"))
 	var remote: Dictionary = live.snapshot
 	var menu := HBoxContainer.new()
 	body.add_child(menu)
-	for pair in [["campaign","Campanha"],["heroes","Heróis"],["summon","Invocar"],["team","Formação"],["missions","Missões"],["history","Histórico"]]:
+	for pair in [["campaign","Campanha"],["heroes","Heróis"],["summon","Invocar"],["team","Formação"],["missions","Missões"],["history","Histórico"],["endgame","Desafios"]]:
 		var b := _button(menu,pair[1],_cloud_page.bind(pair[0]))
 		if tab == pair[0]:
 			_accent(b,PremiumUI.GOLD)
@@ -1772,9 +1789,11 @@ func _cloud_page(tab: String = "campaign") -> void:
 				cloud_stage.set_item_disabled(i-1,i>stage)
 			cloud_stage.select(stage-1)
 			_button(panel,"Batalhar no servidor",_cloud_battle).disabled = _cloud_blocked()
-			_label(panel,"O servidor resolve o combate e confirma a recompensa. O relatório abaixo é o resultado real, não uma simulação local.",14).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			_label(panel,"O servidor confirma o combate e a recompensa antes de reproduzir os eventos.",14).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			if cloud_result.has("history"):
 				_label(panel,str(cloud_result.get("outcome","")) + " | " + str(cloud_result.get("reward","")),22)
+				if Replay.valid_bundle(cloud_result.get("waves")):
+					_button(panel,"Rever combate",_start_cloud_replay)
 				var log := _label(panel,"\n".join(PackedStringArray(cloud_result["history"])),14)
 				log.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		"heroes":
@@ -1811,6 +1830,9 @@ func _cloud_page(tab: String = "campaign") -> void:
 			_feature(panel,"astra",PremiumUI.GOLD,100,true)
 			_label(panel,"SSR 5%% • SR 25%% • R 70%% • garantia SSR em até 30 invocações | Pity %d/30" % int(remote.get("pity",0)),14).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			_button(panel,"Invocar 1 vez",_cloud_action.bind({"op":"summon"})).disabled = _cloud_blocked() or int(remote.get("gems",0))<100
+			_button(panel,"Invocar 10 • 1000 cristais",_cloud_action.bind({"op":"summon_multi"})).disabled = _cloud_blocked() or int(remote.get("gems",0))<1000
+			if cloud_result.has("drops") or cloud_result.has("id"):
+				_button(panel,"Rever invocação",_cloud_reveal)
 			if cloud_result.has("id"):
 				var id: int = int(cloud_result["id"])
 				if id >= 0 and id < Roster.HEROES.size():
@@ -1844,10 +1866,22 @@ func _cloud_page(tab: String = "campaign") -> void:
 				var task: Array = Progression.ACHIEVEMENTS[i]
 				var progress: int = heroes.size() if i == 3 else int(remote.get("cleared",0))
 				_button(panel,"%s • %d/%d%s" % [task[1],progress,task[2]," • resgatado" if i in awards else " • resgatar"],_cloud_action.bind({"op":"claim_achievement","index":i})).disabled = _cloud_blocked() or i in awards or progress<int(task[2])
+		"endgame":
+			var cleared: int = int(remote.get("cleared",0))
+			var tower: int = int(remote.get("tower_best",0))
+			var survival: int = int(remote.get("survival_best",0))
+			_label(panel,"Torre • %d/12 andares" % tower,22)
+			_button(panel,"Próximo andar %d" % mini(12,tower+1),_cloud_action.bind({"op":"challenge","mode":"tower","index":tower+1})).disabled = _cloud_blocked() or cleared<8 or tower>=12
+			_label(panel,"Sobrevivência • recorde %d/5" % survival,20)
+			_button(panel,"Iniciar jornada de 5 ondas",_cloud_action.bind({"op":"challenge","mode":"survival","index":1})).disabled = _cloud_blocked() or cleared<12
+			for i in range(1,4):
+				_button(panel,Endgame.title("boss",i) + (" • prêmio recebido" if i in remote.get("boss_claims",[]) else ""),_cloud_action.bind({"op":"challenge","mode":"boss","index":i})).disabled = _cloud_blocked() or cleared<i*4
+			if Replay.valid_bundle(cloud_result.get("waves")):
+				_button(panel,"Rever combate",_start_cloud_replay)
 		"history":
 			_label(panel,"Últimas batalhas remotas",22)
 			for record in remote.get("records",[]):
-				_label(panel,"Fase %d | %s | %d turnos" % [int(record["stage"]),str(record["result"]),int(record["turns"])],16)
+				_label(panel,"%s | %s | %d turnos" % [Endgame.title(str(record.get("mode","campaign")),int(record.get("index",record["stage"])) if str(record.get("mode","campaign"))!="campaign" else int(record["stage"])),str(record["result"]),int(record["turns"])],16)
 	note.text = "ONLINE • revisão %d | servidor autoritativo" % live.revision
 
 func _cloud_blocked() -> bool:
@@ -1902,6 +1936,74 @@ func _cloud_finish(data: Dictionary) -> void:
 			cloud_message += " | Sincronize antes de escolher uma nova ação."
 	if page == "cloud":
 		_cloud_page(cloud_tab)
+		if data.get("ok",false):
+			if Replay.valid_bundle(cloud_result.get("waves")):
+				_start_cloud_replay()
+			elif cloud_result.has("drops") or cloud_result.has("id"):
+				_cloud_reveal()
+
+func _start_cloud_replay() -> void:
+	var waves: Variant = cloud_result.get("waves")
+	if page != "cloud" or live_busy or not Replay.valid_bundle(waves):
+		return
+	replay_waves = waves.duplicate(true)
+	replay_online = true
+	replay_wave = 0
+	_replay_launch()
+
+func _replay_launch() -> void:
+	var wave: Dictionary = replay_waves[replay_wave]
+	mode = str(wave["mode"])
+	challenge_index = int(wave["index"])
+	battle_stage = int(wave["stage"])
+	replay_frame = 0
+	Replay.apply(battle,wave,0)
+	_render_battle(challenge_index)
+	note.text = "ONLINE • reprodução de combate confirmado"
+
+func _replay_tick() -> void:
+	if not running or replay_wave >= replay_waves.size():
+		return
+	var wave: Dictionary = replay_waves[replay_wave]
+	if replay_frame+1 >= wave["frames"].size():
+		return
+	replay_frame += 1
+	Replay.apply(battle,wave,replay_frame)
+	_refresh()
+	if replay_frame == wave["frames"].size()-1:
+		timer.stop()
+		running = false
+		pause_btn.disabled = true
+		reward_text = str(wave["reward"])
+		next_wave_btn.visible = replay_wave+1 < replay_waves.size()
+		_cue("victory" if battle.outcome=="Vitória" else "defeat")
+		_show_result()
+		note.text += " | registrado no servidor"
+
+func _cloud_reveal() -> void:
+	if page != "cloud" or live_busy or is_instance_valid(reveal):
+		return
+	var drops: Variant = cloud_result.get("drops",[cloud_result] if cloud_result.has("id") else [])
+	if not drops is Array or drops.size() not in [1,10]:
+		return
+	var ids: Array[int] = []
+	var lines: Array[String] = []
+	var best: int = -1
+	var priority: Dictionary = {"R":0,"SR":1,"SSR":2}
+	for drop in drops:
+		if not drop is Dictionary or not Replay.integer(drop.get("id"),0,Roster.HEROES.size()-1):
+			return
+		var id: int = int(drop["id"])
+		var rarity: String = str(drop.get("rarity",""))
+		if rarity != Roster.RARITY[id]:
+			return
+		ids.append(id)
+		lines.append("%s %s%s" % [Roster.HEROES[id][1],rarity," (+1 frag.)" if drop.get("duplicate",false) else " (novo)"])
+		if best<0 or priority[rarity]>priority[Roster.RARITY[best]]:
+			best = id
+	last_reveal_ids.assign(ids)
+	_show_reveal(best,lines)
+	_cue("summon_" + Roster.RARITY[best].to_lower())
 
 func _diagnostics_page() -> void:
 	_screen("diagnostics","Desempenho")
@@ -2188,12 +2290,22 @@ func _choose_challenge(kind: String,index: int) -> void:
 	_formation()
 
 func _next_wave() -> void:
+	if replay_online:
+		if not running and replay_wave + 1 < replay_waves.size():
+			replay_wave += 1
+			_replay_launch()
+		return
 	if running or mode != "survival" or battle.outcome != "Vitória" or challenge_index >= Endgame.WAVES or survival_carry.size() != 4:
 		return
 	challenge_index += 1
 	_launch(profile.team.duplicate())
 
 func _leave_battle() -> void:
+	if replay_online:
+		replay_online = false
+		replay_waves.clear()
+		_cloud_page(cloud_tab)
+		return
 	if mode == "campaign":
 		_campaign()
 	else:

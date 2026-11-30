@@ -1,6 +1,6 @@
 # Astral: Crônicas
 
-RPG 2D mobile offline de combate 4v4 por turnos, desenvolvido com Godot 4.4.1 e GDScript. Beta de teste v0.0.28.
+RPG 2D mobile offline de combate 4v4 por turnos, desenvolvido com Godot 4.4.1 e GDScript. Beta de teste v0.0.29.
 
 ## Playtest
 Os workflows Game CI e Android debug APK publicam os builds Web e APK de teste, com manifestos de versão, commit, tamanho e SHA-256. A aprovação da CI não substitui testes em aparelhos reais. APK debug não é versão de loja; preserve um backup portátil antes de trocar assinaturas.
@@ -12,3 +12,5 @@ Veja [Beta readiness](docs/BETA_READINESS.md) para escopo, histórico e critéri
 [Identidade e atualização do container](docs/CLOUD_IDENTITY.md): backup obrigatório antes de migrar o banco v1 para v2.
 
 [Gameplay online](docs/CLOUD_GAMEPLAY.md): seleção de modo, campanha autoritativa e progressão remota.
+
+[Online replay e desafios](docs/ONLINE_REPLAY.md): reprodução cinematográfica, invocação múltipla e endgame autoritativo.

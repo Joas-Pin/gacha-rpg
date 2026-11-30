@@ -300,11 +300,29 @@ func _run() -> void:
 	# Visual-only remote fixture, not a network result.
 	scene.live.snapshot = {"gold":600,"gems":500,"stage":1,"cleared":0,"heroes":{"0":{"level":2,"gear":0,"rank":0,"shards":0},"1":{"level":2,"gear":0,"rank":0,"shards":0},"2":{"level":2,"gear":0,"rank":0,"shards":0},"3":{"level":2,"gear":0,"rank":0,"shards":0}},"team":[1,0,2,3]}
 	scene.live.revision = 0
-	for tab in ["campaign","heroes","summon","team","missions","history"]:
+	for tab in ["campaign","heroes","summon","team","missions","history","endgame"]:
 		scene._cloud_page(tab)
 		if not await _capture(folder + "/76-online-" + tab + ".png"):
 			quit(1)
 			return
+	var sim = preload("res://battle.gd").new()
+	sim.reset([0,1,2,3],[8,8,8,8],1,[2,2,2,2],[0,0,0,0],123)
+	var wave: Dictionary = preload("res://combat_replay.gd").record(sim,"campaign",1,1)
+	scene.cloud_result = {"waves":[wave]}
+	scene._start_cloud_replay()
+	scene.timer.stop()
+	if not await _capture(folder + "/77-online-replay.png"):
+		quit(1)
+		return
+	scene._leave_battle()
+	scene._cloud_page("summon")
+	scene.cloud_result = {"id":0,"rarity":preload("res://roster.gd").RARITY[0],"duplicate":false}
+	scene._cloud_reveal()
+	scene._skip_reveal()
+	if not await _capture(folder + "/78-online-reveal.png"):
+		quit(1)
+		return
+	scene._close_reveal()
 	scene.live.clear_session()
 	for dimensions in [Vector2i(1152,648),Vector2i(1080,540),Vector2i(800,450),Vector2i(1200,540),Vector2i(800,600)]:
 		root.size = dimensions
@@ -355,5 +373,5 @@ func _run() -> void:
 			return
 	for suffix in ["",".bak",".tmp"]:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(scene.save_path+suffix))
-	print("Screenshot capture completed: 80 screens")
+	print("Screenshot capture completed: 83 screens")
 	quit(0)

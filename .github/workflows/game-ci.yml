@@ -139,6 +139,8 @@ jobs:
           if-no-files-found: error
       - name: End-to-end game flow
         run: bash tools/run_godot_test.sh res://tests/game_flow_test.gd
+      - name: Combat replay regression
+        run: bash tools/run_godot_test.sh res://tests/replay_test.gd
       - name: Media tests
         run: bash tools/run_godot_test.sh res://tests/media_test.gd
       - name: Smoke test main scene
@@ -156,7 +158,7 @@ jobs:
           mkdir -p build/screenshots
           timeout --kill-after=10s 100s xvfb-run -a --server-args="-screen 0 1280x720x24" env LIBGL_ALWAYS_SOFTWARE=1 godot --path game --rendering-method gl_compatibility --audio-driver Dummy --resolution 960x540 --script res://tests/capture_preview.gd -- "$PWD/build/screenshots" 2>&1 | tee /tmp/capture.log
           if grep -E 'SCRIPT ERROR|Parse Error|ERROR:' /tmp/capture.log; then exit 1; fi
-          test "$(find build/screenshots -name '*.png' | wc -l)" -eq 80
+          test "$(find build/screenshots -name '*.png' | wc -l)" -eq 83
       - uses: actions/upload-artifact@v4
         with:
           name: game-screenshots

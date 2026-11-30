@@ -13,7 +13,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const MAX_BODY = 8192;
 const MAX_QUEUE = 16;
 const MAX_RECEIPTS = 2048;
-const actions = new Set(['summon','upgrade','formation','battle','equip','claim_daily','claim_achievement']);
+const actions = new Set(['summon','upgrade','formation','battle','equip','claim_daily','claim_achievement','summon_multi','challenge']);
 class HttpError extends Error {
   constructor(status, code) { super(code); this.status = status; }
 }
@@ -36,6 +36,8 @@ function actionInput(body) {
   // Explicit allowlist, stable property order; never trust outcomes, balances or seeds.
   switch(body.op) {
     case 'summon': return {op:'summon'};
+    case 'summon_multi': return {op:'summon_multi'};
+    case 'challenge': return {op:'challenge',mode:body.mode,index:body.index};
     case 'upgrade': return {op:'upgrade',id:body.id,kind:body.kind};
     case 'formation': return {op:'formation',ids:body.ids};
     case 'battle': return {op:'battle',stage:body.stage};
@@ -59,7 +61,7 @@ export async function makeServer({ dataDir = process.env.DATA_DIR || resolve(roo
       const path = join(dir,'profile.cfg');
       if (profile !== null) await writeFile(path,profile,{mode:0o600});
       const encoded = Buffer.from(JSON.stringify(request)).toString('base64');
-      const {stdout,stderr} = await exec(godot,['--headless','--path',gameDir,'--script','res://server/engine_rpc.gd','--',path,encoded],{timeout:15000,maxBuffer:2*1024*1024});
+      const {stdout,stderr} = await exec(godot,['--headless','--path',gameDir,'--script','res://server/engine_rpc.gd','--',path,encoded],{timeout:15000,maxBuffer:6*1024*1024});
       if (/SCRIPT ERROR|Parse Error|ERROR:/.test(stdout+'\n'+stderr)) throw new Error('engine_failed');
       const line = stdout.split(/\r?\n/).findLast(s=>s.startsWith('RPC_RESULT:'));
       if (!line) throw new Error('missing_rpc_result');
