@@ -100,6 +100,43 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Resolve native dependency lock, audit and SBOM
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/astral-supply-chain
+          committed=false
+          if git ls-files --error-unmatch server/native/package-lock.json >/dev/null 2>&1; then
+            committed=true
+          else
+            npm install --prefix server/native --package-lock-only --ignore-scripts --no-audit --no-fund
+          fi
+          cp server/native/package*.json /tmp/astral-supply-chain/
+          cd /tmp/astral-supply-chain
+          npm ci --omit=dev --ignore-scripts --no-audit --no-fund
+          audit_status=0
+          npm audit --omit=dev --audit-level=high --json > audit.json || audit_status=$?
+          npm sbom --omit=dev --sbom-format cyclonedx > sbom.json
+          COMMITTED_LOCK="$committed" AUDIT_STATUS="$audit_status" node --input-type=module <<'NODE'
+          import {readFileSync,writeFileSync} from 'node:fs';
+          import {createHash} from 'node:crypto';
+          const sha=p=>createHash('sha256').update(readFileSync(p)).digest('hex');
+          const vulnerabilities=JSON.parse(readFileSync('audit.json','utf8')).metadata?.vulnerabilities;
+          const report={commit:process.env.GITHUB_SHA,committed_lockfile:process.env.COMMITTED_LOCK==='true',audit_exit:Number(process.env.AUDIT_STATUS),high:vulnerabilities?.high??null,critical:vulnerabilities?.critical??null,lock_sha256:sha('package-lock.json'),audit_sha256:sha('audit.json'),sbom_sha256:sha('sbom.json')};
+          writeFileSync('supply-chain.json',JSON.stringify(report,null,2)+'\n');
+          if(report.audit_exit!==0||report.high!==0||report.critical!==0)process.exitCode=1;
+          NODE
+      - name: Publish native dependency evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: astral-native-supply-chain
+          path: |
+            /tmp/astral-supply-chain/package-lock.json
+            /tmp/astral-supply-chain/audit.json
+            /tmp/astral-supply-chain/sbom.json
+            /tmp/astral-supply-chain/supply-chain.json
+          if-no-files-found: error
       - name: Install Godot
         run: |
           curl -fsSL --retry 3 https://github.com/godotengine/godot-builds/releases/download/4.4.1-stable/Godot_v4.4.1-stable_linux.x86_64.zip -o /tmp/godot.zip
@@ -109,7 +146,7 @@ jobs:
           python3 tools/generate_audio.py
           godot --headless --path game --editor --import
       - name: Exercise real HTTP API and Godot rules
-        run: node --test server/server.test.mjs server/identity.test.mjs server/progression.test.mjs server/replay.test.mjs server/live.test.mjs server/social.test.mjs server/operations.test.mjs server/receipts.test.mjs server/authority/parallel.test.mjs tools/release_gate.test.mjs
+        run: node --test server/server.test.mjs server/identity.test.mjs server/progression.test.mjs server/replay.test.mjs server/live.test.mjs server/social.test.mjs server/operations.test.mjs server/receipts.test.mjs server/authority/parallel.test.mjs server/flow.test.mjs tools/release_gate.test.mjs tools/collect_ci_evidence.test.mjs
       - name: Godot client HTTP integration
         shell: bash
         run: |
