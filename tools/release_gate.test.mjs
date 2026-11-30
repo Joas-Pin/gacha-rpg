@@ -34,3 +34,14 @@ test('v2 blocks missing committed lock or mismatched audit evidence',()=>{
  assert.equal(evaluate(p,f.evidence,commit,read,'f'.repeat(64)).ok,false);
  assert.equal(evaluate(p,f.evidence,commit,read,lock).ok,true);
 });
+test('v3 rejects candidate-only build inputs and mismatched committed tree',()=>{
+ const f=fixture(),p={...policy,version:3,require_immutable_build_inputs:true};
+ f.evidence.policy_version=3;
+ const files={'server/Dockerfile':'a'.repeat(64),'server/scale/requirements.lock':'b'.repeat(64)};
+ function set(committed){const value={commit,committed,actions_pinned:true,images_digest_pinned:true,python_hash_locked:true,files};const bytes=Buffer.from(JSON.stringify(value));f.files.set('build',bytes);f.evidence.artifacts.build_chain={path:'build',sha256:createHash('sha256').update(bytes).digest('hex')};}
+ const read=p=>f.files.get(p);set(false);
+ assert.ok(evaluate(p,f.evidence,commit,read,null,files).failures.includes('immutable_build_inputs_required'));
+ set(true);assert.equal(evaluate(p,f.evidence,commit,read,null,files).ok,true);
+ assert.equal(evaluate(p,f.evidence,commit,read,null,{...files,'server/Dockerfile':'c'.repeat(64)}).ok,false);
+ assert.equal(evaluate(p,f.evidence,commit,read,null,null).ok,false);
+});
