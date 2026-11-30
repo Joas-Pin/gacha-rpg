@@ -32,9 +32,9 @@ export class PostgresRepository {
  prepare(statement){
   let sql=statement==='PRAGMA user_version'?'SELECT 6 AS user_version':statement;
   // Explicit portability adaptations of the existing finite SQL vocabulary.
-  sql=sql.replaceAll('rowid','receipt_order').replace('instr(lower(p.nickname),lower(?))','strpos(lower(p.nickname),lower(?))')
-   .replace('WHERE nickname=? AND player_id<>?','WHERE lower(nickname)=lower(?) AND player_id<>?')
-   .replace('FROM guilds WHERE name=?','FROM guilds WHERE lower(name)=lower(?)');
+  sql=sql.replaceAll('rowid','receipt_order').replace('instr(lower(p.nickname),lower(?))','strpos(lower(p.nickname),lower(?::text))')
+   .replace('WHERE nickname=? AND player_id<>?','WHERE lower(nickname)=lower(?::text) AND player_id<>?')
+   .replace('FROM guilds WHERE name=?','FROM guilds WHERE lower(name)=lower(?::text)');
   // Preserve the old rowid result alias used by the receipt helper.
   sql=sql.replace('SELECT receipt_order,key,fingerprint','SELECT receipt_order AS rowid,key,fingerprint');
   sql=sql.replaceAll('?','%s');
