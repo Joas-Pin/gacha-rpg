@@ -6,7 +6,8 @@ import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { digest, openStore, transaction, SESSION_TTL } from './store.mjs';
+import { digest, openStore, SESSION_TTL } from './store.mjs';
+import { transactionFlow } from './flow.mjs';
 import { IdentityError, credentials, passwordHash, verifyPassword, recoveryCode, tokenFormat, revokePlayer, issue, rotate, logout } from './identity.mjs';
 
 import { active,utcDay,publicCatalog,readLive,writeLive,eventState,countEvents,loadCatalog,publish } from './live.mjs';
@@ -67,11 +68,11 @@ function actionInput(body) {
 export async function makeServer({ dataDir = process.env.DATA_DIR || resolve(root,'server-data'), godot = process.env.GODOT_BIN || 'godot', allowedOrigin = process.env.ALLOWED_ORIGIN || '', gameDir = resolve(root,'game'), catalogPath = resolve(root,'server/catalog.json'), hardened = process.env.ASTRAL_HARDENED==='1', metricsEnabled = process.env.ASTRAL_METRICS==='1', structuredLogs = process.env.ASTRAL_LOGS==='1', trustProxy = process.env.ASTRAL_TRUST_PROXY==='1', readWorkers = boundedInt(process.env.ASTRAL_READ_WORKERS,2,1,4), distributed = process.env.ASTRAL_BACKEND==='postgres' } = {}) {
   dataDir = resolve(dataDir);
   await mkdir(dataDir,{recursive:true,mode:0o700});
-  const db = distributed?new PostgresRepository():openStore(join(dataDir,'astral.sqlite'));
-  const bootstrap=async()=>{if(!loadCatalog(db))publish(db,JSON.parse(await readFile(catalogPath,'utf8')));};
+  const db = distributed?await PostgresRepository.open():openStore(join(dataDir,'astral.sqlite'));
+  const bootstrap=async()=>{if(!(await loadCatalog(db)))(await publish(db,JSON.parse(await readFile(catalogPath,'utf8'))));};
   try { if(distributed)await db.exclusive(bootstrap);else await bootstrap(); }
-  catch(err){db.close();throw err;}
-  const authorityGate=new BoundedQueue({workers:1,capacity:16,waitMs:8000});
+  catch(err){await db.close();throw err;}
+  const authorityGate=new BoundedQueue({workers:distributed?boundedInt(process.env.ASTRAL_PG_POOL,4,2,8):1,capacity:16,waitMs:8000});
   const limit=(scope,subject,max,now)=>distributed?db.limit(scope,subject,max):consumeLimit(db,scope,subject,max,now);
   const writes=new BoundedQueue({workers:1,capacity:MAX_QUEUE,waitMs:8000});
   const reads=new BoundedQueue({workers:readWorkers,capacity:12,waitMs:4000});
@@ -101,27 +102,27 @@ export async function makeServer({ dataDir = process.env.DATA_DIR || resolve(roo
     res.writeHead(status,{'content-type':'application/json; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff'});
     res.end(JSON.stringify(distributed&&body.ok&&body.profile?{...body,async_actions:true}:body));
   }
-  function authenticate(req) {
+  async function authenticate(req) {
     const match = /^Bearer ([a-f0-9]{64})$/.exec(String(req.headers.authorization || ''));
     if (!match) throw new HttpError(401,'unauthorized');
-    return authenticateHash(digest(match[1]));
+    return (await authenticateHash(digest(match[1])));
   }
-  function authenticateHash(tokenHash) {
+  async function authenticateHash(tokenHash) {
     if(typeof tokenHash!=='string')throw new HttpError(401,'unauthorized');
-    const row = db.prepare('SELECT p.*,s.family FROM sessions s JOIN players p ON p.id=s.player_id WHERE s.token_hash=? AND s.expires>?').get(tokenHash,Date.now());
+    const row = (await db.prepare('SELECT p.*,s.family FROM sessions s JOIN players p ON p.id=s.player_id WHERE s.token_hash=? AND s.expires>?').get(tokenHash,Date.now()));
     if (!row) throw new HttpError(401,'unauthorized');
     return {...row,tokenHash};
   }
-  function receiptResponse(row,key,fingerprint){
-    const receipt=findReceipt(db,row.id,key);
+  async function receiptResponse(row,key,fingerprint){
+    const receipt=(await findReceipt(db,row.id,key));
     if(!receipt)return null;
     if(receipt.fingerprint!==fingerprint)throw new HttpError(409,'idempotency_conflict');
     if(receipt.compacted)return {status:410,body:{ok:false,error:'receipt_compacted',committed:true,revision:row.revision}};
     return {status:200,body:JSON.parse(receipt.response)};
   }
-  function commandResponse(row,job){
+  async function commandResponse(row,job){
     if(job.status==='done'){
-      const result=receiptResponse(row,job.key,job.fingerprint);
+      const result=(await receiptResponse(row,job.key,job.fingerprint));
       if(!result)throw Error('missing_command_receipt');
       return result;
     }
@@ -129,15 +130,15 @@ export async function makeServer({ dataDir = process.env.DATA_DIR || resolve(roo
     return {status:202,body:{ok:false,error:'job_pending',job_id:job.id,job_status:job.status,uncertain:true}};
   }
   async function executeAction(row,operation,key,fingerprint,revision,job=null,prepared=null){
-        const receipt=findReceipt(db,row.id,key);
+        const receipt=(await findReceipt(db,row.id,key));
         if(receipt){
           if(receipt.fingerprint!==fingerprint) throw new HttpError(409,'idempotency_conflict');
           if(receipt.compacted)return {status:410,body:{ok:false,error:'receipt_compacted',committed:true,revision:row.revision}};
           return {status:200,body:JSON.parse(receipt.response)};
         }
         if(row.revision!==revision) return {status:409,body:{ok:false,error:'revision_conflict',revision:row.revision}};
-        const acceptedAt=Date.now(),catalog=loadCatalog(db),live=readLive(db,row.id);
-        const social=socialOp(operation.op)?planSocial(db,row.id,operation,acceptedAt):null;
+        const acceptedAt=Date.now(),catalog=(await loadCatalog(db)),live=(await readLive(db,row.id));
+        const social=socialOp(operation.op)?(await planSocial(db,row.id,operation,acceptedAt)):null;
         let request=social?social.request:{...operation,seed:randomInt(1,2147483647)};
         if(['banner_pull','event_claim','event_battle','login_claim'].includes(operation.op)){
           if(operation.catalog_version!==catalog.version)throw new HttpError(409,'catalog_conflict');
@@ -169,31 +170,31 @@ export async function makeServer({ dataDir = process.env.DATA_DIR || resolve(roo
         if(operation.op==='banner_pull')live.pity[operation.banner]=next.result.result.banner_pity;
         countEvents(catalog,live,operation,next.result.result||{},acceptedAt);
         const response={...next.result,revision:row.revision+1,player_id:row.id,live};
-        transaction(db,()=>{
-          const updated=db.prepare('UPDATE players SET profile=?,revision=revision+1 WHERE id=? AND revision=?').run(next.profile,row.id,row.revision);
+        (await transactionFlow(db,function*(){
+          const updated=(yield db.prepare('UPDATE players SET profile=?,revision=revision+1 WHERE id=? AND revision=?').run(next.profile,row.id,row.revision));
           if(updated.changes!==1) throw new HttpError(409,'revision_conflict');
-          writeLive(db,row.id,live);
-          if(social){social.commit(next);response.result=social.getResult(next);}
-          updatePublic(db,row.id,next.result.profile);
-          saveReceipt(db,row.id,key,fingerprint,response);
-          if(distributed)appendOutbox(db,row,operation,response.revision,Date.now());
-          if(job)completeCommand(db,job,200,response,Date.now());
-        });
+          (yield writeLive(db,row.id,live));
+          if(social){(yield social.commit(next));response.result=social.getResult(next);}
+          (yield updatePublic(db,row.id,next.result.profile));
+          (yield saveReceipt(db,row.id,key,fingerprint,response));
+          if(distributed)(yield appendOutbox(db,row,operation,response.revision,Date.now()));
+          if(job)(yield completeCommand(db,job,200,response,Date.now()));
+        }));
         return {status:200,body:response};
   }
   async function processCommand(){
     if(!distributed||stopping)return false;
-    const job=await authorityGate.run(()=>db.exclusive(()=>transaction(db,()=>claimCommand(db,Date.now()))));
+    const job=await authorityGate.run(()=>db.exclusive(async()=>(await transactionFlow(db,function*(){return (yield claimCommand(db,Date.now()));}))));
     if(!job)return false;
     const operation=JSON.parse(job.operation);
     let prepared=null;
     if(['battle','challenge'].includes(operation.op)){
       try{
-        const snapshot=await authorityGate.run(()=>db.exclusive(()=>{
-          if(!ownsLease(db,job,Date.now()))return null;
-          const current=getCommand(db,job.player_id,job.id);
-          const row=authenticateHash(current.session_hash);
-          if(row.id!==job.player_id||row.revision!==job.revision||findReceipt(db,row.id,job.key))return null;
+        const snapshot=await authorityGate.run(()=>db.exclusive(async()=>{
+          if(!(await ownsLease(db,job,Date.now())))return null;
+          const current=(await getCommand(db,job.player_id,job.id));
+          const row=(await authenticateHash(current.session_hash));
+          if(row.id!==job.player_id||row.revision!==job.revision||(await findReceipt(db,row.id,job.key)))return null;
           return row;
         }));
         // No SQL or economic mutations while the simulation runs.
@@ -203,18 +204,18 @@ export async function makeServer({ dataDir = process.env.DATA_DIR || resolve(roo
         }
       }catch(err){
         if(!(err instanceof HttpError||err instanceof CapacityError)){
-          await authorityGate.run(()=>db.exclusive(()=>{if(ownsLease(db,job,Date.now()))retryCommand(db,job,Date.now());}));
+          await authorityGate.run(()=>db.exclusive(async()=>{if((await ownsLease(db,job,Date.now())))(await retryCommand(db,job,Date.now()));}));
           return true;
         }
       }
     }
     await authorityGate.run(()=>db.exclusive(async()=>{
-      if(!ownsLease(db,job,Date.now()))return;
+      if(!(await ownsLease(db,job,Date.now())))return;
       // Reload session hash after a duplicate submission with a renewed token.
-      const current=getCommand(db,job.player_id,job.id);
+      const current=(await getCommand(db,job.player_id,job.id));
       let result;
       try{
-        const row=authenticateHash(current.session_hash);
+        const row=(await authenticateHash(current.session_hash));
         if(row.id!==job.player_id)throw new HttpError(401,'unauthorized');
         result=await executeAction(row,operation,job.key,job.fingerprint,job.revision,job,prepared);
       }catch(err){
@@ -222,15 +223,15 @@ export async function makeServer({ dataDir = process.env.DATA_DIR || resolve(roo
           result={status:err.status===401?409:err.status,body:{ok:false,error:err.status===401?'job_session_revoked':err.message}};
         }else{
           if(structuredLogs)console.error(JSON.stringify({event:'command_execution_error',category:'unexpected',sqlstate:/^[0-9A-Z]{5}$/.test(err.code||'')?err.code:undefined}));
-          retryCommand(db,job,Date.now());return;
+          (await retryCommand(db,job,Date.now()));return;
         }
       }
       // A new successful mutation completes its job inside the same transaction
       // as profile/live/social state, receipt and outbox. Replayed receipts and
       // deterministic rejections can complete here without reapplying anything.
-      if(!ownsLease(db,job,Date.now()))return;
-      if(result.status>=500)retryCommand(db,job,Date.now());
-      else completeCommand(db,job,result.status,result.body,Date.now());
+      if(!(await ownsLease(db,job,Date.now())))return;
+      if(result.status>=500)(await retryCommand(db,job,Date.now()));
+      else (await completeCommand(db,job,result.status,result.body,Date.now()));
     },{player:['battle','challenge'].includes(operation.op)?job.player_id:null}));
     return true;
   }
@@ -250,7 +251,7 @@ export async function makeServer({ dataDir = process.env.DATA_DIR || resolve(roo
         res.end(metrics.render(distributed?{writes,reads,engine,authority:authorityGate}:{writes,reads,engine}));return;
       }
       if(req.method==='GET'&&req.url==='/ready'){
-        db.prepare('SELECT 1').get();
+        (await db.prepare('SELECT 1').get());
         respond(res,stopping||writes.size>=MAX_QUEUE?503:200,{ok:!stopping&&writes.size<MAX_QUEUE});return;
       }
       if(stopping)throw new HttpError(503,'shutting_down');
@@ -264,45 +265,45 @@ export async function makeServer({ dataDir = process.env.DATA_DIR || resolve(roo
       }
       if(req.method==='OPTIONS'){res.writeHead(204);res.end();return;}
       if(req.method==='GET' && req.url==='/health'){
-        const schema=distributed?6:db.prepare('PRAGMA user_version').get().user_version;
-        const ready=distributed?(await db.queryAsync('SELECT 1 FROM live_catalog WHERE singleton=1')).rows.length>0:!!loadCatalog(db);
+        const schema=distributed?6:(await db.prepare('PRAGMA user_version').get()).user_version;
+        const ready=distributed?(await db.queryAsync('SELECT 1 FROM live_catalog WHERE singleton=1')).rows.length>0:!!(await loadCatalog(db));
         if(schema!==6||!ready)throw new HttpError(503,'not_ready');
         if(distributed&&!await db.pingCacheAsync())throw new HttpError(503,'rate_service_unavailable');
         respond(res,200,{ok:true,api:1,schema,...(distributed?{backend:'postgres',async_actions:true}:{})});return;
       }
       const forwarded=req.headers['x-astral-client-ip'];
       const ip=trustProxy&&typeof forwarded==='string'&&isIP(forwarded)?forwarded:(req.socket.remoteAddress||'unknown'),now=Date.now();
-      if(hardened&&(!limit('global','all',600,now)||!limit('ip',ip,120,now)))throw new HttpError(429,'rate_limited');
+      if(hardened&&(!(await limit('global','all',600,now))||!(await limit('ip',ip,120,now))))throw new HttpError(429,'rate_limited');
       if(rate.size>1024) for(const [key,value] of rate) if(now-value.start>60000) rate.delete(key);
       if(!rate.has(ip) && rate.size>=2048) throw new HttpError(429,'rate_limited');
       let entry=rate.get(ip);
       if(!entry || now-entry.start>60000){entry={start:now,count:0};rate.set(ip,entry);}
       if(++entry.count>(hardened?120:60)) throw new HttpError(429,'rate_limited');
       if(req.method==='GET' && req.url==='/v1/catalog'){
-        respond(res,200,{ok:true,...publicCatalog(loadCatalog(db),now)});return;
+        respond(res,200,{ok:true,...publicCatalog((await loadCatalog(db)),now)});return;
       }
       if(req.method==='GET' && req.url==='/v1/live'){
-        const row=authenticate(req);
-        respond(res,200,{ok:true,player_id:row.id,revision:row.revision,catalog:publicCatalog(loadCatalog(db),now),live:readLive(db,row.id)});return;
+        const row=(await authenticate(req));
+        respond(res,200,{ok:true,player_id:row.id,revision:row.revision,catalog:publicCatalog((await loadCatalog(db)),now),live:(await readLive(db,row.id))});return;
       }
       if(req.method==='GET' && (req.url==='/v1/social'||req.url.startsWith('/v1/social?'))){
-        const data=await enqueue(()=>{
-          const row=authenticate(req);
+        const data=await (distributed?reads.run.bind(reads):enqueue)(async()=>{
+          const row=(await authenticate(req));
           const query=new URL(req.url,'http://localhost').searchParams.get('q')||'';
-          return {ok:true,player_id:row.id,revision:row.revision,social:socialView(db,row.id,Date.now(),query)};
+          return {ok:true,player_id:row.id,revision:row.revision,social:(await socialView(db,row.id,Date.now(),query))};
         });
         respond(res,200,data);return;
       }
       if(req.method==='POST' && req.url==='/v1/session'){
-        if(hardened&&!limit('guest_create',ip,6,now))throw new HttpError(429,'rate_limited');
+        if(hardened&&!(await limit('guest_create',ip,6,now)))throw new HttpError(429,'rate_limited');
         const token=randomBytes(32).toString('hex'), id=randomUUID(), expires=now+SESSION_TTL;
         const created=await enqueue(async()=>{
           const next=await rpc(null,{op:'create'});
           if(!next.result.ok) throw new HttpError(500,'session_failed');
-          transaction(db,()=>{
-            db.prepare('INSERT INTO players(id,profile) VALUES(?,?)').run(id,next.profile);
-            db.prepare('INSERT INTO sessions(token_hash,player_id,expires) VALUES(?,?,?)').run(digest(token),id,expires);
-          });
+          (await transactionFlow(db,function*(){
+            (yield db.prepare('INSERT INTO players(id,profile) VALUES(?,?)').run(id,next.profile));
+            (yield db.prepare('INSERT INTO sessions(token_hash,player_id,expires) VALUES(?,?,?)').run(digest(token),id,expires));
+          }));
           return next.result;
         });
         respond(res,201,{...created,token,player_id:id,expires_at:expires,revision:0});return;
@@ -315,67 +316,67 @@ export async function makeServer({ dataDir = process.env.DATA_DIR || resolve(roo
         if(++localLimit.count>20)throw new HttpError(429,'rate_limited');
         const body=await readJson(req);
         if(hardened){
-          if(!limit('identity_ip',ip,20,now))throw new HttpError(429,'rate_limited');
-          if(req.url!=='/v1/session/refresh'&&typeof body.username==='string'&&!limit('identity_name',body.username.trim().toLowerCase().slice(0,32),12,now))throw new HttpError(429,'rate_limited');
+          if(!(await limit('identity_ip',ip,20,now)))throw new HttpError(429,'rate_limited');
+          if(req.url!=='/v1/session/refresh'&&typeof body.username==='string'&&!(await limit('identity_name',body.username.trim().toLowerCase().slice(0,32),12,now)))throw new HttpError(429,'rate_limited');
         }
         const data=await enqueue(async()=>{
           if(req.url==='/v1/session/refresh')return {ok:true,...rotate(db,body.refresh_token)};
           if(req.url==='/v1/account/recovery-code'){
-            const row=authenticate(req);
-            const account=db.prepare('SELECT * FROM accounts WHERE player_id=?').get(row.id);
+            const row=(await authenticate(req));
+            const account=(await db.prepare('SELECT * FROM accounts WHERE player_id=?').get(row.id));
             if(!account||typeof body.password!=='string'||Buffer.byteLength(body.password)>256||!await verifyPassword(body.password,account.password_hash))throw new HttpError(401,'invalid_credentials');
             const code=recoveryCode();
-            db.prepare('UPDATE accounts SET recovery_hash=? WHERE player_id=?').run(digest(code),row.id);
+            (await db.prepare('UPDATE accounts SET recovery_hash=? WHERE player_id=?').run(digest(code),row.id));
             return {ok:true,recovery_code:code};
           }
           if(!['/v1/account/register','/v1/account/link','/v1/account/login','/v1/account/recover'].includes(req.url))throw new HttpError(404,'not_found');
           const {username,password}=credentials(body);
-          const account=db.prepare('SELECT * FROM accounts WHERE username=?').get(username);
+          const account=(await db.prepare('SELECT * FROM accounts WHERE username=?').get(username));
           if(req.url==='/v1/account/login'){
             if(!await verifyPassword(password,account?.password_hash)||!account)throw new HttpError(401,'invalid_credentials');
-            const row=db.prepare('SELECT * FROM players WHERE id=?').get(account.player_id);
+            const row=(await db.prepare('SELECT * FROM players WHERE id=?').get(account.player_id));
             const next=await rpc(row.profile,{op:'profile'});
             if(!next.result.ok)throw new HttpError(500,'profile_unavailable');
-            const tokens=transaction(db,()=>issue(db,row.id));
+            const tokens=(await transactionFlow(db,function*(){return (yield issue(db,row.id));}));
             return {...next.result,...tokens,username,revision:row.revision};
           }
           if(req.url==='/v1/account/recover'){
             if(!account||!tokenFormat(body.recovery_code)||digest(body.recovery_code)!==account.recovery_hash)throw new HttpError(401,'invalid_credentials');
             const hash=await passwordHash(password),code=recoveryCode();
-            const row=db.prepare('SELECT * FROM players WHERE id=?').get(account.player_id);
+            const row=(await db.prepare('SELECT * FROM players WHERE id=?').get(account.player_id));
             const next=await rpc(row.profile,{op:'profile'});
             if(!next.result.ok)throw new HttpError(500,'profile_unavailable');
-            const tokens=transaction(db,()=>{
-              db.prepare('UPDATE accounts SET password_hash=?,recovery_hash=? WHERE player_id=?').run(hash,digest(code),row.id);
-              revokePlayer(db,row.id);
-              return issue(db,row.id);
-            });
+            const tokens=(await transactionFlow(db,function*(){
+              (yield db.prepare('UPDATE accounts SET password_hash=?,recovery_hash=? WHERE player_id=?').run(hash,digest(code),row.id));
+              (yield revokePlayer(db,row.id));
+              return (yield issue(db,row.id));
+            }));
             return {...next.result,...tokens,username,revision:row.revision,recovery_code:code};
           }
           if(account)throw new HttpError(409,'username_unavailable');
           const linking=req.url==='/v1/account/link';
-          const row=linking?authenticate(req):null;
-          if(row&&db.prepare('SELECT 1 FROM accounts WHERE player_id=?').get(row.id))throw new HttpError(409,'already_linked');
+          const row=linking?(await authenticate(req)):null;
+          if(row&&(await db.prepare('SELECT 1 FROM accounts WHERE player_id=?').get(row.id)))throw new HttpError(409,'already_linked');
           const hash=await passwordHash(password),code=recoveryCode(),id=row?.id||randomUUID();
           const next=await rpc(row?.profile??null,{op:linking?'profile':'create'});
           if(!next.result.ok)throw new HttpError(500,'profile_unavailable');
-          const tokens=transaction(db,()=>{
-            if(!linking)db.prepare('INSERT INTO players(id,profile) VALUES(?,?)').run(id,next.profile);
-            db.prepare('INSERT INTO accounts(player_id,username,password_hash,recovery_hash) VALUES(?,?,?,?)').run(id,username,hash,digest(code));
-            if(linking)revokePlayer(db,id);
-            return issue(db,id);
-          });
+          const tokens=(await transactionFlow(db,function*(){
+            if(!linking)(yield db.prepare('INSERT INTO players(id,profile) VALUES(?,?)').run(id,next.profile));
+            (yield db.prepare('INSERT INTO accounts(player_id,username,password_hash,recovery_hash) VALUES(?,?,?,?)').run(id,username,hash,digest(code)));
+            if(linking)(yield revokePlayer(db,id));
+            return (yield issue(db,id));
+          }));
           return {...next.result,...tokens,username,revision:row?.revision??0,recovery_code:code};
         });
         respond(res,req.url==='/v1/account/register'?201:200,data);return;
       }
       if(req.method==='POST' && req.url==='/v1/logout'){
-        await enqueue(()=>logout(db,authenticate(req)));
+        await enqueue(async()=>(await logout(db,(await authenticate(req)))));
         respond(res,200,{ok:true});return;
       }
       if(req.method==='GET' && req.url==='/v1/profile'){
         const data=await reads.run(async()=>{
-          const row=authenticate(req);
+          const row=(await authenticate(req));
           const next=await rpc(row.profile,{op:'profile'});
           if(!next.result.ok) throw new HttpError(500,'profile_unavailable');
           return {...next.result,revision:row.revision,player_id:row.id};
@@ -383,14 +384,14 @@ export async function makeServer({ dataDir = process.env.DATA_DIR || resolve(roo
         respond(res,200,data);return;
       }
       if(distributed&&req.method==='GET'&&/^\/v1\/jobs\/[0-9a-f-]{36}$/.test(req.url)){
-        const row=authenticate(req),job=getCommand(db,row.id,req.url.slice(9));
+        const row=(await authenticate(req)),job=(await getCommand(db,row.id,req.url.slice(9)));
         if(!job)throw new HttpError(404,'job_not_found');
-        const data=commandResponse(row,job);
+        const data=(await commandResponse(row,job));
         respond(res,data.status,data.body);return;
       }
       if(req.method!=='POST' || (req.url!=='/v1/action'&&!(distributed&&req.url==='/v1/jobs'))) throw new HttpError(404,'not_found');
-      const actor=authenticate(req);
-      if(hardened&&!limit('player_action',actor.id,30,now))throw new HttpError(429,'rate_limited');
+      const actor=(await authenticate(req));
+      if(hardened&&!(await limit('player_action',actor.id,30,now)))throw new HttpError(429,'rate_limited');
       const body=await readJson(req);
       const operation=actionInput(body);
       const key=String(req.headers['idempotency-key'] || '');
@@ -398,23 +399,23 @@ export async function makeServer({ dataDir = process.env.DATA_DIR || resolve(roo
       if(!Number.isSafeInteger(body.revision) || body.revision<0) throw new HttpError(400,'revision_required');
       const fingerprint=digest(JSON.stringify([body.revision,operation]));
       const data=await enqueue(async()=>{
-        const row=authenticate(req);
+        const row=(await authenticate(req));
         if(distributed){
-          const existing=findCommand(db,row.id,key);
+          const existing=(await findCommand(db,row.id,key));
           if(existing){
             if(existing.fingerprint!==fingerprint)throw new HttpError(409,'idempotency_conflict');
             if(req.url==='/v1/jobs'){
-              const submitted=submitCommand(db,row,key,fingerprint,body.revision,operation,Date.now());
-              return submitted.command?commandResponse(row,submitted.command):submitted;
+              const submitted=(await submitCommand(db,row,key,fingerprint,body.revision,operation,Date.now()));
+              return submitted.command?(await commandResponse(row,submitted.command)):submitted;
             }
-            return commandResponse(row,existing);
+            return (await commandResponse(row,existing));
           }
           if(req.url==='/v1/jobs'){
-            const receipt=receiptResponse(row,key,fingerprint);
+            const receipt=(await receiptResponse(row,key,fingerprint));
             if(receipt)return receipt;
             if(row.revision!==body.revision)return {status:409,body:{ok:false,error:'revision_conflict',revision:row.revision}};
-            const submitted=submitCommand(db,row,key,fingerprint,body.revision,operation,Date.now());
-            return submitted.command?commandResponse(row,submitted.command):submitted;
+            const submitted=(await submitCommand(db,row,key,fingerprint,body.revision,operation,Date.now()));
+            return submitted.command?(await commandResponse(row,submitted.command)):submitted;
           }
         }
         return executeAction(row,operation,key,fingerprint,body.revision);
@@ -434,7 +435,10 @@ export async function makeServer({ dataDir = process.env.DATA_DIR || resolve(roo
       // Parse bounded bodies before taking the cross-process lock.
       if(req.method==='POST'&&(req.url==='/v1/action'||req.url==='/v1/jobs'||req.url==='/v1/session/refresh'||req.url.startsWith('/v1/account/')))req[parsedBody]=await readJson(req);
       if(req.method==='GET'&&req.url==='/metrics')return handler(req,res);
-      await authorityGate.run(()=>db.exclusive(()=>handler(req,res)));
+      await authorityGate.run(()=>{
+        if(req.method==='OPTIONS'||(req.method==='GET'&&['/health','/ready'].includes(req.url)))return handler(req,res);
+        return db.exclusive(()=>handler(req,res),{readOnly:req.method==='GET'});
+      });
     }catch(err){
       if(!res.headersSent&&!res.destroyed){
         if(err.status===503)res.setHeader('retry-after','2');
@@ -443,7 +447,7 @@ export async function makeServer({ dataDir = process.env.DATA_DIR || resolve(roo
     }
   });
   server.processCommand=processCommand;
-  server.closeAuthority=async()=>{stopping=true;authorityGate.close();await authorityGate.idle();db.close();};
+  server.closeAuthority=async()=>{stopping=true;authorityGate.close();await authorityGate.idle();await db.close();};
   server.requestTimeout=20000;
   server.headersTimeout=10000;
   server.maxRequestsPerSocket=100;
