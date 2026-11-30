@@ -1,0 +1,4 @@
+psycopg==3.2.9
+psycopg-binary==3.2.9
+redis==5.2.1
+typing-extensions==4.13.2
