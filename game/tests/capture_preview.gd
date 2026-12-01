@@ -1,7 +1,7 @@
 extends SceneTree
 
 func _initialize() -> void:
-	create_timer(65.0, true, false, true).timeout.connect(_watchdog)
+	create_timer(80.0, true, false, true).timeout.connect(_watchdog)
 	call_deferred("_run")
 
 func _watchdog() -> void:
@@ -9,7 +9,7 @@ func _watchdog() -> void:
 	quit(1)
 
 func _capture(path: String) -> bool:
-	await create_timer(0.13).timeout
+	await create_timer(0.24).timeout
 	await process_frame
 	await process_frame
 	await RenderingServer.frame_post_draw
@@ -352,6 +352,11 @@ func _run() -> void:
 		for target_button in scene.lobby.targets.values():
 			if not lobby_bounds.encloses(target_button.get_global_rect()) or target_button.size.y < 44:
 				push_error("Lobby target outside viewport: " + suffix)
+				quit(1)
+				return
+		for nav_target in scene.nav_buttons.values():
+			if not lobby_bounds.encloses(nav_target.get_global_rect()) or nav_target.size.y < 44:
+				push_error("Sanctuary navigation outside viewport: " + suffix)
 				quit(1)
 				return
 		for target in ["campaign","collection","summon"]:

@@ -12,3 +12,6 @@ bash tools/prepare_client.sh "$HOME/.local/bin/godot4.5.2"
 "$HOME/.local/bin/godot4.5.2" --path game
 ```
 Use Android Emulator preset for x86_64, Android for ARM64. Existing active beta deployment is not changed by this branch; keep maintenance until operational migration is approved.
+
+## Art review iteration 2
+Owner accepted six functional criteria but withheld aesthetic approval. The lobby uses one transparent atmospheric scrim, open emblem navigation, reduced panel density, a larger central hero with ornamented nameplate, a dedicated original vector celestial portal illustration and chapter progress card. The technical footer is hidden in the sanctuary only; online status and pending retry remain visible. Existing details retain legacy HUD and controls. Transition fade is more visible and respects reduced motion and low-power modes. No claim of final art or physical Android validation. Compare actual screenshots before approving.

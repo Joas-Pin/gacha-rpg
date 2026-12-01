@@ -43,6 +43,7 @@ func _run() -> void:
 	scene._home()
 	check(scene.page == "home", "Offline home remains available")
 	check(is_instance_valid(scene.lobby) and not scene.lobby.state["online"] and scene.lobby.hero.texture != null,"Celestial lobby uses existing character art")
+	check(scene.lobby_shade.visible and not scene.lobby_footer.visible and scene.nav_buttons["home"].custom_minimum_size.y >= 58,"Immersive sanctuary chrome")
 	# Opening missions can normalize the UTC day; normalize before testing read-only navigation.
 	scene.profile.sync_day()
 	var lobby_before: String = scene.profile.export_code()
@@ -57,6 +58,7 @@ func _run() -> void:
 	check(scene.home_feature == 1, "Home hero showcase rotates")
 	scene._campaign()
 	check(scene.page == "campaign", "Campaign opens")
+	check(not scene.lobby_shade.visible and scene.lobby_footer.visible,"Non-lobby screens restore their HUD")
 	check(scene.map_stage_buttons.size() == 12 and not scene.map_stage_buttons[0].disabled and scene.map_stage_buttons[1].disabled,"Map progression gates")
 	scene._choose_stage(2)
 	check(scene.page == "campaign","Locked stage cannot open")

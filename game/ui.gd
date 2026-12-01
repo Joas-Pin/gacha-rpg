@@ -126,6 +126,9 @@ var home_feature: int = 0
 var remote_feature: int = 0
 var lobby
 var mode_label: Label
+var lobby_header: PanelContainer
+var lobby_footer: PanelContainer
+var lobby_shade: TextureRect
 var synergy_label: Label
 var start_button: Button
 var backup_input: TextEdit
@@ -196,6 +199,14 @@ func _ready() -> void:
 	scrim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	scrim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(scrim)
+	lobby_shade = TextureRect.new()
+	lobby_shade.texture = preload("res://assets/ui/celestial/sanctuary_shade.svg")
+	lobby_shade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	lobby_shade.stretch_mode = TextureRect.STRETCH_SCALE
+	lobby_shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	lobby_shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	lobby_shade.hide()
+	add_child(lobby_shade)
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	for side in ["left","right","top","bottom"]:
@@ -205,6 +216,7 @@ func _ready() -> void:
 	root.add_theme_constant_override("separation", 6)
 	margin.add_child(root)
 	var header_panel := PanelContainer.new()
+	lobby_header = header_panel
 	header_panel.add_theme_stylebox_override("panel", CelestialKit.frame("panel"))
 	root.add_child(header_panel)
 	var header := HBoxContainer.new()
@@ -246,6 +258,7 @@ func _ready() -> void:
 	root.add_child(body)
 	root.add_child(nav)
 	var footer := PanelContainer.new()
+	lobby_footer = footer
 	footer.add_theme_stylebox_override("panel",CelestialKit.frame("panel"))
 	root.add_child(footer)
 	note = _label(footer, "", 14)
@@ -347,22 +360,35 @@ func _screen(name: String, heading: String) -> void:
 	if page_transition != null and page_transition.is_valid():
 		page_transition.kill()
 	body.modulate.a = 1.0
-	if not reduce_motion:
-		body.modulate.a = 0.88
+	if not reduce_motion and not low_power:
+		body.modulate.a = 0.48
 		page_transition = body.create_tween()
-		page_transition.tween_property(body,"modulate:a",1.0,0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		page_transition.tween_property(body,"modulate:a",1.0,0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	timer.stop()
 	running = false
 	_reset_motion()
 	_close_reveal()
 	_clear_cutin()
 	page = name
+	var sanctuary: bool = page == "home" or (page == "cloud" and cloud_tab == "home")
+	lobby_shade.visible = sanctuary
+	lobby_footer.visible = not sanctuary
+	if sanctuary:
+		lobby_header.add_theme_stylebox_override("panel",CelestialKit.open_style(Color.TRANSPARENT))
+	else:
+		lobby_header.add_theme_stylebox_override("panel",CelestialKit.frame("panel"))
 	scrim.color = Color("#0B102026") if page == "battle" else Color("#0B102077")
 	nav.visible = page not in ["battle","gateway","account","live"]
 	var selected: String = str({"home":"home","campaign":"campaign","heroes":"collection","summon":"summon","team":"formation","endgame":"endgame"}.get(cloud_tab,"")) if page == "cloud" else name
 	for key in nav_buttons:
 		var btn: Button = nav_buttons[key]
-		CelestialKit.decorate(btn,str(key),key == selected,true)
+		if sanctuary:
+			CelestialKit.sanctuary_action(btn,str(key),key == selected,true)
+		else:
+			CelestialKit.decorate(btn,str(key),key == selected,true)
+			btn.remove_theme_color_override("icon_normal_color")
+			btn.remove_theme_color_override("icon_hover_color")
+			btn.remove_theme_color_override("icon_pressed_color")
 		if key == "settings":
 			btn.text = "Conta" if page == "cloud" else "Ajustes"
 			btn.icon = CelestialKit.icon("account" if page == "cloud" else "settings")
@@ -372,7 +398,7 @@ func _screen(name: String, heading: String) -> void:
 	for child in body.get_children():
 		body.remove_child(child)
 		child.queue_free()
-	title_label.text = "ASTRAL  •  " + heading
+	title_label.text = "SANTUÁRIO CELESTIAL" if sanctuary else "ASTRAL  •  " + heading
 	title_label.add_theme_color_override("font_color", Color("#F4C66B"))
 	if sound != null and not muted:
 		sound.select_music("chronicle" if name in ["chronicle","hero_story"] else ("boss" if name == "battle" and battle_stage % 4 == 0 else (("endgame" if mode != "campaign" else "battle") if name == "battle" else ("summon" if name == "summon" else ("campaign" if name == "campaign" else "menu")))))
@@ -431,7 +457,7 @@ func _show_lobby(online: bool) -> void:
 	state["featured"] = Roster.FEATURED[feature]
 	state["animate"] = not reduce_motion and not low_power
 	backdrop.texture = Art.background(int(state["stage"]))
-	scrim.color = Color("#0B102044")
+	scrim.color = Color("#0B102018")
 	lobby = CelestialLobby.instantiate()
 	lobby.configure(state)
 	lobby.destination.connect(_lobby_destination.bind(online))
