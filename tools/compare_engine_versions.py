@@ -30,14 +30,25 @@ def run(binary, version, root, output, previous=None):
             "res://tests/engine_compat.gd", "--", str(output), str(project / "profile.cfg")]
     if previous is not None:
         args.append(str(previous))
-    result = subprocess.run(args, capture_output=True, text=True, timeout=120,
-                            env={**os.environ, "XDG_DATA_HOME": str(project / "data"),
-                                 "XDG_CONFIG_HOME": str(project / "config"),
-                                 "XDG_CACHE_HOME": str(project / "cache")})
-    print(result.stdout, result.stderr, sep="", end="")
-    if result.returncode or any(marker in result.stdout + result.stderr
+    # Keep logs even if GDScript aborts before quit() or the child times out.
+    output.unlink(missing_ok=True)
+    log = output.with_suffix(".log")
+    env = {**os.environ, "XDG_DATA_HOME": str(project / "data"),
+           "XDG_CONFIG_HOME": str(project / "config"),
+           "XDG_CACHE_HOME": str(project / "cache")}
+    print(f"Running {version}: {output.name}", flush=True)
+    try:
+        with log.open("w", encoding="utf-8") as stream:
+            result = subprocess.run(args, stdout=stream, stderr=subprocess.STDOUT,
+                                    text=True, timeout=120, env=env)
+    finally:
+        diagnostics = log.read_text(encoding="utf-8", errors="replace")
+        print(diagnostics, end="", flush=True)
+    if result.returncode or any(marker in diagnostics
                                 for marker in ("SCRIPT ERROR", "Parse Error", "ERROR:")):
         raise ValueError("engine fixture failed: " + version)
+    if not output.is_file():
+        raise ValueError("missing engine fixture output: " + version)
     data = json.loads(output.read_text())
     if len(data["cases"]) != 95 or len(data["drops"]) != 40:
         raise ValueError("incomplete engine fixture")

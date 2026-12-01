@@ -12,7 +12,7 @@ def elf(align=16384, machine=62, offset=0, address=0, ptype=1):
     struct.pack_into("<HHI", data, 16, 3, machine, 1)
     struct.pack_into("<Q", data, 32, 64)
     struct.pack_into("<HHH", data, 52, 64, 56, 1)
-    struct.pack_into("<IIQQQQQQ", data, 64, ptype, 5, offset, address, 64, 64, align)
+    struct.pack_into("<IIQQQQQQ", data, 64, ptype, 5, offset, address, address, 64, 64, align)
     return bytes(data)
 
 

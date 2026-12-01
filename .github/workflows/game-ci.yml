@@ -119,6 +119,7 @@ jobs:
           unzip -q /tmp/godot-baseline.zip -d /tmp/godot-baseline
           python3 tools/compare_engine_versions.py /tmp/godot-baseline/Godot_v4.4.1-stable_linux.x86_64 "$(command -v godot)" build/engine-compat
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
         with:
           name: astral-engine-compat
           path: build/engine-compat/
