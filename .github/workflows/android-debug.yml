@@ -18,9 +18,9 @@ concurrency:
 jobs:
   android:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 35
     env:
-      GODOT_VERSION: 4.4.1
+      GODOT_VERSION: 4.5.2
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
@@ -34,11 +34,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          sdkmanager "platform-tools" "build-tools;34.0.0" "platforms;android-34"
+          sdkmanager "platform-tools" "build-tools;35.0.0" "platforms;android-35"
           mkdir -p "$HOME/.android"
           keytool -genkeypair -keystore "$HOME/.android/astral-debug.keystore" -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Astral CI Debug"
           mkdir -p "$HOME/.config/godot"
-          cat > "$HOME/.config/godot/editor_settings-4.4.tres" <<EOF
+          cat > "$HOME/.config/godot/editor_settings-4.5.tres" <<EOF
           [gd_resource type="EditorSettings" format=3]
 
           [resource]
@@ -161,13 +161,30 @@ jobs:
           godot --headless --path game --export-debug Android "$PWD/build/android/astral-debug.apk" 2>&1 | tee /tmp/android-export.log
           if grep -E "No project icon specified|SCRIPT ERROR|Parse Error" /tmp/android-export.log; then exit 1; fi
           test -s build/android/astral-debug.apk
-          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify build/android/astral-debug.apk
-          "$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging build/android/astral-debug.apk | tee /tmp/apk-badging.txt
+          python3 tools/test_verify_android_apk.py
+          python3 tools/verify_android_apk.py build/android/astral-debug.apk --abi arm64-v8a --sdk "$ANDROID_HOME" --report build/android/compat-android-debug.json
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging build/android/astral-debug.apk | tee /tmp/apk-badging.txt
           grep -q "application-icon-" /tmp/apk-badging.txt
           grep -q "versionCode='40'" /tmp/apk-badging.txt
           grep -q "versionName='0.0.40'" /tmp/apk-badging.txt
           grep -q "package: name='tech.manjo.astral'" /tmp/apk-badging.txt
           python3 tools/release_manifest.py build/android android-debug
+      - name: Export and verify x86_64 emulator APK
+        if: github.event_name != 'workflow_dispatch' || !inputs.persistent_beta
+        shell: bash
+        run: |
+          set -euo pipefail
+          export GODOT_ANDROID_KEYSTORE_DEBUG_PATH="$HOME/.android/astral-debug.keystore"
+          export GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey
+          export GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android
+          godot --headless --path game --export-debug "Android Emulator" "$PWD/build/android/astral-emulator-debug.apk" 2>&1 | tee /tmp/android-emulator-export.log
+          if grep -E "SCRIPT ERROR|Parse Error|ERROR:" /tmp/android-emulator-export.log; then exit 1; fi
+          python3 tools/verify_android_apk.py build/android/astral-emulator-debug.apk --abi x86_64 --sdk "$ANDROID_HOME" --report build/android/compat-android-emulator.json
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging build/android/astral-emulator-debug.apk > /tmp/emulator-badging.txt
+          grep -q "versionCode='40'" /tmp/emulator-badging.txt
+          grep -q "versionName='0.0.40'" /tmp/emulator-badging.txt
+          grep -q "package: name='tech.manjo.astral'" /tmp/emulator-badging.txt
+          python3 tools/release_manifest.py build/android android-emulator
       - name: Smoke test release-mode export with disposable CI key
         if: github.event_name != 'workflow_dispatch' || !inputs.persistent_beta
         shell: bash
@@ -178,8 +195,8 @@ jobs:
           export GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=android
           godot --headless --path game --export-release Android "$RUNNER_TEMP/astral-release-smoke.apk" 2>&1 | tee /tmp/android-release-smoke.log
           if grep -E "SCRIPT ERROR|Parse Error|ERROR:" /tmp/android-release-smoke.log; then exit 1; fi
-          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify "$RUNNER_TEMP/astral-release-smoke.apk"
-          "$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging "$RUNNER_TEMP/astral-release-smoke.apk" > /tmp/android-release-smoke-badging.txt
+          python3 tools/verify_android_apk.py "$RUNNER_TEMP/astral-release-smoke.apk" --abi arm64-v8a --sdk "$ANDROID_HOME"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$RUNNER_TEMP/astral-release-smoke.apk" > /tmp/android-release-smoke-badging.txt
           grep -q "versionCode='40'" /tmp/android-release-smoke-badging.txt
           if grep -q '^application-debuggable' /tmp/android-release-smoke-badging.txt; then exit 1; fi
           rm -f "$RUNNER_TEMP/astral-release-smoke.apk"
@@ -197,8 +214,8 @@ jobs:
           godot --headless --path game --export-release Android "$PWD/build/android/astral-beta.apk" 2>&1 | tee /tmp/android-beta-export.log
           if grep -E "SCRIPT ERROR|Parse Error|ERROR:" /tmp/android-beta-export.log; then exit 1; fi
           test -s build/android/astral-beta.apk
-          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --print-certs build/android/astral-beta.apk
-          "$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging build/android/astral-beta.apk > /tmp/beta-badging.txt
+          python3 tools/verify_android_apk.py build/android/astral-beta.apk --abi arm64-v8a --sdk "$ANDROID_HOME" --report build/android/compat-android-beta.json
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging build/android/astral-beta.apk > /tmp/beta-badging.txt
           grep -q "versionCode='40'" /tmp/beta-badging.txt
           grep -q "versionName='0.0.40'" /tmp/beta-badging.txt
           grep -q "package: name='tech.manjo.astral'" /tmp/beta-badging.txt
@@ -217,6 +234,7 @@ jobs:
           path: |
             build/android/astral-beta.apk
             build/android/manifest-android-beta.json
+            build/android/compat-android-beta.json
           if-no-files-found: error
           retention-days: 7
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -226,5 +244,16 @@ jobs:
           path: |
             build/android/astral-debug.apk
             build/android/manifest-android-debug.json
+            build/android/compat-android-debug.json
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: github.event_name != 'workflow_dispatch' || !inputs.persistent_beta
+        with:
+          name: astral-android-emulator
+          path: |
+            build/android/astral-emulator-debug.apk
+            build/android/manifest-android-emulator.json
+            build/android/compat-android-emulator.json
           if-no-files-found: error
           retention-days: 7

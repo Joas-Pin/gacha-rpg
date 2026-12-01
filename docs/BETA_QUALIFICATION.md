@@ -45,3 +45,24 @@ mkdir -p release-evidence
 (umask 077; set -C; python3 tools/device_qualification.py > release-evidence/android-device.json)
 ```
 The script reads model/OS/ABI/package version and debug/emulator hints only. No serial, logcat, credentials, screenshots or automatic install. It leaves manual checks null. It cannot attest physical hardware or verify installed signer/commit. Verify APK manifest hash and apksigner fingerprint separately. Use device review checklist in docs/BETA_PLAYTEST.md and record actual observed failures. Run on at least one low/mid-range and one more capable physical device, including the supported OS floor (confirm export min SDK). No fabricated device or FPS evidence. Existing release policy v3 and independent privacy/security reviews remain mandatory; device report is supplemental evidence, not a gate bypass.
+
+
+## Android compatibility hardening (v0.0.40)
+Godot 4.5.2 stable replaces 4.4.1 in client, CI and server image. Preserve game version 0.0.40, package ID, profile format, replay v1 and all database schemas. The observed Android 15 x86_64 16 KB crash was in the native ELF loader; old APK libraries had 4 KB LOAD alignment. Local experimental 4.5.2 debug client started and completed offline and remote gameplay against the old backend. This does not certify the rebuilt backend or physical ARM64 devices.
+
+Use the official 4.5.2 editor and matching export templates, Java 17, Android SDK Platform 35 and Build Tools 35.0.0. Official templates are precompiled with NDK r28b; installing that NDK locally does not change existing ELF binaries. Keep the older binary for rollback and comparison. Prepare assets before launch; generated PNG/audio files stay ignored:
+```bash
+bash tools/prepare_client.sh "$HOME/.local/bin/godot4.5.2"
+"$HOME/.local/bin/godot4.5.2" --path game
+mkdir -p build/android
+"$HOME/.local/bin/godot4.5.2" --headless --path game --export-debug "Android Emulator" "$PWD/build/android/astral-emulator-debug.apk"
+python3 tools/verify_android_apk.py build/android/astral-emulator-debug.apk --abi x86_64 --sdk "$ANDROID_HOME"
+```
+Configure Android SDK and Java paths in Godot 4.5 editor settings first. Android preset stays ARM64-only for distribution; Android Emulator is debug/testing only (same package ID, separate build artifact). CI verifies exact ABI, required libraries and every native ELF64 PT_LOAD segment (at least 16 KB and congruent offsets), ZIP alignment using zipalign -c -P 16 4, and APK signature. It also checks release-mode and persistent beta builds; debug signatures may differ between CI and local installations. Never uninstall over a valuable local save; back it up and use compatible signing or a separate test device. No store-ready AAB or physical device certification is implied.
+
+Game CI compares 95 seeded battle/replay fixtures (72 campaign, 20 endgame, 3 arena), 40 seeded summons, profile/economy and cross-engine save loading in both directions using isolated projects. This is a regression sample, not a proof of all possible seeds or Android/Linux determinism. Existing game and server suites remain mandatory. Compare locally:
+```bash
+python3 tools/compare_engine_versions.py "$HOME/.local/bin/godot4.4.1" "$HOME/.local/bin/godot4.5.2" build/engine-compat
+```
+
+For an existing private beta, leave maintenance on, stop writers, create and verify the beta-specific backup, preserve exact Compose overrides and capture old image IDs before rebuilding (see CLOSED_BETA.md). Do not run activate/init, import, down -v or mix worker versions. Upgrade all Godot-containing services together using the established beta helper; verify engine versions, health, queue/replay behavior and persistence before reopening only for synthetic tests. Keep rollback images and backup protected. If regression occurs, retain maintenance and use the previously verified beta-aware images; never restore a stale database over confirmed progress without explicit recovery approval. No live deployment is performed by CI.

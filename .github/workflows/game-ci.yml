@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
-      GODOT_VERSION: 4.4.1
+      GODOT_VERSION: 4.5.2
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Install Godot and web export templates
@@ -111,6 +111,18 @@ jobs:
         run: bash tools/run_godot_test.sh res://tests/battle_test.gd
       - name: Collection and economy tests
         run: bash tools/run_godot_test.sh res://tests/profile_test.gd
+      - name: Cross-engine deterministic gameplay and save compatibility
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 https://github.com/godotengine/godot-builds/releases/download/4.4.1-stable/Godot_v4.4.1-stable_linux.x86_64.zip -o /tmp/godot-baseline.zip
+          unzip -q /tmp/godot-baseline.zip -d /tmp/godot-baseline
+          python3 tools/compare_engine_versions.py /tmp/godot-baseline/Godot_v4.4.1-stable_linux.x86_64 "$(command -v godot)" build/engine-compat
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: astral-engine-compat
+          path: build/engine-compat/
+          if-no-files-found: error
       - name: Deterministic balance audit
         run: |
           mkdir -p build/balance

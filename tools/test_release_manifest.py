@@ -27,6 +27,14 @@ class ReleaseManifestTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 make_manifest(folder, "android-debug")
 
+    def test_emulator_separate_from_arm64(self):
+        with tempfile.TemporaryDirectory() as directory:
+            folder = Path(directory)
+            (folder / "astral-debug.apk").write_bytes(b"arm64")
+            (folder / "astral-emulator-debug.apk").write_bytes(b"x86_64")
+            result = make_manifest(folder, "android-emulator")
+            self.assertEqual([f["name"] for f in result["files"]], ["astral-emulator-debug.apk"])
+
     def test_beta_does_not_include_debug(self):
         with tempfile.TemporaryDirectory() as directory:
             folder = Path(directory)

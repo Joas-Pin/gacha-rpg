@@ -1,5 +1,5 @@
 # Astral Live Service Foundation (development only)
-Node 22.13+ and Godot 4.4.1. SQLite schema v1 (node:sqlite), WAL; anonymous player ID, hashed bearer, 30-day fixed session lifetime. No password/recovery/account linking. Logout permanently revokes the only credential; test accounts may become inaccessible. No paid features or analytics.
+Node 22.13+ and Godot 4.5.2. SQLite schema v1 (node:sqlite), WAL; anonymous player ID, hashed bearer, 30-day fixed session lifetime. No password/recovery/account linking. Logout permanently revokes the only credential; test accounts may become inaccessible. No paid features or analytics.
 
 Run from repository root after Godot import: `node server/server.mjs`; or `docker compose up --build` (amd64 image recipe). Listener defaults to loopback; Compose exposes loopback only. Use a dedicated test volume. `ALLOWED_ORIGIN` enables exactly one browser origin; never expose this HTTP service publicly. Android real-device TLS/permissions and browser CORS need validation.
 
