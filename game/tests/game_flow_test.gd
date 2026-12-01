@@ -42,6 +42,11 @@ func _run() -> void:
 	scene.tutorial_step = 0
 	scene._home()
 	check(scene.page == "home", "Offline home remains available")
+	check(is_instance_valid(scene.lobby) and not scene.lobby.state["online"] and scene.lobby.hero.texture != null,"Celestial lobby uses existing character art")
+	var lobby_before: String = scene.profile.export_code()
+	scene.lobby.targets["missions"].pressed.emit()
+	check(scene.page == "missions" and scene.profile.export_code() == lobby_before,"Lobby routing does not mutate profile")
+	scene._home()
 	check(scene.nav.get_index() > scene.body.get_index(),"Bottom navigation")
 	for key in scene.nav_buttons:
 		var button: Button = scene.nav_buttons[key]
@@ -283,7 +288,7 @@ func _run() -> void:
 	scene._settings()
 	check(scene.page == "settings", "Settings open")
 	scene._diagnostics_page()
-	check(scene.page == "diagnostics" and scene._diagnostics_text().contains("0.0.40"),"Local diagnostics version")
+	check(scene.page == "diagnostics" and scene._diagnostics_text().contains("0.0.41"),"Local diagnostics version")
 	var saved_count: int = scene.battle.history.size()
 	scene._set_quality(1)
 	check(scene.low_power and Engine.max_fps == 30 and scene.battle.history.size() == saved_count,"Economy profile does not step battle")
@@ -307,6 +312,17 @@ func _run() -> void:
 	check(scene.page == "account" and scene.account_password.secret and scene.account_recovery.secret and scene.account_invite.secret and is_instance_valid(scene.account_scroll),"Account UI masks secrets")
 	scene.live.snapshot = {"gold":123,"gems":456,"stage":1,"cleared":0,"heroes":{"0":{"level":2,"gear":0,"rank":0,"shards":0}},"team":[0,1,2,3]}
 	scene.live.revision = 1
+	scene._cloud_page("home")
+	check(scene.lobby.state["online"] and scene.lobby.state["gold"] == 123 and scene.lobby.state["gems"] == 456,"Remote lobby reads only remote state")
+	var offline_feature: int = scene.home_feature
+	scene.lobby.targets["next"].pressed.emit()
+	check(scene.remote_feature == 1 and scene.home_feature == offline_feature,"Independent showcase selection")
+	scene.nav_buttons["campaign"].pressed.emit()
+	check(scene.page == "cloud" and scene.cloud_tab == "campaign","Shared navigation preserves online mode")
+	scene._cloud_page("home")
+	scene._set_motion(true)
+	check(not scene.lobby.animated,"Reduced motion stops lobby animation")
+	scene._set_motion(false)
 	for tab in ["campaign","heroes","summon","team","missions","history","endgame","events","social"]:
 		scene._cloud_page(tab)
 		check(scene.page == "cloud" and scene.cloud_tab == tab and scene.gold_label.text.contains("123"),"Remote tab: " + tab)

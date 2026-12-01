@@ -165,8 +165,8 @@ jobs:
           python3 tools/verify_android_apk.py build/android/astral-debug.apk --abi arm64-v8a --sdk "$ANDROID_HOME" --report build/android/compat-android-debug.json
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging build/android/astral-debug.apk | tee /tmp/apk-badging.txt
           grep -q "application-icon-" /tmp/apk-badging.txt
-          grep -q "versionCode='40'" /tmp/apk-badging.txt
-          grep -q "versionName='0.0.40'" /tmp/apk-badging.txt
+          grep -q "versionCode='41'" /tmp/apk-badging.txt
+          grep -q "versionName='0.0.41'" /tmp/apk-badging.txt
           grep -q "package: name='tech.manjo.astral'" /tmp/apk-badging.txt
           python3 tools/release_manifest.py build/android android-debug
       - name: Export and verify x86_64 emulator APK
@@ -181,8 +181,8 @@ jobs:
           if grep -E "SCRIPT ERROR|Parse Error|ERROR:" /tmp/android-emulator-export.log; then exit 1; fi
           python3 tools/verify_android_apk.py build/android/astral-emulator-debug.apk --abi x86_64 --sdk "$ANDROID_HOME" --report build/android/compat-android-emulator.json
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging build/android/astral-emulator-debug.apk > /tmp/emulator-badging.txt
-          grep -q "versionCode='40'" /tmp/emulator-badging.txt
-          grep -q "versionName='0.0.40'" /tmp/emulator-badging.txt
+          grep -q "versionCode='41'" /tmp/emulator-badging.txt
+          grep -q "versionName='0.0.41'" /tmp/emulator-badging.txt
           grep -q "package: name='tech.manjo.astral'" /tmp/emulator-badging.txt
           python3 tools/release_manifest.py build/android android-emulator
       - name: Smoke test release-mode export with disposable CI key
@@ -197,7 +197,7 @@ jobs:
           if grep -E "SCRIPT ERROR|Parse Error|ERROR:" /tmp/android-release-smoke.log; then exit 1; fi
           python3 tools/verify_android_apk.py "$RUNNER_TEMP/astral-release-smoke.apk" --abi arm64-v8a --sdk "$ANDROID_HOME"
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$RUNNER_TEMP/astral-release-smoke.apk" > /tmp/android-release-smoke-badging.txt
-          grep -q "versionCode='40'" /tmp/android-release-smoke-badging.txt
+          grep -q "versionCode='41'" /tmp/android-release-smoke-badging.txt
           if grep -q '^application-debuggable' /tmp/android-release-smoke-badging.txt; then exit 1; fi
           rm -f "$RUNNER_TEMP/astral-release-smoke.apk"
       - name: Export signed release-mode beta APK
@@ -216,8 +216,8 @@ jobs:
           test -s build/android/astral-beta.apk
           python3 tools/verify_android_apk.py build/android/astral-beta.apk --abi arm64-v8a --sdk "$ANDROID_HOME" --report build/android/compat-android-beta.json
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging build/android/astral-beta.apk > /tmp/beta-badging.txt
-          grep -q "versionCode='40'" /tmp/beta-badging.txt
-          grep -q "versionName='0.0.40'" /tmp/beta-badging.txt
+          grep -q "versionCode='41'" /tmp/beta-badging.txt
+          grep -q "versionName='0.0.41'" /tmp/beta-badging.txt
           grep -q "package: name='tech.manjo.astral'" /tmp/beta-badging.txt
           if grep -q '^application-debuggable' /tmp/beta-badging.txt; then exit 1; fi
           python3 tools/release_manifest.py build/android android-beta

@@ -48,3 +48,6 @@ Menu: etéreo e elegante; combate: orquestral/fantasia épica com pulsação; ch
 3. Batalha legível em celular, sem tapar vida/energia/status; nenhum personagem chibi.
 4. Gacha apresenta arte original e recompensa clara, sem comprometer acessibilidade.
 5. CI Web e Android verdes; aprovação visual e sonora em playtest real antes de declarar acabamento final.
+
+## Celestial UI foundation (v0.0.41)
+Original scalable SVG nine-slice frames, 18 semantic celestial emblems, orbital decoration and shared scene composition. The approved existing hero art and scenery are reused. The sanctuary has a central rotating featured hero, contextual destinations and an adventure card; the online and offline presenters expose separate read-only state. Existing campaign, collection, formation, summon and battle flows remain the source of gameplay behavior. No fake balances, notifications, purchases or automatic resource grants. Reduced motion/economy mode disables ambient lobby animation. All new labels remain live Godot text. Screenshots are review evidence, not automatic artistic approval. Dedicated new painted lobby backdrop, bespoke font licensing, full safe-area pass, complete downstream screen redesign and physical device qualification remain open.

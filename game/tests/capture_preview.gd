@@ -302,6 +302,10 @@ func _run() -> void:
 	scene.live.revision = 0
 	scene.live.live_catalog = {"version":1,"server_time":1796083200000,"day":20788,"login_reward":{"gold":30,"gems":20},"banners":[{"id":"fixture","label":"Crescente Absoluto","featured":13,"ends_at":"2027-01-01T00:00:00Z"}],"events":[{"id":"fixture_event","label":"Vanguarda Celestial","metric":"wins","target":3,"ends_at":"2027-01-01T00:00:00Z","reward":{"gold":150,"gems":50}}]}
 	scene.live.live_state = {"pity":{"fixture":12},"events":{"fixture_event":{"count":2,"claimed":false}},"login_day":-1}
+	scene._cloud_page("home")
+	if not await _capture(folder + "/90-celestial-online.png"):
+		quit(1)
+		return
 	for tab in ["campaign","heroes","summon","team","missions","history","endgame","events"]:
 		scene._cloud_page(tab)
 		if not await _capture(folder + "/76-online-" + tab + ".png"):
@@ -344,6 +348,12 @@ func _run() -> void:
 		if not await _capture(folder + "/23-home-" + suffix + ".png"):
 			quit(1)
 			return
+		var lobby_bounds := Rect2(Vector2.ZERO,scene.size).grow(2.0)
+		for target_button in scene.lobby.targets.values():
+			if not lobby_bounds.encloses(target_button.get_global_rect()) or target_button.size.y < 44:
+				push_error("Lobby target outside viewport: " + suffix)
+				quit(1)
+				return
 		for target in ["campaign","collection","summon"]:
 			match target:
 				"campaign": scene._campaign()
@@ -389,5 +399,5 @@ func _run() -> void:
 			return
 	for suffix in ["",".bak",".tmp"]:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(scene.save_path+suffix))
-	print("Screenshot capture completed: 89 screens")
+	print("Screenshot capture completed: 90 screens")
 	quit(0)

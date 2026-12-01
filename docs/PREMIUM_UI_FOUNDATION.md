@@ -1,0 +1,14 @@
+# Premium UI Foundation & Celestial Lobby v0.0.41
+
+## Scope
+Celestial UI kit under game/assets/ui/celestial and game/ui/themes, reusable lobby scene and pure read models. Existing controller remains the transitional router: offline callbacks use Profile/Battle, online callbacks use LiveClient and authoritative receipts. Shared navigation maps the six destinations and account/settings explicitly. No network or persistence call is issued by the lobby scene itself. Featured hero selection is independent per mode and is not ownership. The notification mark is derived from actual daily mission eligibility; no fabricated rewards or live banners. Account and diagnostic flows remain accessible. The old server beta minimum stays at 40 for compatibility with installed test clients; v0.0.41 identifies as build 41. No schema or economy change.
+
+## Review
+Run Game CI, Android CI and Live Service CI. Inspect game-screenshots/00-inicio.png, 90-celestial-online.png and the five home viewport captures. Check actual Android touch targets, local/remote mode distinction, navigation, loading and pending receipts, reduced motion. The 90 screenshot capture suite is not a golden-image art approval. Owner visual approval is required before merge. A newly painted sanctuary, additional bespoke typography, safe-area/device qualification and full screen parity are subsequent work, not implied by this slice.
+
+## Local
+```bash
+bash tools/prepare_client.sh "$HOME/.local/bin/godot4.5.2"
+"$HOME/.local/bin/godot4.5.2" --path game
+```
+Use Android Emulator preset for x86_64, Android for ARM64. Existing active beta deployment is not changed by this branch; keep maintenance until operational migration is approved.
