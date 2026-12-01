@@ -43,6 +43,8 @@ func _run() -> void:
 	scene._home()
 	check(scene.page == "home", "Offline home remains available")
 	check(is_instance_valid(scene.lobby) and not scene.lobby.state["online"] and scene.lobby.hero.texture != null,"Celestial lobby uses existing character art")
+	# Opening missions can normalize the UTC day; normalize before testing read-only navigation.
+	scene.profile.sync_day()
 	var lobby_before: String = scene.profile.export_code()
 	scene.lobby.targets["missions"].pressed.emit()
 	check(scene.page == "missions" and scene.profile.export_code() == lobby_before,"Lobby routing does not mutate profile")

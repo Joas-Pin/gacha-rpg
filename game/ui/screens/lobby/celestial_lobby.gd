@@ -105,7 +105,7 @@ func _ready() -> void:
 		right.add_child(controls)
 		_action(controls,"refresh","Sincronizar")
 		if state.get("pending",false):
-			_action(controls,"retry","Pendência").disabled = int(state.get("busy",false)) != 0
+			_action(controls,"retry","Pendência").disabled = bool(state.get("busy",false)) or not bool(state.get("available",false))
 	for key in targets:
 		if online and state.get("busy",false):
 			targets[key].disabled = true
@@ -155,6 +155,8 @@ func set_animated(value: bool) -> void:
 		halo.modulate.a = 1.0
 
 func _process(delta: float) -> void:
+	if not is_instance_valid(hero) or not is_instance_valid(halo):
+		return
 	elapsed += delta
 	var drift: float = sin(elapsed*1.3)*3.0
 	hero.offset_top = 8+drift

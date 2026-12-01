@@ -124,7 +124,7 @@ var idle_accumulator: float = 0.0
 var reveal_cards: Array[Control] = []
 var home_feature: int = 0
 var remote_feature: int = 0
-var lobby: Control
+var lobby
 var mode_label: Label
 var synergy_label: Label
 var start_button: Button
@@ -365,6 +365,7 @@ func _screen(name: String, heading: String) -> void:
 		CelestialKit.decorate(btn,str(key),key == selected,true)
 		if key == "settings":
 			btn.text = "Conta" if page == "cloud" else "Ajustes"
+			btn.icon = CelestialKit.icon("account" if page == "cloud" else "settings")
 		btn.disabled = page == "cloud" and live_busy
 	backdrop.texture = Art.challenge_background(mode,battle_stage) if page == "battle" else (Art.background(selected_stage) if page in ["campaign","formation","home"] else preload("res://assets/celestial.svg"))
 	lobby = null
