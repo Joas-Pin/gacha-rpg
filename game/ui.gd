@@ -12,6 +12,9 @@ const Sound = preload("res://sound.gd")
 const LiveClient = preload("res://live_client.gd")
 const Art = preload("res://art.gd")
 const PremiumUI = preload("res://premium_ui.gd")
+const CelestialKit = preload("res://ui/themes/celestial_kit.gd")
+const CelestialLobby = preload("res://ui/screens/lobby/celestial_lobby.tscn")
+const LobbyPresenter = preload("res://ui/presenters/lobby_presenter.gd")
 const CombatFX = preload("res://combat_fx.gd")
 const CombatDirection = preload("res://combat_direction.gd")
 const CharacterMotion = preload("res://character_motion.gd")
@@ -120,6 +123,13 @@ var page_transition: Tween
 var idle_accumulator: float = 0.0
 var reveal_cards: Array[Control] = []
 var home_feature: int = 0
+var remote_feature: int = 0
+var lobby_splash: bool = false
+var lobby
+var mode_label: Label
+var lobby_header: PanelContainer
+var lobby_footer: PanelContainer
+var lobby_shade: TextureRect
 var synergy_label: Label
 var start_button: Button
 var backup_input: TextEdit
@@ -156,14 +166,8 @@ func _ready() -> void:
 	heading_font.variation_embolden = 0.35
 	theme.set_constant("line_spacing","Label",1)
 	for state in ["normal", "hover", "pressed", "disabled", "focus"]:
-		var color: Color = Color("#17243B")
-		if state == "hover":
-			color = Color("#324461")
-		elif state == "pressed":
-			color = Color("#806139")
-		elif state == "disabled":
-			color = Color("#222939")
-		theme.set_stylebox(state, "Button", _style(color, Color("#6D624A") if state == "normal" else Color("#B3955D"), 9))
+		var kind: String = str({"normal":"idle","hover":"hover","pressed":"active","disabled":"disabled","focus":"focus"}[state])
+		theme.set_stylebox(state,"Button",CelestialKit.frame(kind))
 	theme.set_color("font_color", "Label", Color("#F4F1E9"))
 	theme.set_color("font_outline_color", "Label", Color("#0B1020"))
 	theme.set_constant("outline_size", "Label", 3)
@@ -190,6 +194,14 @@ func _ready() -> void:
 	scrim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	scrim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(scrim)
+	lobby_shade = TextureRect.new()
+	lobby_shade.texture = preload("res://assets/ui/celestial/sanctuary_shade.svg")
+	lobby_shade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	lobby_shade.stretch_mode = TextureRect.STRETCH_SCALE
+	lobby_shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	lobby_shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	lobby_shade.hide()
+	add_child(lobby_shade)
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	for side in ["left","right","top","bottom"]:
@@ -199,7 +211,8 @@ func _ready() -> void:
 	root.add_theme_constant_override("separation", 6)
 	margin.add_child(root)
 	var header_panel := PanelContainer.new()
-	header_panel.add_theme_stylebox_override("panel", _style(Color("#0B1020F5"),Color("#91784C"),8))
+	lobby_header = header_panel
+	header_panel.add_theme_stylebox_override("panel", CelestialKit.frame("panel"))
 	root.add_child(header_panel)
 	var header := HBoxContainer.new()
 	header.add_theme_constant_override("separation", 8)
@@ -210,17 +223,15 @@ func _ready() -> void:
 	emblem.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	emblem.custom_minimum_size = Vector2(34,34)
 	header.add_child(emblem)
-	title_label = _label(header, "ASTRAL • crônicas", 22)
+	title_label = _label(header, "ASTRAL • crônicas", 19)
 	title_label.clip_text = true
 	title_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	wallet = _label(header, "", 15)
 	wallet.hide()
-	_wallet_icon(header,"gold")
-	gold_label = _label(header,"",15)
-	gold_label.add_theme_color_override("font_color",Color("#F4C66B"))
-	_wallet_icon(header,"crystal")
-	crystal_label = _label(header,"",15)
-	crystal_label.add_theme_color_override("font_color",Color("#D2BCFF"))
+	mode_label = _label(header,"",12)
+	mode_label.add_theme_color_override("font_color",Color("#C8D8F2"))
+	gold_label = CelestialKit.currency(header,"gold",Color("#F4C66B"))
+	crystal_label = CelestialKit.currency(header,"crystal",Color("#D2BCFF"))
 	nav = HBoxContainer.new()
 	nav.add_theme_constant_override("separation",4)
 	_nav_button("home","Início",_home)
@@ -228,10 +239,13 @@ func _ready() -> void:
 	_nav_button("collection","Heróis",_collection)
 	_nav_button("summon","Invocar",_summon_page)
 	_nav_button("formation","Formação",_normal_formation)
+	_nav_button("endgame","Desafios",_endgame_page)
 	music_button = _button(nav, "Música", _toggle_music)
 	_nav_icon(music_button,"music")
 	effects_button = _button(nav, "Efeitos", _toggle_audio)
 	_nav_icon(effects_button,"effects")
+	music_button.hide()
+	effects_button.hide()
 	_nav_button("settings","Ajustes",_settings)
 	body = VBoxContainer.new()
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -239,7 +253,8 @@ func _ready() -> void:
 	root.add_child(body)
 	root.add_child(nav)
 	var footer := PanelContainer.new()
-	footer.add_theme_stylebox_override("panel",_style(Color("#0B1020F0"),Color("#43536C"),6))
+	lobby_footer = footer
+	footer.add_theme_stylebox_override("panel",CelestialKit.open_style(Color("#0B1020CC")))
 	root.add_child(footer)
 	note = _label(footer, "", 14)
 	note.clip_text = true
@@ -289,8 +304,19 @@ func _button(parent: Container, value: String, callback: Callable) -> Button:
 	return b
 
 func _nav_button(key: String, value: String, action: Callable) -> void:
-	nav_buttons[key] = _button(nav,value,action)
-	_nav_icon(nav_buttons[key],key)
+	nav_buttons[key] = _button(nav,value,_route_navigation.bind(key,action))
+	CelestialKit.sanctuary_action(nav_buttons[key],key,false,true)
+
+func _route_navigation(key: String, offline_action: Callable) -> void:
+	if page == "cloud":
+		if live_busy:
+			return
+		if key == "settings":
+			_account_page()
+		else:
+			_cloud_page(str({"home":"home","campaign":"campaign","collection":"heroes","summon":"summon","formation":"team","endgame":"endgame"}.get(key,"home")))
+	else:
+		offline_action.call()
 
 func _nav_icon(button: Button,key: String) -> void:
 	button.icon = PremiumUI.icon(key)
@@ -315,7 +341,7 @@ func _accent(button: Button, tint: Color) -> void:
 
 func _panel(parent: Container) -> VBoxContainer:
 	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", _style(PremiumUI.PANEL, Color("#766546"), 12))
+	panel.add_theme_stylebox_override("panel", CelestialKit.frame("panel"))
 	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	parent.add_child(panel)
@@ -329,30 +355,41 @@ func _screen(name: String, heading: String) -> void:
 	if page_transition != null and page_transition.is_valid():
 		page_transition.kill()
 	body.modulate.a = 1.0
-	if not reduce_motion:
-		body.modulate.a = 0.88
+	if not reduce_motion and not low_power:
+		body.modulate.a = 0.48
 		page_transition = body.create_tween()
-		page_transition.tween_property(body,"modulate:a",1.0,0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		page_transition.tween_property(body,"modulate:a",1.0,0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	timer.stop()
 	running = false
 	_reset_motion()
 	_close_reveal()
 	_clear_cutin()
 	page = name
+	var sanctuary: bool = page == "home" or (page == "cloud" and cloud_tab == "home")
+	lobby_shade.visible = page not in ["battle","gateway","account","live"]
+	lobby_footer.visible = not sanctuary
+	if lobby_shade.visible:
+		lobby_header.add_theme_stylebox_override("panel",CelestialKit.open_style(Color.TRANSPARENT))
+	else:
+		lobby_header.add_theme_stylebox_override("panel",CelestialKit.frame("panel"))
 	scrim.color = Color("#0B102026") if page == "battle" else Color("#0B102077")
-	nav.visible = page not in ["battle","gateway","cloud","account","live"]
+	nav.visible = page not in ["battle","gateway","account","live"]
+	var selected: String = str({"home":"home","campaign":"campaign","heroes":"collection","summon":"summon","team":"formation","endgame":"endgame"}.get(cloud_tab,"")) if page == "cloud" else name
 	for key in nav_buttons:
 		var btn: Button = nav_buttons[key]
-		if key == name:
-			_accent(btn,Color("#F4C66B"))
-		else:
-			for state in ["normal","hover","pressed"]:
-				btn.remove_theme_stylebox_override(state)
+		CelestialKit.sanctuary_action(btn,str(key),key == selected,true)
+		if key == "settings":
+			btn.text = "Conta" if page == "cloud" else "Ajustes"
+			# Same navigation emblem across screens; only the destination label changes.
+		btn.disabled = page == "cloud" and live_busy
+	# Reset the full-bleed splash framing when leaving the sanctuary.
+	backdrop.stretch_mode = TextureRect.STRETCH_SCALE
 	backdrop.texture = Art.challenge_background(mode,battle_stage) if page == "battle" else (Art.background(selected_stage) if page in ["campaign","formation","home"] else preload("res://assets/celestial.svg"))
+	lobby = null
 	for child in body.get_children():
 		body.remove_child(child)
 		child.queue_free()
-	title_label.text = "ASTRAL  •  " + heading
+	title_label.text = "SANTUÁRIO CELESTIAL" if sanctuary else "ASTRAL  •  " + heading
 	title_label.add_theme_color_override("font_color", Color("#F4C66B"))
 	if sound != null and not muted:
 		sound.select_music("chronicle" if name in ["chronicle","hero_story"] else ("boss" if name == "battle" and battle_stage % 4 == 0 else (("endgame" if mode != "campaign" else "battle") if name == "battle" else ("summon" if name == "summon" else ("campaign" if name == "campaign" else "menu")))))
@@ -360,6 +397,8 @@ func _screen(name: String, heading: String) -> void:
 	_wallet()
 
 func _wallet() -> void:
+	var remote_mode: bool = page == "cloud" or (page == "battle" and replay_online)
+	mode_label.text = "ONLINE" if remote_mode else ("JORNADA" if page in ["gateway","live","account"] else "OFFLINE")
 	if page in ["gateway","live","account","cloud"] or (page == "battle" and replay_online):
 		var remote: Dictionary = live.snapshot
 		gold_label.text = "Ouro online %d" % int(remote.get("gold",0)) if page == "cloud" or replay_online else "Perfil separado"
@@ -400,64 +439,69 @@ func _feature(parent: Container, id: String, tint: Color, minimum_height: int, s
 func _home() -> void:
 	replay_online = false
 	mode = "campaign"
-	_screen("home", "Crônicas")
-	var line := HBoxContainer.new()
-	line.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	line.add_theme_constant_override("separation",12)
-	body.add_child(line)
-	var art := _panel(line)
-	var hero_panel := art.get_parent() as PanelContainer
-	hero_panel.size_flags_stretch_ratio = 1.5
-	hero_panel.add_theme_stylebox_override("panel",_style(Color("#0B102088"),Color("#B3955D"),12))
-	var logo := _label(art,"A S T R A L",34)
-	logo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	logo.modulate = Color("#F4C66B")
-	var subtitle := _label(art,"C R Ô N I C A S   •   ALIANÇA CELESTIAL",13)
-	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var id: int = Roster.FEATURED[home_feature]
-	var hero: Array = Roster.HEROES[id]
-	_feature(art,hero[0],_rarity_color(Roster.RARITY[id]),140,true)
-	var selector := HBoxContainer.new()
-	art.add_child(selector)
-	_button(selector,"‹",_cycle_feature.bind(-1)).custom_minimum_size.x = 44
-	var hero_name := _label(selector,"%s  •  %s" % [hero[1],Roster.RARITY[id]],18)
-	hero_name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	hero_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	hero_name.modulate = _rarity_color(Roster.RARITY[id])
-	_button(selector,"›",_cycle_feature.bind(1)).custom_minimum_size.x = 44
-	var menu := _panel(line)
-	menu.alignment = BoxContainer.ALIGNMENT_CENTER
-	var eyebrow := _label(menu,"SUA JORNADA",12)
-	eyebrow.modulate = PremiumUI.GOLD
-	var goal: Dictionary = Journey.next_goal(profile)
-	var heading := _label(menu,str(goal["text"]),19)
-	heading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_label(menu,"JORNADA  •  %d/12 fases" % profile.cleared,15)
-	_thin_bar(_progress(menu,profile.cleared,12),Color("#F4C66B"),7)
-	_label(menu,"CONSTELAÇÃO  •  %d/%d heróis" % [profile.heroes.size(),Roster.HEROES.size()],15)
-	_thin_bar(_progress(menu,profile.heroes.size(),Roster.HEROES.size()),Color("#B39AF3"),7)
-	var primary := _button(menu,"Continuar jornada  •  Fase %02d" % profile.stage,_campaign)
-	primary.icon = PremiumUI.icon("campaign")
-	primary.custom_minimum_size.y = 48
-	_accent(primary,PremiumUI.GOLD)
-	var destinations := HBoxContainer.new()
-	menu.add_child(destinations)
-	var portal := _button(destinations,"Invocar",_summon_page)
-	portal.icon = PremiumUI.icon("summon")
-	portal.custom_minimum_size.y = PremiumUI.TOUCH_HEIGHT
-	var collection := _button(destinations,"Heróis",_collection)
-	collection.icon = PremiumUI.icon("collection")
-	collection.custom_minimum_size.y = PremiumUI.TOUCH_HEIGHT
-	var actions := HBoxContainer.new()
-	menu.add_child(actions)
-	_button(actions,"Formação",_normal_formation).custom_minimum_size.y = PremiumUI.TOUCH_HEIGHT
-	_button(actions,"Missões",_missions).custom_minimum_size.y = PremiumUI.TOUCH_HEIGHT
-	var extras := HBoxContainer.new()
-	menu.add_child(extras)
-	_button(extras,"Histórico",_history_page)
-	_button(extras,"Guia",_tutorial)
-	_button(extras,"Modo online",_gateway)
-	_button(extras,"Desafios",_endgame_page)
+	_screen("home","Santuário")
+	_show_lobby(false)
+
+func _show_lobby(online: bool) -> void:
+	var state: Dictionary = LobbyPresenter.remote(live.snapshot,live.username,cloud_message,not live.pending_key.is_empty(),live_busy,live.revision) if online else LobbyPresenter.local(profile)
+	var feature: int = remote_feature if online else home_feature
+	state["featured"] = Roster.FEATURED[feature]
+	state["animate"] = not reduce_motion and not low_power
+	state["splash"] = lobby_splash
+	backdrop.texture = Art.background(int(state["stage"]))
+	scrim.color = Color("#0B102018")
+	lobby = CelestialLobby.instantiate()
+	lobby.configure(state)
+	lobby.destination.connect(_lobby_destination.bind(online))
+	body.add_child(lobby)
+	_apply_lobby_backdrop()
+	if online:
+		note.text = "ONLINE • revisão %d | servidor autoritativo" % live.revision
+	else:
+		note.text = "OFFLINE • progresso neste aparelho"
+
+func _apply_lobby_backdrop() -> void:
+	if not is_instance_valid(lobby):
+		return
+	# The illustration replaces the scene background, below scrim and all controls.
+	backdrop.scale = Vector2.ONE
+	backdrop.pivot_offset = Vector2.ZERO
+	backdrop.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED if lobby.show_splash else TextureRect.STRETCH_SCALE
+	backdrop.texture = lobby.splash_texture if lobby.show_splash else Art.background(int(lobby.state["stage"]))
+
+func _lobby_destination(key: String, online: bool) -> void:
+	if online != (page == "cloud") or (online and live_busy):
+		return
+	if key == "display":
+		if is_instance_valid(lobby) and lobby.splash_available:
+			lobby_splash = not lobby.show_splash
+			lobby.set_display(lobby_splash)
+			_apply_lobby_backdrop()
+			_save_settings()
+		return
+	if key == "previous" or key == "next":
+		var direction: int = -1 if key == "previous" else 1
+		if online:
+			remote_feature = posmod(remote_feature+direction,Roster.FEATURED.size())
+			_cloud_page("home")
+		else:
+			_cycle_feature(direction)
+		return
+	if online:
+		match key:
+			"refresh": _cloud_refresh()
+			"retry": _cloud_retry()
+			"account": _account_page()
+			"mode": _home()
+			_: _cloud_page(key)
+	else:
+		match key:
+			"campaign": _campaign()
+			"summon": _summon_page()
+			"missions": _missions()
+			"history": _history_page()
+			"guide": _tutorial()
+			"mode": _gateway()
 
 func _progress(parent: Container, value: int, maximum: int) -> ProgressBar:
 	var bar := ProgressBar.new()
@@ -1562,6 +1606,18 @@ func _settings() -> void:
 	_screen("settings","Ajustes")
 	var panel := _panel(body)
 	_label(panel,"Áudio e acessibilidade",22)
+	var toggles := HBoxContainer.new()
+	panel.add_child(toggles)
+	var music_toggle := CheckButton.new()
+	music_toggle.text = "Música"
+	music_toggle.button_pressed = sound.music_enabled
+	toggles.add_child(music_toggle)
+	music_toggle.toggled.connect(func(_enabled: bool): _toggle_music())
+	var effects_toggle := CheckButton.new()
+	effects_toggle.text = "Efeitos"
+	effects_toggle.button_pressed = sound.effects_enabled
+	toggles.add_child(effects_toggle)
+	effects_toggle.toggled.connect(func(_enabled: bool): _toggle_audio())
 	_label(panel,"Volume da música",16)
 	var m := HSlider.new()
 	m.min_value = 0
@@ -1831,27 +1887,24 @@ func _enter_cloud() -> void:
 	if page != origin_page:
 		return
 	cloud_message = "Perfil sincronizado." if content.get("ok",false) else "Perfil sincronizado; eventos indisponíveis."
-	_cloud_page("campaign")
+	_cloud_page("home")
 
 func _cloud_page(tab: String = "campaign") -> void:
 	replay_online = false
 	cloud_tab = tab
-	_screen("cloud","ONLINE • " + {"campaign":"Campanha","heroes":"Heróis","summon":"Invocação","team":"Formação","missions":"Missões","history":"Histórico","endgame":"Desafios","events":"Eventos","social":"Aliança"}.get(tab,"Jornada"))
+	_screen("cloud","ONLINE • " + {"home":"Santuário","campaign":"Campanha","heroes":"Heróis","summon":"Invocação","team":"Formação","missions":"Missões","history":"Histórico","endgame":"Desafios","events":"Eventos","social":"Aliança"}.get(tab,"Jornada"))
 	var remote: Dictionary = live.snapshot
-	var menu := HBoxContainer.new()
-	body.add_child(menu)
-	for pair in [["campaign","Campanha"],["heroes","Heróis"],["summon","Invocar"],["team","Formação"],["missions","Missões"],["history","Histórico"],["endgame","Desafios"]]:
-		var b := _button(menu,pair[1],_cloud_page.bind(pair[0]))
-		if tab == pair[0]:
-			_accent(b,PremiumUI.GOLD)
+	if tab == "home":
+		_show_lobby(true)
+		return
 	var controls := HBoxContainer.new()
 	body.add_child(controls)
 	_button(controls,"Sincronizar",_cloud_refresh).disabled = live_busy
 	_button(controls,"Repetir pendência",_cloud_retry).disabled = live_busy or live.pending_key.is_empty() or live.revision < 0
+	_button(controls,"Missões",_cloud_page.bind("missions"))
 	_button(controls,"Eventos",_cloud_page.bind("events"))
 	_button(controls,"Aliança",_cloud_page.bind("social"))
-	_button(controls,"Conta",_account_page)
-	_button(controls,"Offline",_home)
+	_button(controls,"Histórico",_cloud_page.bind("history"))
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -2385,6 +2438,8 @@ func _set_quality(index: int) -> void:
 	if index < 0 or index > 1:
 		return
 	low_power = index == 1
+	if is_instance_valid(lobby):
+		lobby.set_animated(not reduce_motion and not low_power)
 	Engine.max_fps = 30 if low_power else 60
 	_reset_camera()
 	_save_settings()
@@ -2392,6 +2447,8 @@ func _set_quality(index: int) -> void:
 
 func _set_motion(value: bool) -> void:
 	reduce_motion = value
+	if is_instance_valid(lobby):
+		lobby.set_animated(not reduce_motion and not low_power)
 	if reduce_motion:
 		_reset_motion()
 		_skip_reveal()
@@ -2413,6 +2470,7 @@ func _load_settings() -> void:
 	if cfg.load(save_path + ".settings") == OK:
 		reduce_motion = bool(cfg.get_value("settings","reduce_motion",false))
 		low_power = bool(cfg.get_value("settings","low_power",false))
+		lobby_splash = bool(cfg.get_value("settings","lobby_splash",false))
 		sound.music_enabled = bool(cfg.get_value("settings","music",true))
 		sound.effects_enabled = bool(cfg.get_value("settings","effects",true))
 		sound.set_levels(float(cfg.get_value("settings","music_level",0.5)),float(cfg.get_value("settings","effects_level",0.7)))
@@ -2424,6 +2482,7 @@ func _save_settings() -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("settings","reduce_motion",reduce_motion)
 	cfg.set_value("settings","low_power",low_power)
+	cfg.set_value("settings","lobby_splash",lobby_splash)
 	cfg.set_value("settings","music",sound.music_enabled)
 	cfg.set_value("settings","effects",sound.effects_enabled)
 	cfg.set_value("settings","music_level",sound.music_level)

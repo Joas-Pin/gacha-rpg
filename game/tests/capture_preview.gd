@@ -1,7 +1,7 @@
 extends SceneTree
 
 func _initialize() -> void:
-	create_timer(65.0, true, false, true).timeout.connect(_watchdog)
+	create_timer(80.0, true, false, true).timeout.connect(_watchdog)
 	call_deferred("_run")
 
 func _watchdog() -> void:
@@ -9,7 +9,7 @@ func _watchdog() -> void:
 	quit(1)
 
 func _capture(path: String) -> bool:
-	await create_timer(0.13).timeout
+	await create_timer(0.24).timeout
 	await process_frame
 	await process_frame
 	await RenderingServer.frame_post_draw
@@ -42,6 +42,11 @@ func _run() -> void:
 	if not await _capture(folder + "/00-inicio.png"):
 		quit(1)
 		return
+	scene.lobby.targets["display"].pressed.emit()
+	if not await _capture(folder + "/91-lobby-splash.png"):
+		quit(1)
+		return
+	scene.lobby.targets["display"].pressed.emit()
 	scene._campaign()
 	if not await _capture(folder + "/01-campanha.png"):
 		quit(1)
@@ -302,6 +307,15 @@ func _run() -> void:
 	scene.live.revision = 0
 	scene.live.live_catalog = {"version":1,"server_time":1796083200000,"day":20788,"login_reward":{"gold":30,"gems":20},"banners":[{"id":"fixture","label":"Crescente Absoluto","featured":13,"ends_at":"2027-01-01T00:00:00Z"}],"events":[{"id":"fixture_event","label":"Vanguarda Celestial","metric":"wins","target":3,"ends_at":"2027-01-01T00:00:00Z","reward":{"gold":150,"gems":50}}]}
 	scene.live.live_state = {"pity":{"fixture":12},"events":{"fixture_event":{"count":2,"claimed":false}},"login_day":-1}
+	scene._cloud_page("home")
+	if not await _capture(folder + "/90-celestial-online.png"):
+		quit(1)
+		return
+	scene.lobby.targets["display"].pressed.emit()
+	if not await _capture(folder + "/92-online-lobby-splash.png"):
+		quit(1)
+		return
+	scene.lobby.targets["display"].pressed.emit()
 	for tab in ["campaign","heroes","summon","team","missions","history","endgame","events"]:
 		scene._cloud_page(tab)
 		if not await _capture(folder + "/76-online-" + tab + ".png"):
@@ -344,6 +358,27 @@ func _run() -> void:
 		if not await _capture(folder + "/23-home-" + suffix + ".png"):
 			quit(1)
 			return
+		var lobby_bounds := Rect2(Vector2.ZERO,scene.size).grow(2.0)
+		for target_button in scene.lobby.targets.values():
+			if not lobby_bounds.encloses(target_button.get_global_rect()) or target_button.size.y < 44:
+				push_error("Lobby target outside viewport: " + suffix)
+				quit(1)
+				return
+		for nav_target in scene.nav_buttons.values():
+			if not lobby_bounds.encloses(nav_target.get_global_rect()) or nav_target.size.y < 44:
+				push_error("Sanctuary navigation outside viewport: " + suffix)
+				quit(1)
+				return
+		if not _lobby_caption_fits(scene):
+			push_error("Lobby caption clipped: " + suffix)
+			quit(1)
+			return
+		scene.lobby.targets["display"].pressed.emit()
+		if not await _capture(folder + "/93-splash-" + suffix + ".png") or not _lobby_caption_fits(scene) or not _splash_covers_viewport(scene):
+			push_error("Splash caption clipped: " + suffix)
+			quit(1)
+			return
+		scene.lobby.targets["display"].pressed.emit()
 		for target in ["campaign","collection","summon"]:
 			match target:
 				"campaign": scene._campaign()
@@ -389,5 +424,19 @@ func _run() -> void:
 			return
 	for suffix in ["",".bak",".tmp"]:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(scene.save_path+suffix))
-	print("Screenshot capture completed: 89 screens")
+	print("Screenshot capture completed: 97 screens")
 	quit(0)
+
+func _lobby_caption_fits(scene) -> bool:
+	var bounds: Rect2 = scene.lobby.get_global_rect().grow(1.0)
+	var dock_top: float = scene.nav.get_global_rect().position.y
+	for label in [scene.lobby.name_label,scene.lobby.rarity_label]:
+		var rect: Rect2 = label.get_global_rect()
+		if not bounds.encloses(rect) or rect.end.y > dock_top or label.size.x+1.0 < label.get_combined_minimum_size().x or label.size.y+1.0 < label.get_combined_minimum_size().y:
+			return false
+	return true
+
+func _splash_covers_viewport(scene) -> bool:
+	var viewport_bounds: Rect2 = scene.get_global_rect()
+	var background_bounds: Rect2 = scene.backdrop.get_global_rect()
+	return scene.lobby.show_splash and not scene.lobby.hero.visible and scene.backdrop.texture == scene.lobby.splash_texture and scene.backdrop.stretch_mode == TextureRect.STRETCH_KEEP_ASPECT_COVERED and background_bounds.grow(1.0).encloses(viewport_bounds) and scene.nav.visible and scene.lobby.targets["display"].visible

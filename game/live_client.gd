@@ -71,7 +71,7 @@ static func normalize_profile(raw: Dictionary) -> Dictionary:
 func send(path: String, method: int = HTTPClient.METHOD_GET, body: Dictionary = {}, key: String = "") -> Dictionary:
 	if not valid_endpoint(endpoint) or request == null:
 		return {"ok":false,"error":"invalid_endpoint"}
-	var headers := PackedStringArray(["Accept: application/json","X-Astral-Client-Version: 40"])
+	var headers := PackedStringArray(["Accept: application/json","X-Astral-Client-Version: 41"])
 	if not token.is_empty():
 		headers.append("Authorization: Bearer " + token)
 	if method == HTTPClient.METHOD_POST:
