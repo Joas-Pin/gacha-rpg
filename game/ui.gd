@@ -382,6 +382,8 @@ func _screen(name: String, heading: String) -> void:
 			btn.text = "Conta" if page == "cloud" else "Ajustes"
 			# Same navigation emblem across screens; only the destination label changes.
 		btn.disabled = page == "cloud" and live_busy
+	# Reset the full-bleed splash framing when leaving the sanctuary.
+	backdrop.stretch_mode = TextureRect.STRETCH_SCALE
 	backdrop.texture = Art.challenge_background(mode,battle_stage) if page == "battle" else (Art.background(selected_stage) if page in ["campaign","formation","home"] else preload("res://assets/celestial.svg"))
 	lobby = null
 	for child in body.get_children():
@@ -452,10 +454,20 @@ func _show_lobby(online: bool) -> void:
 	lobby.configure(state)
 	lobby.destination.connect(_lobby_destination.bind(online))
 	body.add_child(lobby)
+	_apply_lobby_backdrop()
 	if online:
 		note.text = "ONLINE • revisão %d | servidor autoritativo" % live.revision
 	else:
 		note.text = "OFFLINE • progresso neste aparelho"
+
+func _apply_lobby_backdrop() -> void:
+	if not is_instance_valid(lobby):
+		return
+	# The illustration replaces the scene background, below scrim and all controls.
+	backdrop.scale = Vector2.ONE
+	backdrop.pivot_offset = Vector2.ZERO
+	backdrop.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED if lobby.show_splash else TextureRect.STRETCH_SCALE
+	backdrop.texture = lobby.splash_texture if lobby.show_splash else Art.background(int(lobby.state["stage"]))
 
 func _lobby_destination(key: String, online: bool) -> void:
 	if online != (page == "cloud") or (online and live_busy):
@@ -464,6 +476,7 @@ func _lobby_destination(key: String, online: bool) -> void:
 		if is_instance_valid(lobby) and lobby.splash_available:
 			lobby_splash = not lobby.show_splash
 			lobby.set_display(lobby_splash)
+			_apply_lobby_backdrop()
 			_save_settings()
 		return
 	if key == "previous" or key == "next":

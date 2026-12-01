@@ -374,7 +374,7 @@ func _run() -> void:
 			quit(1)
 			return
 		scene.lobby.targets["display"].pressed.emit()
-		if not await _capture(folder + "/93-splash-" + suffix + ".png") or not _lobby_caption_fits(scene):
+		if not await _capture(folder + "/93-splash-" + suffix + ".png") or not _lobby_caption_fits(scene) or not _splash_covers_viewport(scene):
 			push_error("Splash caption clipped: " + suffix)
 			quit(1)
 			return
@@ -435,3 +435,8 @@ func _lobby_caption_fits(scene) -> bool:
 		if not bounds.encloses(rect) or rect.end.y > dock_top or label.size.x+1.0 < label.get_combined_minimum_size().x or label.size.y+1.0 < label.get_combined_minimum_size().y:
 			return false
 	return true
+
+func _splash_covers_viewport(scene) -> bool:
+	var viewport_bounds: Rect2 = scene.get_global_rect()
+	var background_bounds: Rect2 = scene.backdrop.get_global_rect()
+	return scene.lobby.show_splash and not scene.lobby.hero.visible and scene.backdrop.texture == scene.lobby.splash_texture and scene.backdrop.stretch_mode == TextureRect.STRETCH_KEEP_ASPECT_COVERED and background_bounds.grow(1.0).encloses(viewport_bounds) and scene.nav.visible and scene.lobby.targets["display"].visible

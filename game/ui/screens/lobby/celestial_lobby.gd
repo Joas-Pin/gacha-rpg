@@ -106,14 +106,14 @@ func _ready() -> void:
 	hero.offset_top = 8
 	hero.offset_bottom = -8
 	var display := Button.new()
-	display.text = "Ver splash"
+	display.text = "Splash art"
 	Kit.sanctuary_action(display,"collection")
-	display.custom_minimum_size = Vector2(144,44)
+	display.custom_minimum_size = Vector2(156,44)
 	display.add_theme_stylebox_override("normal",Kit.open_style(Color("#0B1020B0")))
 	display.pressed.connect(func(): destination.emit("display"))
 	art_area.add_child(display)
 	display.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	display.offset_left = -144
+	display.offset_left = -156
 	display.offset_bottom = 44
 	targets["display"] = display
 	# The caption occupies its own container row; art clipping never clips the text.
@@ -238,7 +238,9 @@ func set_display(splash: bool) -> void:
 	rig = null
 	shader_material = null
 	hero.material = null
-	hero.texture = splash_texture if show_splash else model_texture
+	# Full-bleed artwork is owned by the root backdrop, not this art slot.
+	hero.texture = null if show_splash else model_texture
+	hero.visible = not show_splash
 	halo.visible = not show_splash
 	if not show_splash:
 		if hero_id == "astra" and AstraRig.available():
@@ -257,10 +259,11 @@ func set_display(splash: bool) -> void:
 			shader_material = ShaderMaterial.new()
 			shader_material.shader = Breathe
 			hero.material = shader_material
-	targets["display"].text = "Ver modelo 2D" if show_splash else "Ver splash"
+	targets["display"].text = "Modelo 2D" if show_splash else "Splash art"
 	targets["display"].disabled = not splash_available
 	targets["display"].tooltip_text = ("Splash art indisponível para este herói" if not splash_available else ("Exibir modelo 2D animado" if show_splash else "Exibir ilustração splash art"))
 	_reset_pose()
+	set_process(animated and not show_splash)
 
 func _reset_pose() -> void:
 	elapsed = 0.0
@@ -279,7 +282,7 @@ func _reset_pose() -> void:
 
 func set_animated(value: bool) -> void:
 	animated = value
-	set_process(value)
+	set_process(value and not show_splash)
 	if not value:
 		_reset_pose()
 
@@ -288,9 +291,7 @@ func _process(delta: float) -> void:
 		return
 	elapsed += delta
 	if show_splash:
-		# Slow camera-like motion; never deform the complete illustration.
-		hero.pivot_offset = hero.size * 0.5
-		hero.scale = Vector2.ONE * (1.0+0.012*(1.0-cos(elapsed*0.55)))
+		# Keep the full-bleed illustration static until a dedicated animated asset exists.
 		return
 	var idle: Vector3 = Motion.idle(hero_id,elapsed,0)
 	hero.pivot_offset = hero.size * Vector2(0.5,0.88)
