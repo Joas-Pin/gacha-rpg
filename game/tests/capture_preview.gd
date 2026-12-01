@@ -42,6 +42,11 @@ func _run() -> void:
 	if not await _capture(folder + "/00-inicio.png"):
 		quit(1)
 		return
+	scene.lobby.targets["display"].pressed.emit()
+	if not await _capture(folder + "/91-lobby-splash.png"):
+		quit(1)
+		return
+	scene.lobby.targets["display"].pressed.emit()
 	scene._campaign()
 	if not await _capture(folder + "/01-campanha.png"):
 		quit(1)
@@ -306,6 +311,11 @@ func _run() -> void:
 	if not await _capture(folder + "/90-celestial-online.png"):
 		quit(1)
 		return
+	scene.lobby.targets["display"].pressed.emit()
+	if not await _capture(folder + "/92-online-lobby-splash.png"):
+		quit(1)
+		return
+	scene.lobby.targets["display"].pressed.emit()
 	for tab in ["campaign","heroes","summon","team","missions","history","endgame","events"]:
 		scene._cloud_page(tab)
 		if not await _capture(folder + "/76-online-" + tab + ".png"):
@@ -359,6 +369,16 @@ func _run() -> void:
 				push_error("Sanctuary navigation outside viewport: " + suffix)
 				quit(1)
 				return
+		if not _lobby_caption_fits(scene):
+			push_error("Lobby caption clipped: " + suffix)
+			quit(1)
+			return
+		scene.lobby.targets["display"].pressed.emit()
+		if not await _capture(folder + "/93-splash-" + suffix + ".png") or not _lobby_caption_fits(scene):
+			push_error("Splash caption clipped: " + suffix)
+			quit(1)
+			return
+		scene.lobby.targets["display"].pressed.emit()
 		for target in ["campaign","collection","summon"]:
 			match target:
 				"campaign": scene._campaign()
@@ -404,5 +424,14 @@ func _run() -> void:
 			return
 	for suffix in ["",".bak",".tmp"]:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(scene.save_path+suffix))
-	print("Screenshot capture completed: 90 screens")
+	print("Screenshot capture completed: 97 screens")
 	quit(0)
+
+func _lobby_caption_fits(scene) -> bool:
+	var bounds: Rect2 = scene.lobby.get_global_rect().grow(1.0)
+	var dock_top: float = scene.nav.get_global_rect().position.y
+	for label in [scene.lobby.name_label,scene.lobby.rarity_label]:
+		var rect: Rect2 = label.get_global_rect()
+		if not bounds.encloses(rect) or rect.end.y > dock_top or label.size.x+1.0 < label.get_combined_minimum_size().x or label.size.y+1.0 < label.get_combined_minimum_size().y:
+			return false
+	return true

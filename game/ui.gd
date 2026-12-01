@@ -124,6 +124,7 @@ var idle_accumulator: float = 0.0
 var reveal_cards: Array[Control] = []
 var home_feature: int = 0
 var remote_feature: int = 0
+var lobby_splash: bool = false
 var lobby
 var mode_label: Label
 var lobby_header: PanelContainer
@@ -165,14 +166,8 @@ func _ready() -> void:
 	heading_font.variation_embolden = 0.35
 	theme.set_constant("line_spacing","Label",1)
 	for state in ["normal", "hover", "pressed", "disabled", "focus"]:
-		var color: Color = Color("#17243B")
-		if state == "hover":
-			color = Color("#324461")
-		elif state == "pressed":
-			color = Color("#806139")
-		elif state == "disabled":
-			color = Color("#222939")
-		theme.set_stylebox(state, "Button", _style(color, Color("#6D624A") if state == "normal" else Color("#B3955D"), 9))
+		var kind: String = str({"normal":"idle","hover":"hover","pressed":"active","disabled":"disabled","focus":"focus"}[state])
+		theme.set_stylebox(state,"Button",CelestialKit.frame(kind))
 	theme.set_color("font_color", "Label", Color("#F4F1E9"))
 	theme.set_color("font_outline_color", "Label", Color("#0B1020"))
 	theme.set_constant("outline_size", "Label", 3)
@@ -259,7 +254,7 @@ func _ready() -> void:
 	root.add_child(nav)
 	var footer := PanelContainer.new()
 	lobby_footer = footer
-	footer.add_theme_stylebox_override("panel",CelestialKit.frame("panel"))
+	footer.add_theme_stylebox_override("panel",CelestialKit.open_style(Color("#0B1020CC")))
 	root.add_child(footer)
 	note = _label(footer, "", 14)
 	note.clip_text = true
@@ -310,7 +305,7 @@ func _button(parent: Container, value: String, callback: Callable) -> Button:
 
 func _nav_button(key: String, value: String, action: Callable) -> void:
 	nav_buttons[key] = _button(nav,value,_route_navigation.bind(key,action))
-	CelestialKit.decorate(nav_buttons[key],key,false,true)
+	CelestialKit.sanctuary_action(nav_buttons[key],key,false,true)
 
 func _route_navigation(key: String, offline_action: Callable) -> void:
 	if page == "cloud":
@@ -346,7 +341,7 @@ func _accent(button: Button, tint: Color) -> void:
 
 func _panel(parent: Container) -> VBoxContainer:
 	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", _style(PremiumUI.PANEL, Color("#766546"), 12))
+	panel.add_theme_stylebox_override("panel", CelestialKit.frame("panel"))
 	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	parent.add_child(panel)
@@ -371,9 +366,9 @@ func _screen(name: String, heading: String) -> void:
 	_clear_cutin()
 	page = name
 	var sanctuary: bool = page == "home" or (page == "cloud" and cloud_tab == "home")
-	lobby_shade.visible = sanctuary
+	lobby_shade.visible = page not in ["battle","gateway","account","live"]
 	lobby_footer.visible = not sanctuary
-	if sanctuary:
+	if lobby_shade.visible:
 		lobby_header.add_theme_stylebox_override("panel",CelestialKit.open_style(Color.TRANSPARENT))
 	else:
 		lobby_header.add_theme_stylebox_override("panel",CelestialKit.frame("panel"))
@@ -382,16 +377,10 @@ func _screen(name: String, heading: String) -> void:
 	var selected: String = str({"home":"home","campaign":"campaign","heroes":"collection","summon":"summon","team":"formation","endgame":"endgame"}.get(cloud_tab,"")) if page == "cloud" else name
 	for key in nav_buttons:
 		var btn: Button = nav_buttons[key]
-		if sanctuary:
-			CelestialKit.sanctuary_action(btn,str(key),key == selected,true)
-		else:
-			CelestialKit.decorate(btn,str(key),key == selected,true)
-			btn.remove_theme_color_override("icon_normal_color")
-			btn.remove_theme_color_override("icon_hover_color")
-			btn.remove_theme_color_override("icon_pressed_color")
+		CelestialKit.sanctuary_action(btn,str(key),key == selected,true)
 		if key == "settings":
 			btn.text = "Conta" if page == "cloud" else "Ajustes"
-			btn.icon = CelestialKit.icon("account" if page == "cloud" else "settings")
+			# Same navigation emblem across screens; only the destination label changes.
 		btn.disabled = page == "cloud" and live_busy
 	backdrop.texture = Art.challenge_background(mode,battle_stage) if page == "battle" else (Art.background(selected_stage) if page in ["campaign","formation","home"] else preload("res://assets/celestial.svg"))
 	lobby = null
@@ -456,6 +445,7 @@ func _show_lobby(online: bool) -> void:
 	var feature: int = remote_feature if online else home_feature
 	state["featured"] = Roster.FEATURED[feature]
 	state["animate"] = not reduce_motion and not low_power
+	state["splash"] = lobby_splash
 	backdrop.texture = Art.background(int(state["stage"]))
 	scrim.color = Color("#0B102018")
 	lobby = CelestialLobby.instantiate()
@@ -469,6 +459,12 @@ func _show_lobby(online: bool) -> void:
 
 func _lobby_destination(key: String, online: bool) -> void:
 	if online != (page == "cloud") or (online and live_busy):
+		return
+	if key == "display":
+		if is_instance_valid(lobby) and lobby.splash_available:
+			lobby_splash = not lobby.show_splash
+			lobby.set_display(lobby_splash)
+			_save_settings()
 		return
 	if key == "previous" or key == "next":
 		var direction: int = -1 if key == "previous" else 1
@@ -2461,6 +2457,7 @@ func _load_settings() -> void:
 	if cfg.load(save_path + ".settings") == OK:
 		reduce_motion = bool(cfg.get_value("settings","reduce_motion",false))
 		low_power = bool(cfg.get_value("settings","low_power",false))
+		lobby_splash = bool(cfg.get_value("settings","lobby_splash",false))
 		sound.music_enabled = bool(cfg.get_value("settings","music",true))
 		sound.effects_enabled = bool(cfg.get_value("settings","effects",true))
 		sound.set_levels(float(cfg.get_value("settings","music_level",0.5)),float(cfg.get_value("settings","effects_level",0.7)))
@@ -2472,6 +2469,7 @@ func _save_settings() -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("settings","reduce_motion",reduce_motion)
 	cfg.set_value("settings","low_power",low_power)
+	cfg.set_value("settings","lobby_splash",lobby_splash)
 	cfg.set_value("settings","music",sound.music_enabled)
 	cfg.set_value("settings","effects",sound.effects_enabled)
 	cfg.set_value("settings","music_level",sound.music_level)

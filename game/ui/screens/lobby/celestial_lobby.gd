@@ -3,6 +3,11 @@ signal destination(key: String)
 const Kit = preload("res://ui/themes/celestial_kit.gd")
 const Art = preload("res://art.gd")
 const Roster = preload("res://roster.gd")
+const AstraRig = preload("res://astra_rig.gd")
+const Cutout = preload("res://hero_cutout_rig.gd")
+const Joint = preload("res://joint_pilot.gd")
+const Motion = preload("res://character_motion.gd")
+const Breathe = preload("res://sprite_breathe.gdshader")
 const ORBIT = preload("res://assets/ui/celestial/orbit.svg")
 const PORTAL = preload("res://assets/ui/celestial/portal_banner.svg")
 const FLOURISH = preload("res://assets/ui/celestial/name_flourish.svg")
@@ -12,6 +17,17 @@ var hero: TextureRect
 var halo: TextureRect
 var elapsed: float = 0.0
 var animated: bool = false
+var show_splash: bool = false
+var splash_available: bool = false
+var hero_id: String = ""
+var model_texture: Texture2D
+var splash_texture: Texture2D
+var rig
+var caption: VBoxContainer
+var name_label: Label
+var rarity_label: Label
+var art_area: Control
+var shader_material: ShaderMaterial
 
 func configure(data: Dictionary) -> void:
 	state = data.duplicate(true)
@@ -19,7 +35,7 @@ func configure(data: Dictionary) -> void:
 func _ready() -> void:
 	var online: bool = bool(state.get("online",false))
 	var left := VBoxContainer.new()
-	left.custom_minimum_size.x = 158
+	left.custom_minimum_size.x = 174
 	left.add_theme_constant_override("separation",4)
 	add_child(left)
 	var identity := HBoxContainer.new()
@@ -43,7 +59,9 @@ func _ready() -> void:
 	if state.get("missions_ready",false):
 		targets["missions"].add_theme_color_override("font_color",Kit.GOLD)
 		targets["missions"].tooltip_text = "Há missão diária disponível para resgate."
-	_action(left,"events" if online else "guide","Eventos" if online else "Guia do viajante")
+	_action(left,"events" if online else "guide","Eventos" if online else "Guia")
+	if not online:
+		targets["guide"].tooltip_text = "Guia do viajante"
 	if online:
 		_action(left,"social","Aliança")
 	_action(left,"history","Histórico")
@@ -51,50 +69,75 @@ func _ready() -> void:
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	left.add_child(spacer)
 	_action(left,"mode","Modo offline" if online else "Modo online")
-	var center := Control.new()
+	var center := VBoxContainer.new()
 	center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	center.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	center.custom_minimum_size.x = 220
-	center.clip_contents = true
+	center.add_theme_constant_override("separation",2)
 	add_child(center)
+	art_area = Control.new()
+	art_area.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	art_area.custom_minimum_size.y = 140
+	art_area.clip_contents = true
+	center.add_child(art_area)
 	halo = TextureRect.new()
 	halo.texture = ORBIT
 	halo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	halo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	halo.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	center.add_child(halo)
+	art_area.add_child(halo)
 	halo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	halo.offset_bottom = -48
 	halo.modulate.a = 0.72
 	var id: int = int(state.get("featured",0))
 	var spec: Array = Roster.HEROES[id]
+	hero_id = str(spec[0])
+	model_texture = Art.texture(hero_id)
+	splash_available = Art.has_splash(hero_id) or ResourceLoader.exists("res://assets/premium/%s.webp" % hero_id)
+	if splash_available:
+		splash_texture = Art.splash(hero_id)
 	hero = TextureRect.new()
-	hero.texture = Art.texture(str(spec[0]))
 	hero.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	hero.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	hero.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	center.add_child(hero)
+	art_area.add_child(hero)
 	hero.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	hero.offset_top = -4
-	hero.offset_bottom = -48
-	var caption := VBoxContainer.new()
+	hero.offset_left = 8
+	hero.offset_right = -8
+	hero.offset_top = 8
+	hero.offset_bottom = -8
+	var display := Button.new()
+	display.text = "Ver splash"
+	Kit.sanctuary_action(display,"collection")
+	display.custom_minimum_size = Vector2(144,44)
+	display.add_theme_stylebox_override("normal",Kit.open_style(Color("#0B1020B0")))
+	display.pressed.connect(func(): destination.emit("display"))
+	art_area.add_child(display)
+	display.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	display.offset_left = -144
+	display.offset_bottom = 44
+	targets["display"] = display
+	# The caption occupies its own container row; art clipping never clips the text.
+	caption = VBoxContainer.new()
 	caption.add_theme_constant_override("separation",0)
 	center.add_child(caption)
-	caption.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	caption.offset_top = -53
 	_flourish(caption)
 	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation",2)
 	caption.add_child(row)
 	_action(row,"previous","‹",false).custom_minimum_size.x = 44
 	var title := VBoxContainer.new()
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title.add_theme_constant_override("separation",0)
 	row.add_child(title)
-	var name := _label(title,str(spec[1]).to_upper(),24,Kit.GOLD)
-	name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	name_label = _label(title,str(spec[1]).to_upper(),24,Kit.GOLD)
+	name_label.clip_text = false
+	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var rarity_color: Color = Kit.GOLD if Roster.RARITY[id] == "SSR" else (Kit.LUNAR if Roster.RARITY[id] == "SR" else Kit.SILVER)
-	var rarity := _label(title,"EM DESTAQUE  •  " + str(Roster.RARITY[id]),11,rarity_color)
-	rarity.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	rarity_label = _label(title,"EM DESTAQUE  •  " + str(Roster.RARITY[id]),11,rarity_color)
+	rarity_label.clip_text = false
+	rarity_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_action(row,"next","›",false).custom_minimum_size.x = 44
+	set_display(bool(state.get("splash",false)))
 	var right := VBoxContainer.new()
 	right.custom_minimum_size.x = 224
 	right.add_theme_constant_override("separation",7)
@@ -187,20 +230,80 @@ func _action(parent: Container,key: String,value: String,active: bool = false) -
 	targets[key] = button
 	return button
 
+func set_display(splash: bool) -> void:
+	show_splash = splash and splash_available
+	if is_instance_valid(rig):
+		hero.remove_child(rig)
+		rig.queue_free()
+	rig = null
+	shader_material = null
+	hero.material = null
+	hero.texture = splash_texture if show_splash else model_texture
+	halo.visible = not show_splash
+	if not show_splash:
+		if hero_id == "astra" and AstraRig.available():
+			rig = AstraRig.new()
+		elif Cutout.available(hero_id):
+			rig = Cutout.new()
+			rig.hero_id = hero_id
+		elif Joint.available(hero_id):
+			rig = Joint.new()
+			rig.hero_id = hero_id
+		if rig != null:
+			hero.texture = null
+			hero.add_child(rig)
+			rig.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		else:
+			shader_material = ShaderMaterial.new()
+			shader_material.shader = Breathe
+			hero.material = shader_material
+	targets["display"].text = "Ver modelo 2D" if show_splash else "Ver splash"
+	targets["display"].disabled = not splash_available
+	targets["display"].tooltip_text = ("Splash art indisponível para este herói" if not splash_available else ("Exibir modelo 2D animado" if show_splash else "Exibir ilustração splash art"))
+	_reset_pose()
+
+func _reset_pose() -> void:
+	elapsed = 0.0
+	if not is_instance_valid(hero):
+		return
+	hero.scale = Vector2.ONE
+	hero.rotation = 0.0
+	hero.pivot_offset = hero.size * Vector2(0.5,0.88)
+	if is_instance_valid(rig):
+		rig.rest()
+	if shader_material != null:
+		shader_material.set_shader_parameter("motion",0.0)
+		shader_material.set_shader_parameter("phase",0.0)
+	if is_instance_valid(halo):
+		halo.modulate.a = 0.72
+
 func set_animated(value: bool) -> void:
 	animated = value
 	set_process(value)
-	if is_instance_valid(hero) and not value:
-		hero.offset_top = -4
-		hero.offset_bottom = -48
-	if is_instance_valid(halo) and not value:
-		halo.modulate.a = 0.72
+	if not value:
+		_reset_pose()
 
 func _process(delta: float) -> void:
 	if not is_instance_valid(hero) or not is_instance_valid(halo):
 		return
 	elapsed += delta
-	var drift: float = sin(elapsed*1.3)*3.0
-	hero.offset_top = -4+drift
-	hero.offset_bottom = -48+drift
+	if show_splash:
+		# Slow camera-like motion; never deform the complete illustration.
+		hero.pivot_offset = hero.size * 0.5
+		hero.scale = Vector2.ONE * (1.0+0.012*(1.0-cos(elapsed*0.55)))
+		return
+	var idle: Vector3 = Motion.idle(hero_id,elapsed,0)
+	hero.pivot_offset = hero.size * Vector2(0.5,0.88)
+	hero.scale = Vector2(1.0+0.007*sin(elapsed*1.3),idle.y)
+	hero.rotation = deg_to_rad(0.65*sin(elapsed*1.05))
 	halo.modulate.a = 0.66+0.12*cos(elapsed*0.8)
+	if shader_material != null:
+		shader_material.set_shader_parameter("motion",0.019)
+		shader_material.set_shader_parameter("phase",elapsed*2.1)
+	if rig != null:
+		if hero_id == "astra":
+			rig.pose(1.8*sin(elapsed*2.2),1.4*sin(elapsed*1.3+0.6))
+		elif Cutout.available(hero_id):
+			rig.pose(1.2*sin(elapsed*2.0),1.1*sin(elapsed*1.2+0.4))
+		else:
+			rig.pose(0.6*sin(elapsed*1.8))

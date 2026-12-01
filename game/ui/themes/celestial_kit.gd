@@ -76,6 +76,7 @@ static func sanctuary_action(button: Button,key: String,active: bool = false,doc
 	button.add_theme_constant_override("icon_max_width",32 if dock else 30)
 	button.add_theme_constant_override("h_separation",8)
 	button.add_theme_font_size_override("font_size",14 if dock else 15)
+	button.add_theme_stylebox_override("focus",open_style(Color("#776a4644"),true))
 	button.add_theme_stylebox_override("normal",open_style(Color("#302c3860") if active else Color.TRANSPARENT,active))
 	button.add_theme_stylebox_override("hover",open_style(Color("#4d466d66"),active))
 	button.add_theme_stylebox_override("pressed",open_style(Color("#b58a4b55"),true))
