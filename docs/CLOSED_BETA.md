@@ -1,6 +1,6 @@
 # Secure Ingress & Closed Beta Foundation v0.0.39
 
-Private beta foundation, NOT approval to expose the game. New opt-in astral_beta schema 1; base SQLite 6 and authority ops 2 unchanged. No migration of real players. Create a separate astral-beta Compose project, volumes and secrets; never initialize beta on existing authority, staging or development. New runtime refuses lab mode when the database contains astral_beta, and refuses closed-beta mode when schema is absent. Older binaries do not enforce this guard: never roll back to a pre-v0.0.39 binary on the beta database. No public port, DNS, Cloudflare change or real signing secret has been configured.
+Private beta foundation, NOT approval to expose the game. For v0.0.40 upgrades and privacy operations see [Beta Qualification](BETA_QUALIFICATION.md). New opt-in astral_beta schema 1; base SQLite 6 and authority ops 2 unchanged. No migration of real players. Create a separate astral-beta Compose project, volumes and secrets; never initialize beta on existing authority, staging or development. New runtime refuses lab mode when the database contains astral_beta, and refuses closed-beta mode when schema is absent. Older binaries do not enforce this guard: never roll back to a pre-v0.0.39 binary on the beta database. No public port, DNS, Cloudflare change or real signing secret has been configured.
 
 ## Initialize private isolated beta after CI approval
 ```bash

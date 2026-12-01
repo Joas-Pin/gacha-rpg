@@ -1,6 +1,7 @@
 extends Control
 
 const Battle = preload("res://battle.gd")
+const Journey = preload("res://journey_guide.gd")
 const Replay = preload("res://combat_replay.gd")
 const Roster = preload("res://roster.gd")
 const Profile = preload("res://profile.gd")
@@ -123,6 +124,11 @@ var synergy_label: Label
 var start_button: Button
 var backup_input: TextEdit
 var tutorial_step: int = 0
+var practice = Battle.new()
+var practice_turns: int = 0
+var practice_label: Label
+var practice_button: Button
+var account_scroll: ScrollContainer
 var mode: String = "campaign"
 var challenge_index: int = 1
 var next_wave_btn: Button
@@ -274,7 +280,7 @@ func _label(parent: Container, value: String, size: int = 16) -> Label:
 func _button(parent: Container, value: String, callback: Callable) -> Button:
 	var b := Button.new()
 	b.text = value
-	b.custom_minimum_size.y = 40
+	b.custom_minimum_size.y = PremiumUI.TOUCH_HEIGHT if page in ["account","tutorial","practice"] else 40
 	b.clip_text = true
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.pressed.connect(_interaction)
@@ -423,7 +429,8 @@ func _home() -> void:
 	menu.alignment = BoxContainer.ALIGNMENT_CENTER
 	var eyebrow := _label(menu,"SUA JORNADA",12)
 	eyebrow.modulate = PremiumUI.GOLD
-	var heading := _label(menu,"O céu aguarda sua aliança.",24)
+	var goal: Dictionary = Journey.next_goal(profile)
+	var heading := _label(menu,str(goal["text"]),19)
 	heading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_label(menu,"JORNADA  •  %d/12 fases" % profile.cleared,15)
 	_thin_bar(_progress(menu,profile.cleared,12),Color("#F4C66B"),7)
@@ -1245,14 +1252,14 @@ func _refresh() -> void:
 	var actor_unit: Dictionary = battle.units[battle.last_actor]
 	if not reduce_motion and int(actor_unit["hp"]) > 0:
 		_animate_actor(battle.last_actor,has_damage and not is_ultimate,is_ultimate)
-		if speed == 1:
+		if speed == 1 and not low_power:
 			_camera_focus(battle.last_actor,is_ultimate,is_critical)
 	if is_ultimate:
 		var tint: Color = Color("#F4C66B") if actor_unit["faction"] == "Solar" else Color("#B39AF3")
 		if not reduce_motion:
 			fx_slots[battle.last_actor].play("ultimate",tint,0.42/speed)
 		_cue(_ultimate_cue(actor_unit))
-		if not reduce_motion and speed == 1 and active >= 0:
+		if not reduce_motion and not low_power and speed == 1 and active >= 0:
 			_show_ultimate(actor_unit)
 	elif is_critical:
 		_cue("critical")
@@ -1548,6 +1555,8 @@ func _show_result() -> void:
 	if reduce_motion:
 		_reset_motion()
 	note.text = battle.outcome.to_upper() + "  •  " + reward_text
+	if not replay_online and battle.outcome == "Derrota":
+		battle_log.text = "Tente reforçar a equipe ou ajustar a formação. Não há custo para tentar novamente."
 
 func _settings() -> void:
 	_screen("settings","Ajustes")
@@ -1653,7 +1662,16 @@ func _account_page() -> void:
 	if live_busy:
 		return
 	_screen("account","Conta online")
-	var panel := _panel(body)
+	account_scroll = ScrollContainer.new()
+	account_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	account_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	account_scroll.follow_focus = true
+	account_scroll.clip_contents = true
+	body.add_child(account_scroll)
+	var form := VBoxContainer.new()
+	form.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	account_scroll.add_child(form)
+	var panel := _panel(form)
 	var warning := _label(panel,"Conta experimental separada do offline. Use uma senha exclusiva de teste. Guarde o código de recuperação fora do jogo.",14)
 	warning.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	live_url = LineEdit.new()
@@ -1681,13 +1699,15 @@ func _account_page() -> void:
 	panel.add_child(account_notice)
 	var notice := _label(panel,"Beta fechada: conta, progresso, feedback e solicitações de privacidade ficam no servidor. Senhas são protegidas por hash; não envie dados pessoais no feedback. Solicitações de acesso, correção e exclusão são analisadas pelo operador. Não há compras nem publicidade. Não compartilhe convites ou senhas.",13)
 	notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	var actions := HBoxContainer.new()
+	var actions := GridContainer.new()
+	actions.columns = 2
 	panel.add_child(actions)
 	_button(actions,"Cadastrar",func(): _account_request("register"))
 	_button(actions,"Vincular convidado",func(): _account_request("link"))
 	_button(actions,"Entrar",func(): _account_request("login"))
 	_button(actions,"Recuperar",func(): _account_request("recover"))
-	var secondary := HBoxContainer.new()
+	var secondary := GridContainer.new()
+	secondary.columns = 2
 	panel.add_child(secondary)
 	_button(secondary,"Renovar sessão",func(): _account_request("renew"))
 	_button(secondary,"Novo código",func(): _account_request("recovery-code"))
@@ -1698,7 +1718,7 @@ func _account_page() -> void:
 	_button(secondary,"Sair",func(): _account_request("logout"))
 	_button(secondary,"Jogar online",_enter_cloud)
 	_button(secondary,"Voltar",_live_page)
-	var beta_panel := _panel(body)
+	var beta_panel := _panel(form)
 	_label(beta_panel,"Beta fechada | Feedback e privacidade",17)
 	_button(beta_panel,"Consultar beta",func(): _account_request("beta-status"))
 	account_feedback_category = OptionButton.new()
@@ -1716,8 +1736,10 @@ func _account_page() -> void:
 		account_privacy_kind.add_item(option)
 	beta_panel.add_child(account_privacy_kind)
 	_button(beta_panel,"Solicitar análise de privacidade",func(): _account_request("beta-privacy"))
-	account_status = _label(beta_panel,"Conta: " + (live.username if not live.username.is_empty() else "não autenticada"),14)
+	account_status = _label(body,"Conta: " + (live.username if not live.username.is_empty() else "não autenticada"),14)
 	account_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	for control in [live_url,account_name,account_password,account_recovery,account_invite,account_notice,account_feedback_category,account_feedback_rating,account_privacy_kind]:
+		control.custom_minimum_size.y = PremiumUI.TOUCH_HEIGHT
 
 func _account_request(kind: String) -> void:
 	if live_busy:
@@ -1761,7 +1783,7 @@ func _account_request(kind: String) -> void:
 		if data.get("ok",false) and kind == "beta-privacy":
 			account_status.text = "Solicitação pendente: " + str(data.get("id",""))
 			return
-		account_status.text = ("Operação concluída | " + live.username + (" | Copie e guarde o código de recuperação." if data.has("recovery_code") else "")) if data.get("ok",false) else "Falha: " + str(data.get("error","unknown"))
+		account_status.text = ("Operação concluída | " + live.username + (" | Copie e guarde o código de recuperação." if data.has("recovery_code") else "")) if data.get("ok",false) else Journey.error_message(str(data.get("error","unknown")))
 
 func _gateway() -> void:
 	_screen("gateway","Escolha sua jornada")
@@ -1771,9 +1793,16 @@ func _gateway() -> void:
 	var description := _label(panel,"Duas jornadas independentes. Offline usa seu progresso neste aparelho; online usa exclusivamente o perfil remoto. Nenhum recurso é transferido entre elas.",16)
 	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_feature(panel,"astra",PremiumUI.GOLD,90,true)
-	_button(panel,"Jogar offline",_home)
+	_button(panel,"Jogar offline",_offline_entry)
 	_button(panel,"Jogar online • conta",_account_page)
 	_button(panel,"Sessão de convidado / chave",_live_page)
+
+func _offline_entry() -> void:
+	if not profile.tutorial_seen and profile.cleared == 0:
+		tutorial_step = 0
+		_tutorial()
+	else:
+		_home()
 
 func _enter_cloud() -> void:
 	replay_online = false
@@ -2235,7 +2264,7 @@ func _cloud_finish(data: Dictionary) -> void:
 		cloud_result = data.get("result",{})
 		cloud_message = "Operação confirmada pelo servidor." + (" | " + str(cloud_result["reward"]) if cloud_result.has("reward") else "")
 	else:
-		cloud_message = "Falha: " + str(data.get("error","unknown"))
+		cloud_message = Journey.error_message(str(data.get("error","unknown")))
 		if data.get("error","") == "job_pending":
 			cloud_message = "Operação na fila do servidor. Consulte a pendência para receber o resultado."
 		elif data.get("uncertain",false):
@@ -2486,17 +2515,58 @@ func _history_page() -> void:
 func _tutorial() -> void:
 	_screen("tutorial","Guia do viajante")
 	var panel := _panel(body)
-	var topics := ["Formação","Combate automático","Evolução","Portal e objetivos"]
-	var content := ["Posicione guardiões na frente; magos e suportes na retaguarda. Assassinos miram a retaguarda inimiga.","Cada herói age por velocidade. Energia cheia ativa Ultimate automaticamente. Pause ou acelere sem alterar as regras.","Use ouro para treinar e melhorar equipamento. Relíquias únicas são liberadas ao concluir fases.","Cristais obtidos na campanha permitem invocar. Missões e conquistas oferecem recompensas gratuitas."]
-	_label(panel,"%d/4  •  %s" % [tutorial_step+1,topics[tutorial_step]],25)
-	var message := _label(panel,content[tutorial_step],20)
+	var lesson: Dictionary = Journey.LESSONS[tutorial_step]
+	_label(panel,"%d/4  •  %s" % [tutorial_step+1,lesson["title"]],25)
+	_progress(panel,tutorial_step+1,4)
+	var message := _label(panel,lesson["text"],20)
 	message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	message.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	if tutorial_step == 1:
+		_button(panel,"Treinar combate sem gastar recursos",_practice_start)
 	var row := HBoxContainer.new()
 	panel.add_child(row)
 	_button(row,"Anterior",_tutorial_move.bind(-1)).disabled = tutorial_step == 0
 	_button(row,"Concluir" if tutorial_step == 3 else "Próximo",_tutorial_move.bind(1))
-	_button(row,"Sair",_home)
+	_button(row,"Pular guia",_tutorial_skip)
+
+func _tutorial_skip() -> void:
+	profile.tutorial_seen = true
+	tutorial_step = 0
+	_home()
+	_persist()
+
+func _practice_start() -> void:
+	practice = Battle.new()
+	practice_turns = 0
+	var ids: Array[int] = [1,0,2,3]
+	var levels: Array[int] = [2,2,2,2]
+	var zeros: Array[int] = [0,0,0,0]
+	if not practice.reset(ids,levels,1,zeros,zeros,401):
+		return
+	_screen("practice","Treino de combate")
+	var panel := _panel(body)
+	_label(panel,"Simulação isolada • sem recompensas ou custos",20)
+	practice_label = _label(panel,"",18)
+	practice_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	practice_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	practice_button = _button(panel,"Executar próximo turno",_practice_step)
+	practice_button.custom_minimum_size.y = 44
+	_button(panel,"Voltar ao guia",_tutorial)
+	_practice_refresh()
+
+func _practice_refresh() -> void:
+	var actor: int = practice.actor()
+	var last: String = "A velocidade determina quem age primeiro." if practice.history.is_empty() else practice.history[-1]
+	var next: String = str(practice.units[actor]["name"]) if actor >= 0 else practice.outcome
+	practice_label.text = "Turnos: %d | Próximo: %s\n%s\nEnergia cheia ativa Ultimate automaticamente." % [practice_turns,next,last]
+	practice_button.disabled = actor < 0 or practice_turns >= 400
+
+func _practice_step() -> void:
+	if page != "practice" or practice.actor() < 0 or practice_turns >= 400:
+		return
+	if practice.step():
+		practice_turns += 1
+	_practice_refresh()
 
 func _tutorial_move(direction: int) -> void:
 	if tutorial_step == 3 and direction == 1:

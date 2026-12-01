@@ -19,6 +19,7 @@ def make_manifest(directory: Path, target: str) -> dict:
         "web": ["index.html", "index.wasm", "index.pck"],
         "android-debug": ["astral-debug.apk"],
         "android-beta": ["astral-beta.apk"],
+        "android-emulator": ["astral-emulator-debug.apk"],
     }[target]
     for name in required:
         path = directory / name
@@ -37,7 +38,7 @@ def make_manifest(directory: Path, target: str) -> dict:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
-    parser.add_argument("target", choices=["web", "android-debug", "android-beta"])
+    parser.add_argument("target", choices=["web", "android-debug", "android-beta", "android-emulator"])
     args = parser.parse_args()
     manifest = make_manifest(args.directory, args.target)
     output = args.directory / f"manifest-{args.target}.json"

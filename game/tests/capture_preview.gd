@@ -366,6 +366,14 @@ func _run() -> void:
 			if not await _capture(folder + "/53-"+target+"-"+suffix+".png"):
 				quit(1)
 				return
+		scene._account_page()
+		await process_frame
+		await process_frame
+		var account_bounds := Rect2(Vector2.ZERO,scene.size).grow(2.0)
+		if not account_bounds.encloses(scene.account_scroll.get_global_rect()) or not account_bounds.encloses(scene.account_status.get_global_rect()) or scene.account_invite.size.y < 44:
+			push_error("Account scroll/status or input target outside logical viewport: " + suffix)
+			quit(1)
+			return
 		scene._choose_stage(1)
 		scene._start()
 		scene.timer.stop()

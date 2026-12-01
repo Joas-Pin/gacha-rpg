@@ -71,7 +71,7 @@ static func normalize_profile(raw: Dictionary) -> Dictionary:
 func send(path: String, method: int = HTTPClient.METHOD_GET, body: Dictionary = {}, key: String = "") -> Dictionary:
 	if not valid_endpoint(endpoint) or request == null:
 		return {"ok":false,"error":"invalid_endpoint"}
-	var headers := PackedStringArray(["Accept: application/json","X-Astral-Client-Version: 39"])
+	var headers := PackedStringArray(["Accept: application/json","X-Astral-Client-Version: 40"])
 	if not token.is_empty():
 		headers.append("Authorization: Bearer " + token)
 	if method == HTTPClient.METHOD_POST:
@@ -185,6 +185,9 @@ func action(inputs: Dictionary) -> Dictionary:
 				return {"ok":false,"error":"invalid_job","uncertain":true}
 			await get_tree().create_timer(0.75).timeout
 			data = await send("/v1/jobs/"+job)
+	if data.get("error","") in ["client_update_required","beta_access_denied"]:
+		# The access gate may have hidden a committed receipt. Keep exact key/body.
+		data["uncertain"] = true
 	if not data.get("uncertain",false) and data.get("error","") != "unauthorized":
 		pending_key = ""
 		pending_body.clear()

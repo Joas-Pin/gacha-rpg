@@ -9,7 +9,7 @@ function command(args){return execFileSync('docker',[...compose,...args],{encodi
 function admin(...args){return JSON.parse(command(['run','--no-deps','--rm','-T','tools','python','server/authority/beta_admin.py',...args]));}
 let next=0;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-async function req(path,body,token,version='39',key){
+async function req(path,body,token,version='40',key){
  const at=Math.max(Date.now(),next);next=at+650;await sleep(Math.max(0,at-Date.now()));
  const res=await fetch(base+path,{method:body===undefined?'GET':'POST',headers:{...(body===undefined?{}:{'content-type':'application/json'}),...(token?{authorization:'Bearer '+token}:{}),...(version===null?{}:{'x-astral-client-version':version}),...(key?{'idempotency-key':key}:{})},...(body===undefined?{}:{body:JSON.stringify(body)}),signal:AbortSignal.timeout(30000)});
  return {status:res.status,data:await res.json()};
@@ -38,7 +38,7 @@ expect(await req('/v1/profile',undefined,actor.token),200);
 expect(await req('/v1/account/login',{username:'scale_fixture_a',password:'synthetic-ci-password-a'}),403,'beta_access_denied');
 admin('policy','social','0');
 expect(await req('/v1/social',undefined,actor.token),403,'feature_disabled');
-expect(await req('/v1/action',{op:'social_join',nickname:'Beta Alpha',revision:actor.revision},actor.token,'39',randomUUID()),403,'feature_disabled');
+expect(await req('/v1/action',{op:'social_join',nickname:'Beta Alpha',revision:actor.revision},actor.token,'40',randomUUID()),403,'feature_disabled');
 admin('policy','social','1');
 admin('policy','feedback','0');
 expect(await req('/v1/beta/feedback',{category:'bug',rating:3},actor.token),403,'feature_disabled');
@@ -46,9 +46,14 @@ admin('policy','feedback','1');
 expect(await req('/v1/beta/feedback',{category:'bug',rating:3},actor.token),200);
 const privacy=expect(await req('/v1/beta/privacy',{kind:'access'},actor.token),200);
 assert.equal(expect(await req('/v1/beta/privacy',{kind:'access'},actor.token),200).id,privacy.id);
+const exported=admin('export-privacy',privacy.id);
+assert.equal(exported.account[0].player_id,actor.player_id);
+assert.equal(exported.account[0].username,actor.username);
+assert.equal(exported.profile[0].revision,actor.revision);
+assert.ok(!/password_hash|recovery_hash|token_hash|session_hash/.test(JSON.stringify(exported)));
 admin('resolve-privacy',privacy.id,'resolved');
 const key=randomUUID(),body={op:'battle',stage:1,revision:actor.revision};
-const pending=expect(await req('/v1/jobs',body,actor.token,'39',key),202);
+const pending=expect(await req('/v1/jobs',body,actor.token,'40',key),202);
 admin('policy','maintenance','1');
 command(['up','-d','--wait','--scale','worker=2','worker']);
 await sleep(1500);
@@ -63,15 +68,33 @@ for(let i=0;i<35;i++){
  assert.ok([202,429,503].includes(r.status));await sleep(500);
 }
 assert.equal(battle?.revision,actor.revision+1);
-admin('policy','min_build','40');
+admin('policy','min_build','41');
 expect(await req('/v1/profile',undefined,actor.token),426,'client_update_required');
-admin('policy','min_build','39');
+admin('policy','min_build','40');
 admin('suspend',actor.player_id);
 expect(await req('/v1/profile',undefined,actor.token),401,'unauthorized');
 expect(await req('/v1/session/refresh',{refresh_token:actor.refresh_token}),401,'unauthorized');
 expect(await req('/v1/account/login',{username:actor.username,password}),403,'beta_access_denied');
 admin('restore',actor.player_id);
-expect(await req('/v1/account/login',{username:actor.username,password}),200);
+const restored=expect(await req('/v1/account/login',{username:actor.username,password}),200);
+const deletion=expect(await req('/v1/beta/privacy',{kind:'deletion'},restored.token),200);
+assert.equal(admin('plan-deletion',deletion.id).eligible_pristine,false);
+assert.throws(()=>admin('delete-pristine',deletion.id,'--confirm',deletion.id),/deletion_requires_manual_review/);
+const cleanInvite=admin('invite','--hours','1').invite;
+const clean=expect(await req('/v1/account/register',{username:'beta_pristine',password,invite:cleanInvite,notice_version:1}),201);
+const erase=expect(await req('/v1/beta/privacy',{kind:'deletion'},clean.token),200);
+assert.equal(admin('plan-deletion',erase.id).eligible_pristine,true);
+assert.throws(()=>admin('delete-pristine',erase.id,'--confirm',erase.id),/suspend_first/);
+admin('suspend',clean.player_id);
+assert.throws(()=>admin('delete-pristine',erase.id,'--confirm',randomUUID()),/confirmation_mismatch/);
+assert.equal(admin('delete-pristine',erase.id,'--confirm',erase.id).scope,'active_postgres_only');
+expect(await req('/v1/account/login',{username:'beta_pristine',password}),401,'invalid_credentials');
+expect(await req('/v1/account/register',{username:'beta_reuse',password,invite:cleanInvite,notice_version:1}),403,'beta_invite_invalid');
+const dashboard=admin('dashboard');
+assert.ok(dashboard.members.active>=1&&Array.isArray(dashboard.feedback));
+// Identity limiter is intentionally shared across the gateway IP. Start the
+// Godot registration in a fresh minute instead of weakening admission rules.
+await sleep(60000-Date.now()%60000+1000);
 const godotInvite=admin('invite','--hours','1').invite;
 execFileSync('bash',['tools/run_godot_test.sh','res://tests/closed_beta_test.gd'],{env:{...process.env,ASTRAL_BETA_INVITE:godotInvite},stdio:['ignore','inherit','inherit'],timeout:120000});
 admin('policy','maintenance','1');

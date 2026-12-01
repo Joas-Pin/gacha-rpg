@@ -94,3 +94,6 @@ Optional private OTLP collector with bounded custom exporter, PostgreSQL/Redis c
 
 ## v0.0.39 Closed Beta Foundation
 Optional isolated astral_beta schema 1. Existing SQLite 6 / authority ops 2 unchanged; no auto exposure. Invite registration, membership and moderation, maintenance/feature/build policy, structured feedback and privacy requests, operator CLI, local-only beta override and manual release-mode Android signing. Independent security/privacy review, actual Cloudflare setup, signed release and physical devices remain pending.
+
+## v0.0.40
+First-entry guide and deterministic isolated practice, account scroll and clearer errors, starter economy audit, aggregate private operator dashboard and scoped privacy export/pristine deletion. Existing schemas remain compatible. Physical devices, external ingress, shared-history erasure, legal review and actual beta sessions remain pending.
