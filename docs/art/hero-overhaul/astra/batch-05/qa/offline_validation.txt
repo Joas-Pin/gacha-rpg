@@ -1,0 +1,4 @@
+PASS package: 43 texture hashes, 29 bone paths, 41 layer paths, 116 animation tracks, 9 weapon fixtures
+BUILD PASS: 29 bones, 41 body layers, 43 verified textures, 9 FK fixtures
+PASS deterministic rebuild and Batch 04.2 provenance
+OPEN Godot runtime, GPU render, hidden anatomy, skin weights and gameplay integration

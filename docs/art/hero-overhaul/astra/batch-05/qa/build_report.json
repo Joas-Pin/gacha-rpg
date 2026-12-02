@@ -1,0 +1,12 @@
+{
+  "status": "generated",
+  "bones": 29,
+  "body_layers": 41,
+  "polygon_quads": 22,
+  "rigid_sprites": 19,
+  "texture_hashes_verified": 43,
+  "diagnostic_poses": 9,
+  "source_manifest_sha256": "cb4894a992fe7418ad879dceb11dbcae3a4bbba2e17a18c6a7145ca30984901a",
+  "godot_executed": false,
+  "mesh_weighted": false
+}
