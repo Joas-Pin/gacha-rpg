@@ -1,0 +1,1667 @@
+{
+  "schema": 1,
+  "status": "experimental_authored_clips_runtime_unverified",
+  "sample_rate_hz": 60,
+  "source_scene_sha256": "f606aea4b73e6d2a14a123cef127659c136a181f5546a92522447012ca5747d7",
+  "source_rig_spec_sha256": "75245d30917f6aa43be884cf802e18a3b47df56bd16cb3c6c0444f40be1c3f7f",
+  "source_mesh_spec_sha256": "4fc3cfd74aef439371d475358b31b8df8627a4e435d6a2d0ef654d386175b782",
+  "tracks_per_clip": 41,
+  "root_rest_px": [
+    664,
+    1510
+  ],
+  "weapon_rest_deg": -115,
+  "vfx": {
+    "slash": {
+      "source": "solar_vfx_atlas_candidate_007.png",
+      "sha256": "45a894ac8e519b4ea08b0dc2e24b2c5343efe322460f0c3180e3821c627c83ec",
+      "size_px": [
+        490,
+        276
+      ],
+      "position_px": [
+        980,
+        490
+      ],
+      "base_scale": 1.489795918367347,
+      "z_index": 300,
+      "path": "VFX_slash"
+    },
+    "burst": {
+      "source": "solar_vfx_atlas_candidate_023.png",
+      "sha256": "0d9adff6d63091b6c5ccb2be98bb9d263ddcfd18120fd62faeaa7cfba77fdc5c",
+      "size_px": [
+        442,
+        258
+      ],
+      "position_px": [
+        1080,
+        1230
+      ],
+      "base_scale": 1.2669683257918551,
+      "z_index": 300,
+      "path": "VFX_burst"
+    },
+    "sigil": {
+      "source": "solar_vfx_atlas_candidate_004.png",
+      "sha256": "57d5e70b5529d56c56362ca05327925454753c7423318baedfc792e065be8e94",
+      "size_px": [
+        311,
+        291
+      ],
+      "position_px": [
+        780,
+        425
+      ],
+      "base_scale": 1.9292604501607717,
+      "z_index": 10,
+      "path": "VFX_sigil"
+    },
+    "pillar": {
+      "source": "solar_vfx_atlas_candidate_025.png",
+      "sha256": "09dff26c8be9c76e301e5ff2ae0efb46f5abbc29858b5ad6f129b8e0255afcfd",
+      "size_px": [
+        242,
+        272
+      ],
+      "position_px": [
+        1120,
+        1000
+      ],
+      "base_scale": 2.1487603305785123,
+      "z_index": 10,
+      "path": "VFX_pillar"
+    },
+    "shield": {
+      "source": "solar_vfx_atlas_candidate_027.png",
+      "sha256": "5179da5962975c8380ead8db04b2b73138eb219f0fdb5fc35607ef3a10e27049",
+      "size_px": [
+        353,
+        186
+      ],
+      "position_px": [
+        1010,
+        730
+      ],
+      "base_scale": 1.841359773371105,
+      "z_index": 300,
+      "path": "VFX_shield"
+    }
+  },
+  "clips": {
+    "presentation_idle": {
+      "label": "Idle de apresentação",
+      "duration": 6,
+      "loop": true,
+      "armed": false,
+      "frames": [
+        {
+          "t": 0,
+          "angles_deg": {},
+          "root_offset_px": [
+            0,
+            0
+          ],
+          "weapon_deg": -115
+        },
+        {
+          "t": 1.5,
+          "angles_deg": {
+            "chest": 1.5,
+            "head": -2,
+            "hair_root": -2,
+            "hair_mid": -5,
+            "hair_tip": 4,
+            "ribbon_tip": 5,
+            "cloth_near_tip": 4,
+            "cloth_far_tip": -3
+          },
+          "root_offset_px": [
+            0,
+            -3
+          ],
+          "weapon_deg": -115
+        },
+        {
+          "t": 3,
+          "angles_deg": {
+            "chest": -1,
+            "head": 1,
+            "hair_mid": 3,
+            "hair_tip": 7,
+            "ribbon_tip": -3,
+            "cloth_near_tip": -3,
+            "cloth_far_tip": 5
+          },
+          "root_offset_px": [
+            0,
+            0
+          ],
+          "weapon_deg": -115
+        },
+        {
+          "t": 4.5,
+          "angles_deg": {
+            "chest": 1,
+            "head": 2,
+            "hair_mid": 5,
+            "hair_tip": -6,
+            "ribbon_tip": -5,
+            "cloth_near_tip": 3,
+            "cloth_far_tip": -4
+          },
+          "root_offset_px": [
+            0,
+            -2
+          ],
+          "weapon_deg": -115
+        },
+        {
+          "t": 6,
+          "angles_deg": {},
+          "root_offset_px": [
+            0,
+            0
+          ],
+          "weapon_deg": -115
+        }
+      ],
+      "cues": [
+        {
+          "t": 0,
+          "name": "idle"
+        }
+      ],
+      "fx": []
+    },
+    "combat_idle": {
+      "label": "Idle de combate",
+      "duration": 3,
+      "loop": true,
+      "armed": true,
+      "frames": [
+        {
+          "t": 0,
+          "angles_deg": {
+            "upper_arm_near": -10,
+            "forearm_near": -15,
+            "hand_near": 8,
+            "upper_arm_far": 8,
+            "forearm_far": -8,
+            "thigh_near": 5,
+            "shin_near": -8,
+            "head": -4
+          },
+          "root_offset_px": [
+            0,
+            0
+          ],
+          "weapon_deg": -115
+        },
+        {
+          "t": 0.75,
+          "angles_deg": {
+            "upper_arm_near": -10,
+            "forearm_near": -17,
+            "hand_near": 8,
+            "upper_arm_far": 8,
+            "forearm_far": -8,
+            "thigh_near": 5,
+            "shin_near": -8,
+            "head": -4,
+            "chest": 2,
+            "hair_mid": -5,
+            "hair_tip": 4,
+            "cloth_near_tip": 5
+          },
+          "root_offset_px": [
+            0,
+            -4
+          ],
+          "weapon_deg": -115
+        },
+        {
+          "t": 1.5,
+          "angles_deg": {
+            "upper_arm_near": -10,
+            "forearm_near": -15,
+            "hand_near": 8,
+            "upper_arm_far": 8,
+            "forearm_far": -8,
+            "thigh_near": 5,
+            "shin_near": -8,
+            "head": -2,
+            "chest": -1,
+            "hair_mid": 3,
+            "hair_tip": 7,
+            "cloth_far_tip": -4
+          },
+          "root_offset_px": [
+            0,
+            0
+          ],
+          "weapon_deg": -115
+        },
+        {
+          "t": 2.25,
+          "angles_deg": {
+            "upper_arm_near": -10,
+            "forearm_near": -15,
+            "hand_near": 8,
+            "upper_arm_far": 8,
+            "forearm_far": -8,
+            "thigh_near": 5,
+            "shin_near": -8,
+            "head": -5,
+            "hair_mid": 5,
+            "hair_tip": -5,
+            "cloth_near_tip": -4
+          },
+          "root_offset_px": [
+            0,
+            -2
+          ],
+          "weapon_deg": -115
+        },
+        {
+          "t": 3,
+          "angles_deg": {
+            "upper_arm_near": -10,
+            "forearm_near": -15,
+            "hand_near": 8,
+            "upper_arm_far": 8,
+            "forearm_far": -8,
+            "thigh_near": 5,
+            "shin_near": -8,
+            "head": -4
+          },
+          "root_offset_px": [
+            0,
+            0
+          ],
+          "weapon_deg": -115
+        }
+      ],
+      "cues": [
+        {
+          "t": 0,
+          "name": "guard"
+        }
+      ],
+      "fx": []
+    },
+    "battle_entrance": {
+      "label": "Entrada em batalha",
+      "duration": 1.5,
+      "loop": false,
+      "armed": true,
+      "frames": [
+        {
+          "t": 0,
+          "angles_deg": {
+            "upper_arm_near": -18,
+            "forearm_near": -15,
+            "hand_near": 8,
+            "upper_arm_far": 8,
+            "forearm_far": -8,
+            "thigh_near": -8,
+            "shin_near": 15,
+            "head": -4,
+            "chest": 8,
+            "hair_mid": 10,
+            "cloth_near_tip": -14
+          },
+          "root_offset_px": [
+            -270,
+            -55
+          ],
+          "weapon_deg": -90
+        },
+        {
+          "t": 0.35,
+          "angles_deg": {
+            "upper_arm_near": -10,
+            "forearm_near": -15,
+            "hand_near": 8,
+            "upper_arm_far": 8,
+            "forearm_far": -8,
+            "thigh_near": -8,
+            "shin_near": 18,
+            "head": -4,
+            "chest": 12,
+            "hair_mid": 14,
+            "hair_tip": 8,
+            "cloth_near_tip": -17
+          },
+          "root_offset_px": [
+            -100,
+            -60
+          ],
+          "weapon_deg": -97
+        },
+        {
+          "t": 0.68,
+          "angles_deg": {
+            "upper_arm_near": 3,
+            "forearm_near": -28,
+            "hand_near": 8,
+            "upper_arm_far": -6,
+            "forearm_far": -20,
+            "thigh_near": 12,
+            "shin_near": -17,
+            "head": 5,
+            "spine": -4,
+            "chest": -7,
+            "thigh_far": -8,
+            "shin_far": 14,
+            "cloth_near_tip": 9
+          },
+          "root_offset_px": [
+            25,
+            20
+          ],
+          "weapon_deg": -111
+        },
+        {
+          "t": 1.0,
+          "angles_deg": {
+            "upper_arm_near": -10,
+            "forearm_near": -15,
+            "hand_near": 8,
+            "upper_arm_far": 8,
+            "forearm_far": -8,
+            "thigh_near": 5,
+            "shin_near": -8,
+            "head": -4,
+            "hair_mid": -7,
+            "hair_tip": -12,
+            "cloth_near_tip": 9
+          },
+          "root_offset_px": [
+            5,
+            -3
+          ],
+          "weapon_deg": -115
+        },
+        {
+          "t": 1.5,
+          "angles_deg": {
+            "upper_arm_near": -10,
+            "forearm_near": -15,
+            "hand_near": 8,
+            "upper_arm_far": 8,
+            "forearm_far": -8,
+            "thigh_near": 5,
+            "shin_near": -8,
+            "head": -4
+          },
+          "root_offset_px": [
+            0,
+            0
+          ],
+          "weapon_deg": -115
+        }
+      ],
+      "cues": [
+        {
+          "t": 0,
+          "name": "entrance"
+        },
+        {
+          "t": 0.68,
+          "name": "landing"
+        },
+        {
+          "t": 1.5,
+          "name": "ready"
+        }
+      ],
+      "fx": [
+        {
+          "id": "burst",
+          "start": 0.58,
+          "peak": 0.7,
+          "end": 0.98
+        }
+      ]
+    },
+    "basic_attack": {
+      "label": "Ataque básico",
+      "duration": 0.8,
+      "loop": false,
+      "armed": true,
+      "frames": [
+        {
+          "t": 0,
+          "angles_deg": {
+            "upper_arm_near": -10,
+            "forearm_near": -15,
+            "hand_near": 8,
+            "upper_arm_far": 8,
+            "forearm_far": -8,
+            "thigh_near": 5,
+            "shin_near": -8,
+            "head": -4
+          },
+          "root_offset_px": [
+            0,
+            0
+          ],
+          "weapon_deg": -115
+        },
+        {
+          "t": 0.2,
+          "angles_deg": {
+            "upper_arm_near": 8,
+            "forearm_near": -34,
+            "hand_near": 3,
+            "upper_arm_far": 12,
+            "forearm_far": -8,
+            "thigh_near": 5,
+            "shin_near": -8,
+            "head": -6,
+            "spine": -3,
+            "chest": -7,
+            "hair_mid": -7,
+            "hair_tip": -10,
+            "cloth_near_tip": 8
+          },
+          "root_offset_px": [
+            -25,
+            4
+          ],
+          "weapon_deg": -137
+        },
+        {
+          "t": 0.32,
+          "angles_deg": {
+            "upper_arm_near": -24,
+            "forearm_near": 9,
+            "hand_near": -4,
+            "upper_arm_far": -8,
+            "forearm_far": 14,
+            "thigh_near": -2,
+            "shin_near": 8,
+            "head": 2,
+            "spine": 4,
+            "chest": 10,
+            "hair_mid": 12,
+            "hair_tip": -10,
+            "cloth_near_tip": -12,
+            "cloth_far_tip": 10
+          },
+          "root_offset_px": [
+            95,
+            -5
+          ],
+          "weapon_deg": -73
+        },
+        {
+          "t": 0.47,
+          "angles_deg": {
+            "upper_arm_near": -12,
+            "forearm_near": 15,
+            "hand_near": -8,
+            "upper_arm_far": 8,
+            "forearm_far": -8,
+            "thigh_near": 5,
+            "shin_near": -8,
+            "head": 2,
+            "chest": 5,
+            "hair_mid": 9,
+            "hair_tip": 12,
+            "cloth_near_tip": -7
+          },
+          "root_offset_px": [
+            72,
+            0
+          ],
+          "weapon_deg": -85
+        },
+        {
+          "t": 0.8,
+          "angles_deg": {
+            "upper_arm_near": -10,
+            "forearm_near": -15,
+            "hand_near": 8,
+            "upper_arm_far": 8,
+            "forearm_far": -8,
+            "thigh_near": 5,
+            "shin_near": -8,
+            "head": -4
+          },
+          "root_offset_px": [
+            0,
+            0
+          ],
+          "weapon_deg": -115
+        }
+      ],
+      "cues": [
+        {
+          "t": 0,
+          "name": "anticipation"
+        },
+        {
+          "t": 0.32,
+          "name": "impact"
+        },
+        {
+          "t": 0.47,
+          "name": "recovery"
+        },
+        {
+          "t": 0.8,
+          "name": "ready"
+        }
+      ],
+      "fx": [
+        {
+          "id": "slash",
+          "start": 0.23,
+          "peak": 0.32,
+          "end": 0.49
+        }
+      ]
+    },
+    "critical_attack": {
+      "label": "Ataque crítico",
+      "duration": 1.2,
+      "loop": false,
+      "armed": true,
+      "frames": [
+        {
+          "t": 0,
+          "angles_deg": {
+            "upper_arm_near": -10,
+            "forearm_near": -15,
+            "hand_near": 8,
+            "upper_arm_far": 8,
+            "forearm_far": -8,
+            "thigh_near": 5,
+            "shin_near": -8,
+            "head": -4
+          },
+          "root_offset_px": [
+            0,
+            0
+          ],
+          "weapon_deg": -115
+        },
+        {
+          "t": 0.27,
+          "angles_deg": {
+            "upper_arm_near": 10,
+            "forearm_near": -38,
+            "hand_near": -6,
+            "upper_arm_far": 8,
+            "forearm_far": -8,
+            "thigh_near": 5,
+            "shin_near": -8,
+            "head": -6,
+            "chest": -5,
+            "hair_mid": -5,
+            "cloth_far_tip": 8
+          },
+          "root_offset_px": [
+            -45,
+            -12
+          ],
+          "weapon_deg": -150
+        },
+        {
+          "t": 0.46,
+          "angles_deg": {
+            "upper_arm_near": -24,
+            "forearm_near": 14,
+            "hand_near": -4,
+            "upper_arm_far": -8,
+            "forearm_far": 14,
+            "thigh_near": -2,
+            "shin_near": 8,
+            "head": 2,
+            "spine": 4,
+            "chest": 12,
+            "hair_mid": 15,
+            "hair_tip": -10,
+            "cloth_near_tip": -16,
+            "cloth_far_tip": 10
+          },
+          "root_offset_px": [
+            145,
+            -18
+          ],
+          "weapon_deg": -58
+        },
+        {
+          "t": 0.66,
+          "angles_deg": {
+            "upper_arm_near": -12,
+            "forearm_near": 15,
+            "hand_near": -8,
+            "upper_arm_far": 8,
+            "forearm_far": -8,
+            "thigh_near": 5,
+            "shin_near": -8,
+            "head": 2,
+            "chest": 5,
+            "hair_mid": 9,
+            "hair_tip": 12,
+            "cloth_near_tip": -7
+          },
+          "root_offset_px": [
+            100,
+            7
+          ],
+          "weapon_deg": -73
+        },
+        {
+          "t": 0.93,
+          "angles_deg": {
+            "upper_arm_near": -10,
+            "forearm_near": -15,
+            "hand_near": 8,
+            "upper_arm_far": 8,
+            "forearm_far": -8,
+            "thigh_near": 5,
+            "shin_near": -8,
+            "head": -4,
+            "hair_tip": 10,
+            "cloth_far_tip": -8
+          },
+          "root_offset_px": [
+            25,
+            0
+          ],
+          "weapon_deg": -115
+        },
+        {
+          "t": 1.2,
+          "angles_deg": {
+            "upper_arm_near": -10,
+            "forearm_near": -15,
+            "hand_near": 8,
+            "upper_arm_far": 8,
+            "forearm_far": -8,
+            "thigh_near": 5,
+            "shin_near": -8,
+            "head": -4
+          },
+          "root_offset_px": [
+            0,
+            0
+          ],
+          "weapon_deg": -115
+        }
+      ],
+      "cues": [
+        {
+          "t": 0,
+          "name": "anticipation"
+        },
+        {
+          "t": 0.46,
+          "name": "critical_impact"
+        },
+        {
+          "t": 0.66,
+          "name": "recovery"
+        },
+        {
+          "t": 1.2,
+          "name": "ready"
+        }
+      ],
+      "fx": [
+        {
+          "id": "slash",
+          "start": 0.37,
+          "peak": 0.46,
+          "end": 0.63
+        },
+        {
+          "id": "burst",
+          "start": 0.4,
+          "peak": 0.49,
+          "end": 0.77
+        }
+      ]
+    },
+    "solar_skill": {
+      "label": "Habilidade solar",
+      "duration": 2,
+      "loop": false,
+      "armed": true,
+      "frames": [
+        {
+          "t": 0,
+          "angles_deg": {
+            "upper_arm_near": -10,
+            "forearm_near": -15,
+            "hand_near": 8,
+            "upper_arm_far": 8,
+            "forearm_far": -8,
+            "thigh_near": 5,
+            "shin_near": -8,
+            "head": -4
+          },
+          "root_offset_px": [
+            0,
+            0
+          ],
+          "weapon_deg": -115
+        },
+        {
+          "t": 0.35,
+          "angles_deg": {
+            "upper_arm_near": 10,
+            "forearm_near": -38,
+            "hand_near": -6,
+            "upper_arm_far": 8,
+            "forearm_far": -8,
+            "thigh_near": 5,
+            "shin_near": -8,
+            "head": -6,
+            "chest": -5,
+            "hair_mid": -5,
+            "cloth_far_tip": 8
+          },
+          "root_offset_px": [
+            -15,
+            -7
+          ],
+          "weapon_deg": -147
+        },
+        {
+          "t": 0.7,
+          "angles_deg": {
+            "upper_arm_near": 10,
+            "forearm_near": -38,
+            "hand_near": -6,
+            "upper_arm_far": 8,
+            "forearm_far": -8,
+            "thigh_near": 5,
+            "shin_near": -8,
+            "head": -9,
+            "chest": -5,
+            "hair_mid": -5,
+            "cloth_far_tip": 12,
+            "hair_tip": -12
+          },
+          "root_offset_px": [
+            0,
+            -10
+          ],
+          "weapon_deg": -160
+        },
+        {
+          "t": 0.95,
+          "angles_deg": {
+            "upper_arm_near": -24,
+            "forearm_near": 5,
+            "hand_near": -4,
+            "upper_arm_far": -8,
+            "forearm_far": 14,
+            "thigh_near": -2,
+            "shin_near": 8,
+            "head": 2,
+            "spine": 4,
+            "chest": 7,
+            "hair_mid": 12,
+            "hair_tip": -10,
+            "cloth_near_tip": -12,
+            "cloth_far_tip": 10
+          },
+          "root_offset_px": [
+            85,
+            -5
+          ],
+          "weapon_deg": -80
+        },
+        {
+          "t": 1.3,
+          "angles_deg": {
+            "upper_arm_near": -12,
+            "forearm_near": 15,
+            "hand_near": -8,
+            "upper_arm_far": 8,
+            "forearm_far": -8,
+            "thigh_near": 5,
+            "shin_near": -8,
+            "head": 2,
+            "chest": 5,
+            "hair_mid": 9,
+            "hair_tip": 12,
+            "cloth_near_tip": -7
+          },
+          "root_offset_px": [
+            55,
+            0
+          ],
+          "weapon_deg": -93
+        },
+        {
+          "t": 1.65,
+          "angles_deg": {
+            "upper_arm_near": -10,
+            "forearm_near": -15,
+            "hand_near": 8,
+            "upper_arm_far": 8,
+            "forearm_far": -8,
+            "thigh_near": 5,
+            "shin_near": -8,
+            "head": -4,
+            "hair_mid": -6,
+            "cloth_near_tip": 5
+          },
+          "root_offset_px": [
+            10,
+            0
+          ],
+          "weapon_deg": -115
+        },
+        {
+          "t": 2,
+          "angles_deg": {
+            "upper_arm_near": -10,
+            "forearm_near": -15,
+            "hand_near": 8,
+            "upper_arm_far": 8,
+            "forearm_far": -8,
+            "thigh_near": 5,
+            "shin_near": -8,
+            "head": -4
+          },
+          "root_offset_px": [
+            0,
+            0
+          ],
+          "weapon_deg": -115
+        }
+      ],
+      "cues": [
+        {
+          "t": 0,
+          "name": "anticipation"
+        },
+        {
+          "t": 0.35,
+          "name": "charge"
+        },
+        {
+          "t": 0.95,
+          "name": "solar_impact"
+        },
+        {
+          "t": 1.3,
+          "name": "recovery"
+        },
+        {
+          "t": 2,
+          "name": "ready"
+        }
+      ],
+      "fx": [
+        {
+          "id": "sigil",
+          "start": 0.18,
+          "peak": 0.6,
+          "end": 1.02
+        },
+        {
+          "id": "slash",
+          "start": 0.8,
+          "peak": 0.95,
+          "end": 1.2
+        },
+        {
+          "id": "pillar",
+          "start": 0.88,
+          "peak": 1.02,
+          "end": 1.48
+        }
+      ]
+    },
+    "ultimate": {
+      "label": "Ultimate solar",
+      "duration": 4,
+      "loop": false,
+      "armed": true,
+      "frames": [
+        {
+          "t": 0,
+          "angles_deg": {
+            "upper_arm_near": -10,
+            "forearm_near": -15,
+            "hand_near": 8,
+            "upper_arm_far": 8,
+            "forearm_far": -8,
+            "thigh_near": 5,
+            "shin_near": -8,
+            "head": -4
+          },
+          "root_offset_px": [
+            0,
+            0
+          ],
+          "weapon_deg": -115
+        },
+        {
+          "t": 0.6,
+          "angles_deg": {
+            "upper_arm_near": 10,
+            "forearm_near": -38,
+            "hand_near": -6,
+            "upper_arm_far": 8,
+            "forearm_far": -8,
+            "thigh_near": 5,
+            "shin_near": -8,
+            "head": -6,
+            "chest": -5,
+            "hair_mid": -5,
+            "cloth_far_tip": 8
+          },
+          "root_offset_px": [
+            0,
+            -10
+          ],
+          "weapon_deg": -155
+        },
+        {
+          "t": 1.3,
+          "angles_deg": {
+            "upper_arm_near": 10,
+            "forearm_near": -38,
+            "hand_near": -6,
+            "upper_arm_far": 8,
+            "forearm_far": -8,
+            "thigh_near": 5,
+            "shin_near": -8,
+            "head": -10,
+            "chest": -9,
+            "hair_mid": 10,
+            "cloth_far_tip": 14,
+            "hair_tip": -13,
+            "ribbon_tip": 12,
+            "cloth_near_tip": -14
+          },
+          "root_offset_px": [
+            0,
+            -65
+          ],
+          "weapon_deg": -162
+        },
+        {
+          "t": 1.8,
+          "angles_deg": {
+            "upper_arm_near": 10,
+            "forearm_near": -38,
+            "hand_near": -6,
+            "upper_arm_far": 8,
+            "forearm_far": -8,
+            "thigh_near": 5,
+            "shin_near": -8,
+            "head": -6,
+            "chest": -4,
+            "hair_mid": -12,
+            "cloth_far_tip": 8,
+            "hair_tip": 13,
+            "cloth_near_tip": 14
+          },
+          "root_offset_px": [
+            0,
+            -85
+          ],
+          "weapon_deg": -145
+        },
+        {
+          "t": 2.1,
+          "angles_deg": {
+            "upper_arm_near": -24,
+            "forearm_near": 16,
+            "hand_near": -4,
+            "upper_arm_far": -8,
+            "forearm_far": 14,
+            "thigh_near": -2,
+            "shin_near": 8,
+            "head": 2,
+            "spine": 4,
+            "chest": 12,
+            "hair_mid": 15,
+            "hair_tip": 10,
+            "cloth_near_tip": -18,
+            "cloth_far_tip": 10
+          },
+          "root_offset_px": [
+            125,
+            -10
+          ],
+          "weapon_deg": -60
+        },
+        {
+          "t": 2.45,
+          "angles_deg": {
+            "upper_arm_near": 3,
+            "forearm_near": -28,
+            "hand_near": 8,
+            "upper_arm_far": -6,
+            "forearm_far": -20,
+            "thigh_near": 12,
+            "shin_near": -17,
+            "head": 5,
+            "spine": -4,
+            "chest": -7,
+            "thigh_far": -8,
+            "shin_far": 14,
+            "cloth_near_tip": 9
+          },
+          "root_offset_px": [
+            60,
+            15
+          ],
+          "weapon_deg": -100
+        },
+        {
+          "t": 3.1,
+          "angles_deg": {
+            "upper_arm_near": -10,
+            "forearm_near": -15,
+            "hand_near": 8,
+            "upper_arm_far": 8,
+            "forearm_far": -8,
+            "thigh_near": 5,
+            "shin_near": -8,
+            "head": -4,
+            "hair_mid": -8,
+            "hair_tip": -8,
+            "cloth_far_tip": 10
+          },
+          "root_offset_px": [
+            20,
+            0
+          ],
+          "weapon_deg": -115
+        },
+        {
+          "t": 4,
+          "angles_deg": {
+            "upper_arm_near": -10,
+            "forearm_near": -15,
+            "hand_near": 8,
+            "upper_arm_far": 8,
+            "forearm_far": -8,
+            "thigh_near": 5,
+            "shin_near": -8,
+            "head": -4
+          },
+          "root_offset_px": [
+            0,
+            0
+          ],
+          "weapon_deg": -115
+        }
+      ],
+      "cues": [
+        {
+          "t": 0,
+          "name": "anticipation"
+        },
+        {
+          "t": 0.6,
+          "name": "charge"
+        },
+        {
+          "t": 1.8,
+          "name": "release"
+        },
+        {
+          "t": 2.1,
+          "name": "ultimate_impact"
+        },
+        {
+          "t": 2.45,
+          "name": "landing"
+        },
+        {
+          "t": 4,
+          "name": "ready"
+        }
+      ],
+      "fx": [
+        {
+          "id": "sigil",
+          "start": 0.35,
+          "peak": 1.45,
+          "end": 2.1
+        },
+        {
+          "id": "slash",
+          "start": 1.91,
+          "peak": 2.1,
+          "end": 2.38
+        },
+        {
+          "id": "pillar",
+          "start": 1.95,
+          "peak": 2.13,
+          "end": 2.95
+        },
+        {
+          "id": "burst",
+          "start": 2.25,
+          "peak": 2.42,
+          "end": 2.85
+        }
+      ]
+    },
+    "hit_reaction": {
+      "label": "Receber dano",
+      "duration": 0.4,
+      "loop": false,
+      "armed": true,
+      "frames": [
+        {
+          "t": 0,
+          "angles_deg": {
+            "upper_arm_near": -10,
+            "forearm_near": -15,
+            "hand_near": 8,
+            "upper_arm_far": 8,
+            "forearm_far": -8,
+            "thigh_near": 5,
+            "shin_near": -8,
+            "head": -4
+          },
+          "root_offset_px": [
+            0,
+            0
+          ],
+          "weapon_deg": -115
+        },
+        {
+          "t": 0.085,
+          "angles_deg": {
+            "upper_arm_near": 5,
+            "forearm_near": -7,
+            "hand_near": 8,
+            "upper_arm_far": 8,
+            "forearm_far": -8,
+            "thigh_near": 5,
+            "shin_near": -8,
+            "head": 9,
+            "spine": -6,
+            "chest": -10,
+            "hair_mid": 10,
+            "cloth_near_tip": 9
+          },
+          "root_offset_px": [
+            -40,
+            9
+          ],
+          "weapon_deg": -103
+        },
+        {
+          "t": 0.2,
+          "angles_deg": {
+            "upper_arm_near": -10,
+            "forearm_near": -15,
+            "hand_near": 8,
+            "upper_arm_far": 8,
+            "forearm_far": -8,
+            "thigh_near": 5,
+            "shin_near": -8,
+            "head": -5,
+            "chest": 3,
+            "hair_mid": -5,
+            "hair_tip": -8
+          },
+          "root_offset_px": [
+            -15,
+            0
+          ],
+          "weapon_deg": -115
+        },
+        {
+          "t": 0.4,
+          "angles_deg": {
+            "upper_arm_near": -10,
+            "forearm_near": -15,
+            "hand_near": 8,
+            "upper_arm_far": 8,
+            "forearm_far": -8,
+            "thigh_near": 5,
+            "shin_near": -8,
+            "head": -4
+          },
+          "root_offset_px": [
+            0,
+            0
+          ],
+          "weapon_deg": -115
+        }
+      ],
+      "cues": [
+        {
+          "t": 0,
+          "name": "hit"
+        },
+        {
+          "t": 0.085,
+          "name": "recoil"
+        },
+        {
+          "t": 0.2,
+          "name": "recovery"
+        },
+        {
+          "t": 0.4,
+          "name": "ready"
+        }
+      ],
+      "fx": [
+        {
+          "id": "burst",
+          "start": 0,
+          "peak": 0.08,
+          "end": 0.18
+        }
+      ]
+    },
+    "defense": {
+      "label": "Defesa",
+      "duration": 0.6,
+      "loop": false,
+      "armed": true,
+      "frames": [
+        {
+          "t": 0,
+          "angles_deg": {
+            "upper_arm_near": -10,
+            "forearm_near": -15,
+            "hand_near": 8,
+            "upper_arm_far": 8,
+            "forearm_far": -8,
+            "thigh_near": 5,
+            "shin_near": -8,
+            "head": -4
+          },
+          "root_offset_px": [
+            0,
+            0
+          ],
+          "weapon_deg": -115
+        },
+        {
+          "t": 0.16,
+          "angles_deg": {
+            "upper_arm_near": 3,
+            "forearm_near": -28,
+            "hand_near": 8,
+            "upper_arm_far": -6,
+            "forearm_far": -20,
+            "thigh_near": 12,
+            "shin_near": -17,
+            "head": 5,
+            "spine": -4,
+            "chest": -7,
+            "thigh_far": -8,
+            "shin_far": 14,
+            "cloth_near_tip": 9
+          },
+          "root_offset_px": [
+            -15,
+            16
+          ],
+          "weapon_deg": -127
+        },
+        {
+          "t": 0.32,
+          "angles_deg": {
+            "upper_arm_near": 3,
+            "forearm_near": -28,
+            "hand_near": 8,
+            "upper_arm_far": -6,
+            "forearm_far": -20,
+            "thigh_near": 12,
+            "shin_near": -17,
+            "head": 2,
+            "spine": -4,
+            "chest": -4,
+            "thigh_far": -8,
+            "shin_far": 14,
+            "cloth_near_tip": 9
+          },
+          "root_offset_px": [
+            -10,
+            10
+          ],
+          "weapon_deg": -123
+        },
+        {
+          "t": 0.6,
+          "angles_deg": {
+            "upper_arm_near": -10,
+            "forearm_near": -15,
+            "hand_near": 8,
+            "upper_arm_far": 8,
+            "forearm_far": -8,
+            "thigh_near": 5,
+            "shin_near": -8,
+            "head": -4
+          },
+          "root_offset_px": [
+            0,
+            0
+          ],
+          "weapon_deg": -115
+        }
+      ],
+      "cues": [
+        {
+          "t": 0,
+          "name": "anticipation"
+        },
+        {
+          "t": 0.16,
+          "name": "block"
+        },
+        {
+          "t": 0.32,
+          "name": "release"
+        },
+        {
+          "t": 0.6,
+          "name": "ready"
+        }
+      ],
+      "fx": [
+        {
+          "id": "shield",
+          "start": 0.08,
+          "peak": 0.2,
+          "end": 0.42
+        }
+      ]
+    },
+    "defeat": {
+      "label": "Derrota (queda estilizada)",
+      "duration": 2,
+      "loop": false,
+      "armed": true,
+      "frames": [
+        {
+          "t": 0,
+          "angles_deg": {
+            "upper_arm_near": -10,
+            "forearm_near": -15,
+            "hand_near": 8,
+            "upper_arm_far": 8,
+            "forearm_far": -8,
+            "thigh_near": 5,
+            "shin_near": -8,
+            "head": -4
+          },
+          "root_offset_px": [
+            0,
+            0
+          ],
+          "weapon_deg": -115
+        },
+        {
+          "t": 0.35,
+          "angles_deg": {
+            "upper_arm_near": 3,
+            "forearm_near": -28,
+            "hand_near": 8,
+            "upper_arm_far": -6,
+            "forearm_far": -20,
+            "thigh_near": 12,
+            "shin_near": -17,
+            "head": 12,
+            "spine": -4,
+            "chest": -7,
+            "thigh_far": -8,
+            "shin_far": 14,
+            "cloth_near_tip": 9,
+            "hair_mid": 8
+          },
+          "root_offset_px": [
+            -25,
+            25
+          ],
+          "weapon_deg": -87
+        },
+        {
+          "t": 0.9,
+          "angles_deg": {
+            "upper_arm_near": 12,
+            "forearm_near": 0,
+            "hand_near": 8,
+            "upper_arm_far": -6,
+            "forearm_far": -20,
+            "thigh_near": 12,
+            "shin_near": -17,
+            "head": 16,
+            "spine": -7,
+            "chest": -7,
+            "thigh_far": -8,
+            "shin_far": 14,
+            "cloth_near_tip": 9,
+            "root": -22,
+            "hair_mid": -10,
+            "cloth_far_tip": 12
+          },
+          "root_offset_px": [
+            -55,
+            120
+          ],
+          "weapon_deg": -75
+        },
+        {
+          "t": 1.5,
+          "angles_deg": {
+            "upper_arm_near": 15,
+            "forearm_near": 5,
+            "hand_near": 8,
+            "upper_arm_far": -6,
+            "forearm_far": -20,
+            "thigh_near": 12,
+            "shin_near": -17,
+            "head": 18,
+            "spine": -8,
+            "chest": -7,
+            "thigh_far": -8,
+            "shin_far": 14,
+            "cloth_near_tip": 9,
+            "root": -50,
+            "hair_mid": -8,
+            "hair_tip": 12,
+            "cloth_far_tip": 12
+          },
+          "root_offset_px": [
+            -65,
+            150
+          ],
+          "weapon_deg": -60
+        },
+        {
+          "t": 2,
+          "angles_deg": {
+            "upper_arm_near": 15,
+            "forearm_near": 5,
+            "hand_near": 8,
+            "upper_arm_far": -6,
+            "forearm_far": -20,
+            "thigh_near": 12,
+            "shin_near": -17,
+            "head": 18,
+            "spine": -8,
+            "chest": -7,
+            "thigh_far": -8,
+            "shin_far": 14,
+            "cloth_near_tip": 9,
+            "root": -50,
+            "hair_mid": -8,
+            "hair_tip": 12,
+            "cloth_far_tip": 12
+          },
+          "root_offset_px": [
+            -65,
+            150
+          ],
+          "weapon_deg": -60
+        }
+      ],
+      "cues": [
+        {
+          "t": 0,
+          "name": "stagger"
+        },
+        {
+          "t": 0.9,
+          "name": "fall"
+        },
+        {
+          "t": 1.5,
+          "name": "down"
+        }
+      ],
+      "fx": []
+    },
+    "victory": {
+      "label": "Vitória",
+      "duration": 3,
+      "loop": false,
+      "armed": true,
+      "frames": [
+        {
+          "t": 0,
+          "angles_deg": {
+            "upper_arm_near": -10,
+            "forearm_near": -15,
+            "hand_near": 8,
+            "upper_arm_far": 8,
+            "forearm_far": -8,
+            "thigh_near": 5,
+            "shin_near": -8,
+            "head": -4
+          },
+          "root_offset_px": [
+            0,
+            0
+          ],
+          "weapon_deg": -115
+        },
+        {
+          "t": 0.45,
+          "angles_deg": {
+            "upper_arm_near": -10,
+            "forearm_near": -25,
+            "hand_near": 8,
+            "upper_arm_far": 8,
+            "forearm_far": -8,
+            "thigh_near": 5,
+            "shin_near": -8,
+            "head": -7,
+            "chest": -4,
+            "hair_mid": -4
+          },
+          "root_offset_px": [
+            0,
+            -4
+          ],
+          "weapon_deg": -133
+        },
+        {
+          "t": 1.1,
+          "angles_deg": {
+            "upper_arm_near": 4,
+            "forearm_near": -32,
+            "hand_near": 0,
+            "upper_arm_far": 8,
+            "forearm_far": -8,
+            "thigh_near": 5,
+            "shin_near": -8,
+            "head": -8,
+            "chest": -6,
+            "hair_mid": 6,
+            "hair_tip": 8,
+            "ribbon_tip": -8
+          },
+          "root_offset_px": [
+            0,
+            -8
+          ],
+          "weapon_deg": -145
+        },
+        {
+          "t": 2,
+          "angles_deg": {
+            "upper_arm_near": -10,
+            "forearm_near": -20,
+            "hand_near": 8,
+            "upper_arm_far": 8,
+            "forearm_far": -8,
+            "thigh_near": 5,
+            "shin_near": -8,
+            "head": -5,
+            "chest": -3,
+            "hair_mid": -5,
+            "cloth_near_tip": 6
+          },
+          "root_offset_px": [
+            0,
+            0
+          ],
+          "weapon_deg": -130
+        },
+        {
+          "t": 3,
+          "angles_deg": {
+            "upper_arm_near": -10,
+            "forearm_near": -15,
+            "hand_near": 8,
+            "upper_arm_far": 8,
+            "forearm_far": -8,
+            "thigh_near": 5,
+            "shin_near": -8,
+            "head": -4
+          },
+          "root_offset_px": [
+            0,
+            0
+          ],
+          "weapon_deg": -115
+        }
+      ],
+      "cues": [
+        {
+          "t": 0,
+          "name": "victory"
+        },
+        {
+          "t": 1.1,
+          "name": "salute"
+        },
+        {
+          "t": 3,
+          "name": "ready"
+        }
+      ],
+      "fx": [
+        {
+          "id": "sigil",
+          "start": 0.4,
+          "peak": 1.1,
+          "end": 2.2
+        }
+      ]
+    }
+  },
+  "notes": [
+    "Root translation is preview only; no authoritative game movement.",
+    "Cues are data, not gameplay events.",
+    "Weapon orientation constraint applies to guard, not attack arcs.",
+    "Defeat is stylized; no ground IK or final anatomy."
+  ]
+}

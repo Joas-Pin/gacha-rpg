@@ -1,0 +1,27 @@
+PASS: 11 clips; 451 serialized tracks; 38 cues; 1511 CPU sampled poses; zero inverted/compressed triangles
+PASS: inherited mesh/bones/textures, VFX provenance, deterministic rebuild, viewport and grip
+OPEN: Godot runtime/GPU, anatomy seams, foot sliding, artistic motion, gameplay integration
+{
+  "clips": 11,
+  "loops": 2,
+  "total_duration_s": 24.5,
+  "native_tracks": 451,
+  "timeline_cues": 38,
+  "samples": 1511,
+  "minimum_area_ratio": 0.454478,
+  "maximum_area_ratio": 1.666212,
+  "inverted_triangle_samples": 0,
+  "compressed_below_35pct_samples": 0,
+  "viewport_envelope_px": [
+    [
+      89.89385178463186,
+      84.93914063055632
+    ],
+    [
+      830.6088222133517,
+      829.4067866037077
+    ]
+  ],
+  "source_and_rebuild_verified": true,
+  "godot_runtime_executed": false
+}

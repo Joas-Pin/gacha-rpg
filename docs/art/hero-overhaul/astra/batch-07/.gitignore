@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+# Only for this standalone experimental lab. Game metadata is not affected.
+godot-lab/.godot/
+godot-lab/**/*.uid
+godot-lab/**/*.import

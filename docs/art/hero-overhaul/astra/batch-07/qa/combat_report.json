@@ -1,0 +1,268 @@
+{
+  "clips": 11,
+  "loops": 2,
+  "total_duration_s": 24.5,
+  "native_tracks": 451,
+  "timeline_cues": 38,
+  "samples": 1511,
+  "minimum_area_ratio": 0.454478,
+  "maximum_area_ratio": 1.666212,
+  "inverted_triangle_samples": 0,
+  "compressed_below_35pct_samples": 0,
+  "viewport_envelope_px": [
+    [
+      89.89385178463186,
+      84.93914063055632
+    ],
+    [
+      830.6088222133517,
+      829.4067866037077
+    ]
+  ],
+  "source_and_rebuild_verified": true,
+  "godot_runtime_executed": false,
+  "per_clip": {
+    "presentation_idle": {
+      "duration_s": 6,
+      "sampled_poses": 361,
+      "keyframes": 5,
+      "cue_count": 1,
+      "inverted_triangle_samples": 0,
+      "compressed_below_35pct_samples": 0,
+      "min_area_ratio": 0.772445,
+      "max_area_ratio": 1.225955,
+      "worst_layer": "hair_back",
+      "max_grip_error_px": 1.6077746776921858e-13,
+      "bounds_px": [
+        [
+          -34.07190675281265,
+          -7.534252527034525
+        ],
+        [
+          1009.0,
+          1533.0
+        ]
+      ]
+    },
+    "combat_idle": {
+      "duration_s": 3,
+      "sampled_poses": 181,
+      "keyframes": 5,
+      "cue_count": 1,
+      "inverted_triangle_samples": 0,
+      "compressed_below_35pct_samples": 0,
+      "min_area_ratio": 0.772445,
+      "max_area_ratio": 1.225955,
+      "worst_layer": "hair_back",
+      "max_grip_error_px": 1.6077746776921858e-13,
+      "bounds_px": [
+        [
+          -26.10713448721778,
+          -211.69843871951127
+        ],
+        [
+          1360.7943571407009,
+          1536.861855825631
+        ]
+      ]
+    },
+    "battle_entrance": {
+      "duration_s": 1.5,
+      "sampled_poses": 94,
+      "keyframes": 5,
+      "cue_count": 3,
+      "inverted_triangle_samples": 0,
+      "compressed_below_35pct_samples": 0,
+      "min_area_ratio": 0.625937,
+      "max_area_ratio": 1.623169,
+      "worst_layer": "hair_back",
+      "max_grip_error_px": 1.6077746776921858e-13,
+      "bounds_px": [
+        [
+          -324.78192503898345,
+          -246.86933337741357
+        ],
+        [
+          1426.6666667499999,
+          1547.5007560290487
+        ]
+      ]
+    },
+    "basic_attack": {
+      "duration_s": 0.8,
+      "sampled_poses": 53,
+      "keyframes": 5,
+      "cue_count": 4,
+      "inverted_triangle_samples": 0,
+      "compressed_below_35pct_samples": 0,
+      "min_area_ratio": 0.679834,
+      "max_area_ratio": 1.536335,
+      "worst_layer": "hair_back",
+      "max_grip_error_px": 1.6077746776921858e-13,
+      "bounds_px": [
+        [
+          -114.72119422376325,
+          -406.3057931173573
+        ],
+        [
+          1598.3776977362427,
+          1540.861855825631
+        ]
+      ]
+    },
+    "critical_attack": {
+      "duration_s": 1.2,
+      "sampled_poses": 81,
+      "keyframes": 6,
+      "cue_count": 4,
+      "inverted_triangle_samples": 0,
+      "compressed_below_35pct_samples": 0,
+      "min_area_ratio": 0.598992,
+      "max_area_ratio": 1.666212,
+      "worst_layer": "hair_back",
+      "max_grip_error_px": 2.2737367544323206e-13,
+      "bounds_px": [
+        [
+          -105.88763512867087,
+          -449.43665312023825
+        ],
+        [
+          1605.547662804661,
+          1543.861855825631
+        ]
+      ]
+    },
+    "solar_skill": {
+      "duration_s": 2,
+      "sampled_poses": 125,
+      "keyframes": 7,
+      "cue_count": 5,
+      "inverted_triangle_samples": 0,
+      "compressed_below_35pct_samples": 0,
+      "min_area_ratio": 0.679834,
+      "max_area_ratio": 1.536335,
+      "worst_layer": "hair_back",
+      "max_grip_error_px": 1.6077746776921858e-13,
+      "bounds_px": [
+        [
+          -75.88763512867087,
+          -446.2268120558427
+        ],
+        [
+          1589.8470560352978,
+          1536.861855825631
+        ]
+      ]
+    },
+    "ultimate": {
+      "duration_s": 4,
+      "sampled_poses": 245,
+      "keyframes": 8,
+      "cue_count": 6,
+      "inverted_triangle_samples": 0,
+      "compressed_below_35pct_samples": 0,
+      "min_area_ratio": 0.454478,
+      "max_area_ratio": 1.666212,
+      "worst_layer": "hair_back",
+      "max_grip_error_px": 2.2737367544323206e-13,
+      "bounds_px": [
+        [
+          -83.88884474482109,
+          -517.4512392049783
+        ],
+        [
+          1592.1222394389283,
+          1542.5007560290487
+        ]
+      ]
+    },
+    "hit_reaction": {
+      "duration_s": 0.4,
+      "sampled_poses": 28,
+      "keyframes": 4,
+      "cue_count": 4,
+      "inverted_triangle_samples": 0,
+      "compressed_below_35pct_samples": 0,
+      "min_area_ratio": 0.733686,
+      "max_area_ratio": 1.448591,
+      "worst_layer": "hair_back",
+      "max_grip_error_px": 1.6077746776921858e-13,
+      "bounds_px": [
+        [
+          -88.92560537474456,
+          -199.85622082174154
+        ],
+        [
+          1420.6666669,
+          1545.861855825631
+        ]
+      ]
+    },
+    "defense": {
+      "duration_s": 0.6,
+      "sampled_poses": 41,
+      "keyframes": 4,
+      "cue_count": 4,
+      "inverted_triangle_samples": 0,
+      "compressed_below_35pct_samples": 0,
+      "min_area_ratio": 0.874924,
+      "max_area_ratio": 1.083795,
+      "worst_layer": "cloth_near",
+      "max_grip_error_px": 1.6077746776921858e-13,
+      "bounds_px": [
+        [
+          -67.56887793645257,
+          -348.0606332696524
+        ],
+        [
+          1415.0189395170455,
+          1543.5007560290487
+        ]
+      ]
+    },
+    "defeat": {
+      "duration_s": 2,
+      "sampled_poses": 121,
+      "keyframes": 5,
+      "cue_count": 3,
+      "inverted_triangle_samples": 0,
+      "compressed_below_35pct_samples": 0,
+      "min_area_ratio": 0.545022,
+      "max_area_ratio": 1.360044,
+      "worst_layer": "hair_back",
+      "max_grip_error_px": 2.2914314707516465e-13,
+      "bounds_px": [
+        [
+          -948.6418903978212,
+          -199.85622082174154
+        ],
+        [
+          1419.085281042403,
+          2049.678574495544
+        ]
+      ]
+    },
+    "victory": {
+      "duration_s": 3,
+      "sampled_poses": 181,
+      "keyframes": 5,
+      "cue_count": 3,
+      "inverted_triangle_samples": 0,
+      "compressed_below_35pct_samples": 0,
+      "min_area_ratio": 0.772445,
+      "max_area_ratio": 1.270802,
+      "worst_layer": "hair_back",
+      "max_grip_error_px": 1.6077746776921858e-13,
+      "bounds_px": [
+        [
+          -54.27298545769963,
+          -415.94845025755694
+        ],
+        [
+          1360.7943571407009,
+          1536.861855825631
+        ]
+      ]
+    }
+  }
+}

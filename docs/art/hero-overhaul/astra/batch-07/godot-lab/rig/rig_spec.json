@@ -1,0 +1,3199 @@
+{
+  "schema": 1,
+  "source_manifest_sha256": "cb4894a992fe7418ad879dceb11dbcae3a4bbba2e17a18c6a7145ca30984901a",
+  "canvas_px": [
+    1024,
+    1536
+  ],
+  "bone_paths": {
+    "root": "Skeleton2D/root",
+    "pelvis": "Skeleton2D/root/pelvis",
+    "spine": "Skeleton2D/root/pelvis/spine",
+    "chest": "Skeleton2D/root/pelvis/spine/chest",
+    "neck": "Skeleton2D/root/pelvis/spine/chest/neck",
+    "head": "Skeleton2D/root/pelvis/spine/chest/neck/head",
+    "upper_arm_near": "Skeleton2D/root/pelvis/spine/chest/upper_arm_near",
+    "forearm_near": "Skeleton2D/root/pelvis/spine/chest/upper_arm_near/forearm_near",
+    "hand_near": "Skeleton2D/root/pelvis/spine/chest/upper_arm_near/forearm_near/hand_near",
+    "upper_arm_far": "Skeleton2D/root/pelvis/spine/chest/upper_arm_far",
+    "forearm_far": "Skeleton2D/root/pelvis/spine/chest/upper_arm_far/forearm_far",
+    "hand_far": "Skeleton2D/root/pelvis/spine/chest/upper_arm_far/forearm_far/hand_far",
+    "thigh_near": "Skeleton2D/root/pelvis/thigh_near",
+    "shin_near": "Skeleton2D/root/pelvis/thigh_near/shin_near",
+    "foot_near": "Skeleton2D/root/pelvis/thigh_near/shin_near/foot_near",
+    "thigh_far": "Skeleton2D/root/pelvis/thigh_far",
+    "shin_far": "Skeleton2D/root/pelvis/thigh_far/shin_far",
+    "foot_far": "Skeleton2D/root/pelvis/thigh_far/shin_far/foot_far",
+    "hair_root": "Skeleton2D/root/pelvis/spine/chest/neck/head/hair_root",
+    "hair_mid": "Skeleton2D/root/pelvis/spine/chest/neck/head/hair_root/hair_mid",
+    "hair_tip": "Skeleton2D/root/pelvis/spine/chest/neck/head/hair_root/hair_mid/hair_tip",
+    "ribbon_root": "Skeleton2D/root/pelvis/spine/chest/neck/head/ribbon_root",
+    "ribbon_tip": "Skeleton2D/root/pelvis/spine/chest/neck/head/ribbon_root/ribbon_tip",
+    "cloth_near_root": "Skeleton2D/root/pelvis/cloth_near_root",
+    "cloth_near_tip": "Skeleton2D/root/pelvis/cloth_near_root/cloth_near_tip",
+    "cloth_far_root": "Skeleton2D/root/pelvis/cloth_far_root",
+    "cloth_far_tip": "Skeleton2D/root/pelvis/cloth_far_root/cloth_far_tip",
+    "weapon_socket": "Skeleton2D/root/pelvis/spine/chest/upper_arm_near/forearm_near/hand_near/weapon_socket",
+    "halo": "Skeleton2D/root/pelvis/spine/chest/neck/head/halo"
+  },
+  "bones": [
+    {
+      "id": "root",
+      "parent": null,
+      "global_px": [
+        664,
+        1510
+      ],
+      "parent_offset_px": [
+        664,
+        1510
+      ],
+      "status": "reviewed_estimate_not_anatomically_certified",
+      "previous_global_px": [
+        664,
+        1510
+      ]
+    },
+    {
+      "id": "pelvis",
+      "parent": "root",
+      "global_px": [
+        660,
+        690
+      ],
+      "parent_offset_px": [
+        -4,
+        -820
+      ],
+      "status": "reviewed_estimate_not_anatomically_certified",
+      "previous_global_px": [
+        660,
+        690
+      ]
+    },
+    {
+      "id": "spine",
+      "parent": "pelvis",
+      "global_px": [
+        653,
+        607
+      ],
+      "parent_offset_px": [
+        -7,
+        -83
+      ],
+      "status": "reviewed_estimate_not_anatomically_certified",
+      "previous_global_px": [
+        654,
+        614
+      ]
+    },
+    {
+      "id": "chest",
+      "parent": "spine",
+      "global_px": [
+        658,
+        459
+      ],
+      "parent_offset_px": [
+        5,
+        -148
+      ],
+      "status": "reviewed_estimate_not_anatomically_certified",
+      "previous_global_px": [
+        668,
+        458
+      ]
+    },
+    {
+      "id": "neck",
+      "parent": "chest",
+      "global_px": [
+        654,
+        340
+      ],
+      "parent_offset_px": [
+        -4,
+        -119
+      ],
+      "status": "reviewed_estimate_not_anatomically_certified",
+      "previous_global_px": [
+        658,
+        342
+      ]
+    },
+    {
+      "id": "head",
+      "parent": "neck",
+      "global_px": [
+        650,
+        319
+      ],
+      "parent_offset_px": [
+        -4,
+        -21
+      ],
+      "status": "reviewed_estimate_not_anatomically_certified",
+      "previous_global_px": [
+        658,
+        298
+      ]
+    },
+    {
+      "id": "upper_arm_near",
+      "parent": "chest",
+      "global_px": [
+        536,
+        371
+      ],
+      "parent_offset_px": [
+        -122,
+        -88
+      ],
+      "status": "reviewed_estimate_not_anatomically_certified",
+      "previous_global_px": [
+        538,
+        376
+      ]
+    },
+    {
+      "id": "forearm_near",
+      "parent": "upper_arm_near",
+      "global_px": [
+        414,
+        475
+      ],
+      "parent_offset_px": [
+        -122,
+        104
+      ],
+      "status": "reviewed_estimate_not_anatomically_certified",
+      "previous_global_px": [
+        398,
+        480
+      ]
+    },
+    {
+      "id": "hand_near",
+      "parent": "forearm_near",
+      "global_px": [
+        470,
+        543
+      ],
+      "parent_offset_px": [
+        56,
+        68
+      ],
+      "status": "reviewed_estimate_not_anatomically_certified",
+      "previous_global_px": [
+        474,
+        554
+      ]
+    },
+    {
+      "id": "upper_arm_far",
+      "parent": "chest",
+      "global_px": [
+        730,
+        446
+      ],
+      "parent_offset_px": [
+        72,
+        -13
+      ],
+      "status": "reviewed_estimate_not_anatomically_certified",
+      "previous_global_px": [
+        752,
+        492
+      ]
+    },
+    {
+      "id": "forearm_far",
+      "parent": "upper_arm_far",
+      "global_px": [
+        785,
+        553
+      ],
+      "parent_offset_px": [
+        55,
+        107
+      ],
+      "status": "reviewed_estimate_not_anatomically_certified",
+      "previous_global_px": [
+        804,
+        562
+      ]
+    },
+    {
+      "id": "hand_far",
+      "parent": "forearm_far",
+      "global_px": [
+        887,
+        611
+      ],
+      "parent_offset_px": [
+        102,
+        58
+      ],
+      "status": "reviewed_estimate_not_anatomically_certified",
+      "previous_global_px": [
+        900,
+        614
+      ]
+    },
+    {
+      "id": "thigh_near",
+      "parent": "pelvis",
+      "global_px": [
+        604,
+        740
+      ],
+      "parent_offset_px": [
+        -56,
+        50
+      ],
+      "status": "reviewed_estimate_not_anatomically_certified",
+      "previous_global_px": [
+        588,
+        730
+      ]
+    },
+    {
+      "id": "shin_near",
+      "parent": "thigh_near",
+      "global_px": [
+        484,
+        968
+      ],
+      "parent_offset_px": [
+        -120,
+        228
+      ],
+      "status": "reviewed_estimate_not_anatomically_certified",
+      "previous_global_px": [
+        472,
+        976
+      ]
+    },
+    {
+      "id": "foot_near",
+      "parent": "shin_near",
+      "global_px": [
+        239,
+        1376
+      ],
+      "parent_offset_px": [
+        -245,
+        408
+      ],
+      "status": "reviewed_estimate_not_anatomically_certified",
+      "previous_global_px": [
+        240,
+        1360
+      ]
+    },
+    {
+      "id": "thigh_far",
+      "parent": "pelvis",
+      "global_px": [
+        743,
+        736
+      ],
+      "parent_offset_px": [
+        83,
+        46
+      ],
+      "status": "reviewed_estimate_not_anatomically_certified",
+      "previous_global_px": [
+        730,
+        732
+      ]
+    },
+    {
+      "id": "shin_far",
+      "parent": "thigh_far",
+      "global_px": [
+        848,
+        980
+      ],
+      "parent_offset_px": [
+        105,
+        244
+      ],
+      "status": "reviewed_estimate_not_anatomically_certified",
+      "previous_global_px": [
+        856,
+        976
+      ]
+    },
+    {
+      "id": "foot_far",
+      "parent": "shin_far",
+      "global_px": [
+        867,
+        1307
+      ],
+      "parent_offset_px": [
+        19,
+        327
+      ],
+      "status": "reviewed_estimate_not_anatomically_certified",
+      "previous_global_px": [
+        894,
+        1300
+      ]
+    },
+    {
+      "id": "hair_root",
+      "parent": "head",
+      "global_px": [
+        581,
+        180
+      ],
+      "parent_offset_px": [
+        -69,
+        -139
+      ],
+      "status": "reviewed_estimate_not_anatomically_certified",
+      "previous_global_px": [
+        588,
+        196
+      ]
+    },
+    {
+      "id": "hair_mid",
+      "parent": "hair_root",
+      "global_px": [
+        355,
+        447
+      ],
+      "parent_offset_px": [
+        -226,
+        267
+      ],
+      "status": "reviewed_estimate_not_anatomically_certified",
+      "previous_global_px": [
+        356,
+        454
+      ]
+    },
+    {
+      "id": "hair_tip",
+      "parent": "hair_mid",
+      "global_px": [
+        124,
+        686
+      ],
+      "parent_offset_px": [
+        -231,
+        239
+      ],
+      "status": "reviewed_estimate_not_anatomically_certified",
+      "previous_global_px": [
+        124,
+        686
+      ]
+    },
+    {
+      "id": "ribbon_root",
+      "parent": "head",
+      "global_px": [
+        566,
+        124
+      ],
+      "parent_offset_px": [
+        -84,
+        -195
+      ],
+      "status": "reviewed_estimate_not_anatomically_certified",
+      "previous_global_px": [
+        574,
+        130
+      ]
+    },
+    {
+      "id": "ribbon_tip",
+      "parent": "ribbon_root",
+      "global_px": [
+        409,
+        251
+      ],
+      "parent_offset_px": [
+        -157,
+        127
+      ],
+      "status": "reviewed_estimate_not_anatomically_certified",
+      "previous_global_px": [
+        406,
+        250
+      ]
+    },
+    {
+      "id": "cloth_near_root",
+      "parent": "pelvis",
+      "global_px": [
+        535,
+        713
+      ],
+      "parent_offset_px": [
+        -125,
+        23
+      ],
+      "status": "reviewed_estimate_not_anatomically_certified",
+      "previous_global_px": [
+        526,
+        710
+      ]
+    },
+    {
+      "id": "cloth_near_tip",
+      "parent": "cloth_near_root",
+      "global_px": [
+        127,
+        1292
+      ],
+      "parent_offset_px": [
+        -408,
+        579
+      ],
+      "status": "reviewed_estimate_not_anatomically_certified",
+      "previous_global_px": [
+        126,
+        1292
+      ]
+    },
+    {
+      "id": "cloth_far_root",
+      "parent": "pelvis",
+      "global_px": [
+        720,
+        725
+      ],
+      "parent_offset_px": [
+        60,
+        35
+      ],
+      "status": "reviewed_estimate_not_anatomically_certified",
+      "previous_global_px": [
+        720,
+        722
+      ]
+    },
+    {
+      "id": "cloth_far_tip",
+      "parent": "cloth_far_root",
+      "global_px": [
+        576,
+        1296
+      ],
+      "parent_offset_px": [
+        -144,
+        571
+      ],
+      "status": "reviewed_estimate_not_anatomically_certified",
+      "previous_global_px": [
+        576,
+        1296
+      ]
+    },
+    {
+      "id": "weapon_socket",
+      "parent": "hand_near",
+      "global_px": [
+        514,
+        568
+      ],
+      "parent_offset_px": [
+        44,
+        25
+      ],
+      "status": "reviewed_estimate_not_anatomically_certified",
+      "previous_global_px": [
+        506,
+        576
+      ]
+    },
+    {
+      "id": "halo",
+      "parent": "head",
+      "global_px": [
+        640,
+        110
+      ],
+      "parent_offset_px": [
+        -10,
+        -209
+      ],
+      "status": "reviewed_estimate_not_anatomically_certified",
+      "previous_global_px": [
+        640,
+        110
+      ]
+    }
+  ],
+  "layer_paths": {
+    "hair_back": "L_hair_back",
+    "cloth_far": "L_cloth_far",
+    "cloth_near": "L_cloth_near",
+    "torso__armor": "Skeleton2D/root/pelvis/spine/chest/L_torso__armor",
+    "torso__lining": "L_torso__lining",
+    "torso__skin": "L_torso__skin",
+    "thigh_far__lining": "L_thigh_far__lining",
+    "thigh_far__skin": "L_thigh_far__skin",
+    "thigh_far__armor": "Skeleton2D/root/pelvis/thigh_far/L_thigh_far__armor",
+    "thigh_near__lining": "L_thigh_near__lining",
+    "thigh_near__skin": "L_thigh_near__skin",
+    "thigh_near__strap": "L_thigh_near__strap",
+    "thigh_near__armor": "Skeleton2D/root/pelvis/thigh_near/L_thigh_near__armor",
+    "shin_far": "Skeleton2D/root/pelvis/thigh_far/shin_far/L_shin_far",
+    "shin_near": "Skeleton2D/root/pelvis/thigh_near/shin_near/L_shin_near",
+    "foot_far": "Skeleton2D/root/pelvis/thigh_far/shin_far/foot_far/L_foot_far",
+    "foot_near": "Skeleton2D/root/pelvis/thigh_near/shin_near/foot_near/L_foot_near",
+    "knee_far": "Skeleton2D/root/pelvis/thigh_far/shin_far/L_knee_far",
+    "knee_near": "Skeleton2D/root/pelvis/thigh_near/shin_near/L_knee_near",
+    "tabard_front": "L_tabard_front",
+    "belt_hip_armor": "Skeleton2D/root/pelvis/L_belt_hip_armor",
+    "neck_collar__armor": "Skeleton2D/root/pelvis/spine/chest/neck/L_neck_collar__armor",
+    "neck_collar__lining": "L_neck_collar__lining",
+    "neck_collar__skin": "L_neck_collar__skin",
+    "upper_arm_far__lining": "L_upper_arm_far__lining",
+    "upper_arm_far__armor": "Skeleton2D/root/pelvis/spine/chest/upper_arm_far/L_upper_arm_far__armor",
+    "upper_arm_far__skin": "L_upper_arm_far__skin",
+    "upper_arm_near__lining": "L_upper_arm_near__lining",
+    "upper_arm_near__armor": "Skeleton2D/root/pelvis/spine/chest/upper_arm_near/L_upper_arm_near__armor",
+    "upper_arm_near__skin": "L_upper_arm_near__skin",
+    "pauldron_near": "Skeleton2D/root/pelvis/spine/chest/upper_arm_near/L_pauldron_near",
+    "forearm_far__armor": "Skeleton2D/root/pelvis/spine/chest/upper_arm_far/forearm_far/L_forearm_far__armor",
+    "forearm_far__lining": "L_forearm_far__lining",
+    "forearm_near__armor": "Skeleton2D/root/pelvis/spine/chest/upper_arm_near/forearm_near/L_forearm_near__armor",
+    "forearm_near__lining": "L_forearm_near__lining",
+    "hand_far": "Skeleton2D/root/pelvis/spine/chest/upper_arm_far/forearm_far/hand_far/L_hand_far",
+    "hand_near": "Skeleton2D/root/pelvis/spine/chest/upper_arm_near/forearm_near/hand_near/L_hand_near",
+    "head__hair": "L_head__hair",
+    "head__face": "L_head__face",
+    "ribbon": "L_ribbon",
+    "halo": "Skeleton2D/root/pelvis/spine/chest/neck/head/halo/L_halo"
+  },
+  "layers": [
+    {
+      "id": "hair_back",
+      "bone": "hair_root",
+      "file": "layers/hair_back.png",
+      "origin_px": [
+        4,
+        97
+      ],
+      "size_px": [
+        910,
+        683
+      ],
+      "pivot_global_px": [
+        581,
+        180
+      ],
+      "pivot_local_px": [
+        577,
+        83
+      ],
+      "z_index": 20,
+      "visible_pixels": 128423,
+      "provisional_underlap_pixels": 4548,
+      "material": "soft_mesh_candidate",
+      "status": "inherited_registered_candidate",
+      "sha256": "11de1594ed1dcb384f5dd477e02e2064552e8e55efbeb159654ed4ad8b121dd1",
+      "parent_layer": "hair_back",
+      "material_group": "soft_mesh_candidate",
+      "occlusion_repair_px": 0,
+      "added_support_px": 0
+    },
+    {
+      "id": "cloth_far",
+      "bone": "cloth_far_root",
+      "file": "layers/cloth_far.png",
+      "origin_px": [
+        326,
+        714
+      ],
+      "size_px": [
+        595,
+        645
+      ],
+      "pivot_global_px": [
+        720,
+        725
+      ],
+      "pivot_local_px": [
+        394,
+        11
+      ],
+      "z_index": 30,
+      "visible_pixels": 79676,
+      "provisional_underlap_pixels": 1149,
+      "material": "soft_mesh_candidate",
+      "status": "inherited_registered_candidate",
+      "sha256": "3f43d01dff618ce0fc14d484510bbeeed151e6910a41001de6011fd6b093507b",
+      "parent_layer": "cloth_far",
+      "material_group": "soft_mesh_candidate",
+      "occlusion_repair_px": 0,
+      "added_support_px": 0
+    },
+    {
+      "id": "cloth_near",
+      "bone": "cloth_near_root",
+      "file": "layers/cloth_near.png",
+      "origin_px": [
+        50,
+        722
+      ],
+      "size_px": [
+        459,
+        660
+      ],
+      "pivot_global_px": [
+        535,
+        713
+      ],
+      "pivot_local_px": [
+        485,
+        -9
+      ],
+      "z_index": 40,
+      "visible_pixels": 115030,
+      "provisional_underlap_pixels": 798,
+      "material": "soft_mesh_candidate",
+      "status": "inherited_registered_candidate",
+      "sha256": "71c37c720bc16fe145167ff001f24a914324d2182d5c238e5071c86ae296a316",
+      "parent_layer": "cloth_near",
+      "material_group": "soft_mesh_candidate",
+      "occlusion_repair_px": 0,
+      "added_support_px": 0
+    },
+    {
+      "id": "torso__armor",
+      "bone": "chest",
+      "file": "layers/torso__armor.png",
+      "origin_px": [
+        560,
+        350
+      ],
+      "size_px": [
+        223,
+        319
+      ],
+      "pivot_global_px": [
+        658,
+        459
+      ],
+      "pivot_local_px": [
+        98,
+        109
+      ],
+      "z_index": 50,
+      "visible_pixels": 33560,
+      "provisional_underlap_pixels": 8269,
+      "material": "rigid_candidate",
+      "status": "coarse_material_candidate_not_artist_certified",
+      "sha256": "cb6efaaafababb1762b230f221283e615ef216d2c388db56d974e2003841ff2b",
+      "parent_layer": "torso",
+      "material_group": "armor",
+      "occlusion_repair_px": 8269,
+      "added_support_px": 0
+    },
+    {
+      "id": "torso__lining",
+      "bone": "chest",
+      "file": "layers/torso__lining.png",
+      "origin_px": [
+        521,
+        436
+      ],
+      "size_px": [
+        152,
+        200
+      ],
+      "pivot_global_px": [
+        658,
+        459
+      ],
+      "pivot_local_px": [
+        137,
+        23
+      ],
+      "z_index": 51,
+      "visible_pixels": 5950,
+      "provisional_underlap_pixels": 43,
+      "material": "soft_mesh_candidate",
+      "status": "coarse_material_candidate_not_artist_certified",
+      "sha256": "d995f0adb76cf16964d55525a2cab81595a52f0caf7ae74bbb92cff2131effaf",
+      "parent_layer": "torso",
+      "material_group": "lining",
+      "occlusion_repair_px": 43,
+      "added_support_px": 0
+    },
+    {
+      "id": "torso__skin",
+      "bone": "chest",
+      "file": "layers/torso__skin.png",
+      "origin_px": [
+        528,
+        402
+      ],
+      "size_px": [
+        74,
+        75
+      ],
+      "pivot_global_px": [
+        658,
+        459
+      ],
+      "pivot_local_px": [
+        130,
+        57
+      ],
+      "z_index": 52,
+      "visible_pixels": 1922,
+      "provisional_underlap_pixels": 1351,
+      "material": "skin_mesh_candidate",
+      "status": "coarse_material_candidate_not_artist_certified",
+      "sha256": "86b8b63c079605e66311be2940f16ff5cff175abb0566557191e0738127b02d2",
+      "parent_layer": "torso",
+      "material_group": "skin",
+      "occlusion_repair_px": 1351,
+      "added_support_px": 0
+    },
+    {
+      "id": "thigh_far__lining",
+      "bone": "thigh_far",
+      "file": "layers/thigh_far__lining.png",
+      "origin_px": [
+        688,
+        696
+      ],
+      "size_px": [
+        176,
+        269
+      ],
+      "pivot_global_px": [
+        743,
+        736
+      ],
+      "pivot_local_px": [
+        55,
+        40
+      ],
+      "z_index": 60,
+      "visible_pixels": 3632,
+      "provisional_underlap_pixels": 6611,
+      "material": "soft_mesh_candidate",
+      "status": "coarse_material_candidate_not_artist_certified",
+      "sha256": "6c86835c141624d990c4765fc71368cb2bc94d8b3a552edb0bc8fae0c3ab26b0",
+      "parent_layer": "thigh_far",
+      "material_group": "lining",
+      "occlusion_repair_px": 6611,
+      "added_support_px": 0
+    },
+    {
+      "id": "thigh_far__skin",
+      "bone": "thigh_far",
+      "file": "layers/thigh_far__skin.png",
+      "origin_px": [
+        698,
+        724
+      ],
+      "size_px": [
+        148,
+        200
+      ],
+      "pivot_global_px": [
+        743,
+        736
+      ],
+      "pivot_local_px": [
+        45,
+        12
+      ],
+      "z_index": 61,
+      "visible_pixels": 12198,
+      "provisional_underlap_pixels": 3798,
+      "material": "skin_mesh_candidate",
+      "status": "coarse_material_candidate_not_artist_certified",
+      "sha256": "5b415b2ffd9bb46bb7c22a992eef3c92d3a871a60a101f9dce1514e4a1a2841c",
+      "parent_layer": "thigh_far",
+      "material_group": "skin",
+      "occlusion_repair_px": 3798,
+      "added_support_px": 0
+    },
+    {
+      "id": "thigh_far__armor",
+      "bone": "thigh_far",
+      "file": "layers/thigh_far__armor.png",
+      "origin_px": [
+        834,
+        837
+      ],
+      "size_px": [
+        62,
+        96
+      ],
+      "pivot_global_px": [
+        743,
+        736
+      ],
+      "pivot_local_px": [
+        -91,
+        -101
+      ],
+      "z_index": 62,
+      "visible_pixels": 1186,
+      "provisional_underlap_pixels": 1451,
+      "material": "rigid_candidate",
+      "status": "coarse_material_candidate_not_artist_certified",
+      "sha256": "9cea8fbc5812afad7630bf2f9be6d2d87b5134681dc996ae4ef67487da1db1e2",
+      "parent_layer": "thigh_far",
+      "material_group": "armor",
+      "occlusion_repair_px": 1451,
+      "added_support_px": 0
+    },
+    {
+      "id": "thigh_near__lining",
+      "bone": "thigh_near",
+      "file": "layers/thigh_near__lining.png",
+      "origin_px": [
+        420,
+        706
+      ],
+      "size_px": [
+        234,
+        265
+      ],
+      "pivot_global_px": [
+        604,
+        740
+      ],
+      "pivot_local_px": [
+        184,
+        34
+      ],
+      "z_index": 70,
+      "visible_pixels": 4651,
+      "provisional_underlap_pixels": 11078,
+      "material": "soft_mesh_candidate",
+      "status": "coarse_material_candidate_not_artist_certified",
+      "sha256": "a2dbd35576c2370819107c26016206d4e4286a873752cb0ca3e4f8f3cb8a46c3",
+      "parent_layer": "thigh_near",
+      "material_group": "lining",
+      "occlusion_repair_px": 11078,
+      "added_support_px": 0
+    },
+    {
+      "id": "thigh_near__skin",
+      "bone": "thigh_near",
+      "file": "layers/thigh_near__skin.png",
+      "origin_px": [
+        469,
+        706
+      ],
+      "size_px": [
+        181,
+        222
+      ],
+      "pivot_global_px": [
+        604,
+        740
+      ],
+      "pivot_local_px": [
+        135,
+        34
+      ],
+      "z_index": 71,
+      "visible_pixels": 12418,
+      "provisional_underlap_pixels": 3168,
+      "material": "skin_mesh_candidate",
+      "status": "coarse_material_candidate_not_artist_certified",
+      "sha256": "700d45cbfa43df5b548e605175b74bd176d76b4d77636b7557e91cb6a22b9624",
+      "parent_layer": "thigh_near",
+      "material_group": "skin",
+      "occlusion_repair_px": 3168,
+      "added_support_px": 0
+    },
+    {
+      "id": "thigh_near__strap",
+      "bone": "thigh_near",
+      "file": "layers/thigh_near__strap.png",
+      "origin_px": [
+        467,
+        794
+      ],
+      "size_px": [
+        130,
+        69
+      ],
+      "pivot_global_px": [
+        604,
+        740
+      ],
+      "pivot_local_px": [
+        137,
+        -54
+      ],
+      "z_index": 72,
+      "visible_pixels": 3560,
+      "provisional_underlap_pixels": 0,
+      "material": "soft_mesh_candidate",
+      "status": "coarse_material_candidate_not_artist_certified",
+      "sha256": "da2b338d96a87f6de16c7676005094590b16c59017df6971345ea24178dcfa4a",
+      "parent_layer": "thigh_near",
+      "material_group": "strap",
+      "occlusion_repair_px": 0,
+      "added_support_px": 0
+    },
+    {
+      "id": "thigh_near__armor",
+      "bone": "thigh_near",
+      "file": "layers/thigh_near__armor.png",
+      "origin_px": [
+        439,
+        771
+      ],
+      "size_px": [
+        53,
+        93
+      ],
+      "pivot_global_px": [
+        604,
+        740
+      ],
+      "pivot_local_px": [
+        165,
+        -31
+      ],
+      "z_index": 73,
+      "visible_pixels": 666,
+      "provisional_underlap_pixels": 0,
+      "material": "rigid_candidate",
+      "status": "coarse_material_candidate_not_artist_certified",
+      "sha256": "2467738bf9db1a98ea2ef6be902da58f5033e9988ebd9c8fdc7b8ca073f4cced",
+      "parent_layer": "thigh_near",
+      "material_group": "armor",
+      "occlusion_repair_px": 0,
+      "added_support_px": 0
+    },
+    {
+      "id": "shin_far",
+      "bone": "shin_far",
+      "file": "layers/shin_far.png",
+      "origin_px": [
+        793,
+        984
+      ],
+      "size_px": [
+        141,
+        350
+      ],
+      "pivot_global_px": [
+        848,
+        980
+      ],
+      "pivot_local_px": [
+        55,
+        -4
+      ],
+      "z_index": 80,
+      "visible_pixels": 19032,
+      "provisional_underlap_pixels": 8324,
+      "material": "rigid_candidate",
+      "status": "inherited_registered_candidate",
+      "sha256": "5d9fb5ac226fde5a895778f8ad4db14e121013b82077a02ff2e13229c8cf49e2",
+      "parent_layer": "shin_far",
+      "material_group": "rigid_candidate",
+      "occlusion_repair_px": 0,
+      "added_support_px": 0
+    },
+    {
+      "id": "shin_near",
+      "bone": "shin_near",
+      "file": "layers/shin_near.png",
+      "origin_px": [
+        197,
+        987
+      ],
+      "size_px": [
+        307,
+        382
+      ],
+      "pivot_global_px": [
+        484,
+        968
+      ],
+      "pivot_local_px": [
+        287,
+        -19
+      ],
+      "z_index": 90,
+      "visible_pixels": 31172,
+      "provisional_underlap_pixels": 6932,
+      "material": "rigid_candidate",
+      "status": "inherited_registered_candidate",
+      "sha256": "4f910cfa438cf3c7ee669c455bcdbd93519516139f7c2864cc6c0f51acbc10cc",
+      "parent_layer": "shin_near",
+      "material_group": "rigid_candidate",
+      "occlusion_repair_px": 0,
+      "added_support_px": 0
+    },
+    {
+      "id": "foot_far",
+      "bone": "foot_far",
+      "file": "layers/foot_far.png",
+      "origin_px": [
+        808,
+        1258
+      ],
+      "size_px": [
+        201,
+        186
+      ],
+      "pivot_global_px": [
+        867,
+        1307
+      ],
+      "pivot_local_px": [
+        59,
+        49
+      ],
+      "z_index": 100,
+      "visible_pixels": 21460,
+      "provisional_underlap_pixels": 0,
+      "material": "rigid_candidate",
+      "status": "inherited_registered_candidate",
+      "sha256": "f38d4e9c58082c95939fc533c0ab4a42b337814be38bdcfd409484af6b09c30c",
+      "parent_layer": "foot_far",
+      "material_group": "rigid_candidate",
+      "occlusion_repair_px": 0,
+      "added_support_px": 0
+    },
+    {
+      "id": "foot_near",
+      "bone": "foot_near",
+      "file": "layers/foot_near.png",
+      "origin_px": [
+        179,
+        1306
+      ],
+      "size_px": [
+        110,
+        227
+      ],
+      "pivot_global_px": [
+        239,
+        1376
+      ],
+      "pivot_local_px": [
+        60,
+        70
+      ],
+      "z_index": 110,
+      "visible_pixels": 18528,
+      "provisional_underlap_pixels": 0,
+      "material": "rigid_candidate",
+      "status": "inherited_registered_candidate",
+      "sha256": "a8be2f44d53762e0bddfba78f01b175fd481518eb24e9748d1967a14cc59c65b",
+      "parent_layer": "foot_near",
+      "material_group": "rigid_candidate",
+      "occlusion_repair_px": 0,
+      "added_support_px": 0
+    },
+    {
+      "id": "knee_far",
+      "bone": "shin_far",
+      "file": "layers/knee_far.png",
+      "origin_px": [
+        786,
+        888
+      ],
+      "size_px": [
+        155,
+        167
+      ],
+      "pivot_global_px": [
+        848,
+        980
+      ],
+      "pivot_local_px": [
+        62,
+        92
+      ],
+      "z_index": 120,
+      "visible_pixels": 17826,
+      "provisional_underlap_pixels": 0,
+      "material": "rigid_candidate",
+      "status": "inherited_registered_candidate",
+      "sha256": "892ea75b5b3575bcf690bec69457ee17603bab83d59f740f13316b4eb2194619",
+      "parent_layer": "knee_far",
+      "material_group": "rigid_candidate",
+      "occlusion_repair_px": 0,
+      "added_support_px": 0
+    },
+    {
+      "id": "knee_near",
+      "bone": "shin_near",
+      "file": "layers/knee_near.png",
+      "origin_px": [
+        394,
+        888
+      ],
+      "size_px": [
+        165,
+        187
+      ],
+      "pivot_global_px": [
+        484,
+        968
+      ],
+      "pivot_local_px": [
+        90,
+        80
+      ],
+      "z_index": 130,
+      "visible_pixels": 20935,
+      "provisional_underlap_pixels": 0,
+      "material": "rigid_candidate",
+      "status": "inherited_registered_candidate",
+      "sha256": "9fcc4daa2a5d145be7136c3ba9306e7b6fd01e199b585d52f10ae1c435bd51e2",
+      "parent_layer": "knee_near",
+      "material_group": "rigid_candidate",
+      "occlusion_repair_px": 0,
+      "added_support_px": 0
+    },
+    {
+      "id": "tabard_front",
+      "bone": "cloth_near_root",
+      "file": "layers/tabard_front.png",
+      "origin_px": [
+        562,
+        723
+      ],
+      "size_px": [
+        171,
+        344
+      ],
+      "pivot_global_px": [
+        535,
+        713
+      ],
+      "pivot_local_px": [
+        -27,
+        -10
+      ],
+      "z_index": 140,
+      "visible_pixels": 35227,
+      "provisional_underlap_pixels": 0,
+      "material": "soft_mesh_candidate",
+      "status": "inherited_registered_candidate",
+      "sha256": "4c0b0a4c51ba3b24a2825a32e03a154f108891bbccc09b76a4130bec76ef9f98",
+      "parent_layer": "tabard_front",
+      "material_group": "soft_mesh_candidate",
+      "occlusion_repair_px": 0,
+      "added_support_px": 0
+    },
+    {
+      "id": "belt_hip_armor",
+      "bone": "pelvis",
+      "file": "layers/belt_hip_armor.png",
+      "origin_px": [
+        397,
+        608
+      ],
+      "size_px": [
+        426,
+        171
+      ],
+      "pivot_global_px": [
+        660,
+        690
+      ],
+      "pivot_local_px": [
+        263,
+        82
+      ],
+      "z_index": 150,
+      "visible_pixels": 41273,
+      "provisional_underlap_pixels": 0,
+      "material": "rigid_candidate",
+      "status": "inherited_registered_candidate",
+      "sha256": "9eae6651e2dec93e9995be965581725cb00c644aecf6ca246b5b99144727b414",
+      "parent_layer": "belt_hip_armor",
+      "material_group": "rigid_candidate",
+      "occlusion_repair_px": 0,
+      "added_support_px": 0
+    },
+    {
+      "id": "neck_collar__armor",
+      "bone": "neck",
+      "file": "layers/neck_collar__armor.png",
+      "origin_px": [
+        585,
+        291
+      ],
+      "size_px": [
+        152,
+        134
+      ],
+      "pivot_global_px": [
+        654,
+        340
+      ],
+      "pivot_local_px": [
+        69,
+        49
+      ],
+      "z_index": 160,
+      "visible_pixels": 4605,
+      "provisional_underlap_pixels": 2042,
+      "material": "rigid_candidate",
+      "status": "coarse_material_candidate_not_artist_certified",
+      "sha256": "f41a60a1a6e16bd43da59278b794d67e1c6e3f3f3a1b51b126d2404907435b0a",
+      "parent_layer": "neck_collar",
+      "material_group": "armor",
+      "occlusion_repair_px": 2042,
+      "added_support_px": 0
+    },
+    {
+      "id": "neck_collar__lining",
+      "bone": "neck",
+      "file": "layers/neck_collar__lining.png",
+      "origin_px": [
+        585,
+        320
+      ],
+      "size_px": [
+        113,
+        72
+      ],
+      "pivot_global_px": [
+        654,
+        340
+      ],
+      "pivot_local_px": [
+        69,
+        20
+      ],
+      "z_index": 161,
+      "visible_pixels": 2121,
+      "provisional_underlap_pixels": 870,
+      "material": "soft_mesh_candidate",
+      "status": "coarse_material_candidate_not_artist_certified",
+      "sha256": "f985a65347224b36687f41e69aaf745e918a763f47345534eac058d57ffb00f2",
+      "parent_layer": "neck_collar",
+      "material_group": "lining",
+      "occlusion_repair_px": 870,
+      "added_support_px": 0
+    },
+    {
+      "id": "neck_collar__skin",
+      "bone": "neck",
+      "file": "layers/neck_collar__skin.png",
+      "origin_px": [
+        584,
+        280
+      ],
+      "size_px": [
+        39,
+        46
+      ],
+      "pivot_global_px": [
+        654,
+        340
+      ],
+      "pivot_local_px": [
+        70,
+        60
+      ],
+      "z_index": 162,
+      "visible_pixels": 182,
+      "provisional_underlap_pixels": 671,
+      "material": "skin_mesh_candidate",
+      "status": "coarse_material_candidate_not_artist_certified",
+      "sha256": "7947f62089b676abefdc3b8eb6bde1ed7a7006f56a32e16c9a16e54f528b63f9",
+      "parent_layer": "neck_collar",
+      "material_group": "skin",
+      "occlusion_repair_px": 671,
+      "added_support_px": 0
+    },
+    {
+      "id": "upper_arm_far__lining",
+      "bone": "upper_arm_far",
+      "file": "layers/upper_arm_far__lining.png",
+      "origin_px": [
+        737,
+        522
+      ],
+      "size_px": [
+        70,
+        82
+      ],
+      "pivot_global_px": [
+        730,
+        446
+      ],
+      "pivot_local_px": [
+        -7,
+        -76
+      ],
+      "z_index": 170,
+      "visible_pixels": 531,
+      "provisional_underlap_pixels": 1550,
+      "material": "soft_mesh_candidate",
+      "status": "coarse_material_candidate_not_artist_certified",
+      "sha256": "eb25094d05972c6d88f13d5d1d6c0c31ccec7e5ba542b9a8d5096c7eefbe8187",
+      "parent_layer": "upper_arm_far",
+      "material_group": "lining",
+      "occlusion_repair_px": 1550,
+      "added_support_px": 0
+    },
+    {
+      "id": "upper_arm_far__armor",
+      "bone": "upper_arm_far",
+      "file": "layers/upper_arm_far__armor.png",
+      "origin_px": [
+        730,
+        492
+      ],
+      "size_px": [
+        42,
+        39
+      ],
+      "pivot_global_px": [
+        730,
+        446
+      ],
+      "pivot_local_px": [
+        0,
+        -46
+      ],
+      "z_index": 171,
+      "visible_pixels": 1180,
+      "provisional_underlap_pixels": 0,
+      "material": "rigid_candidate",
+      "status": "coarse_material_candidate_not_artist_certified",
+      "sha256": "aca175fc37dd578af8ff11b40d93dfa77ac53ea99e33b50c3872c5c64be39b41",
+      "parent_layer": "upper_arm_far",
+      "material_group": "armor",
+      "occlusion_repair_px": 0,
+      "added_support_px": 0
+    },
+    {
+      "id": "upper_arm_far__skin",
+      "bone": "upper_arm_far",
+      "file": "layers/upper_arm_far__skin.png",
+      "origin_px": [
+        744,
+        530
+      ],
+      "size_px": [
+        34,
+        40
+      ],
+      "pivot_global_px": [
+        730,
+        446
+      ],
+      "pivot_local_px": [
+        -14,
+        -84
+      ],
+      "z_index": 172,
+      "visible_pixels": 856,
+      "provisional_underlap_pixels": 3,
+      "material": "skin_mesh_candidate",
+      "status": "coarse_material_candidate_not_artist_certified",
+      "sha256": "da7bc5ad4d2e2b265aa9332afca41fd1d3919de17161fb5d7f7f117cc9f4ade8",
+      "parent_layer": "upper_arm_far",
+      "material_group": "skin",
+      "occlusion_repair_px": 3,
+      "added_support_px": 0
+    },
+    {
+      "id": "upper_arm_near__lining",
+      "bone": "upper_arm_near",
+      "file": "layers/upper_arm_near__lining.png",
+      "origin_px": [
+        426,
+        386
+      ],
+      "size_px": [
+        166,
+        140
+      ],
+      "pivot_global_px": [
+        536,
+        371
+      ],
+      "pivot_local_px": [
+        110,
+        -15
+      ],
+      "z_index": 180,
+      "visible_pixels": 2051,
+      "provisional_underlap_pixels": 4630,
+      "material": "soft_mesh_candidate",
+      "status": "coarse_material_candidate_not_artist_certified",
+      "sha256": "73650ed3711ab99a093d69eb1412c6e6d59336145eaf1f8193b77043b967f2f6",
+      "parent_layer": "upper_arm_near",
+      "material_group": "lining",
+      "occlusion_repair_px": 4630,
+      "added_support_px": 0
+    },
+    {
+      "id": "upper_arm_near__armor",
+      "bone": "upper_arm_near",
+      "file": "layers/upper_arm_near__armor.png",
+      "origin_px": [
+        387,
+        420
+      ],
+      "size_px": [
+        81,
+        95
+      ],
+      "pivot_global_px": [
+        536,
+        371
+      ],
+      "pivot_local_px": [
+        149,
+        -49
+      ],
+      "z_index": 181,
+      "visible_pixels": 820,
+      "provisional_underlap_pixels": 3004,
+      "material": "rigid_candidate",
+      "status": "coarse_material_candidate_not_artist_certified",
+      "sha256": "06b73d54602f62013d6bc18d2def7a56c6fdccf75976922c6e7868168f030211",
+      "parent_layer": "upper_arm_near",
+      "material_group": "armor",
+      "occlusion_repair_px": 3004,
+      "added_support_px": 0
+    },
+    {
+      "id": "upper_arm_near__skin",
+      "bone": "upper_arm_near",
+      "file": "layers/upper_arm_near__skin.png",
+      "origin_px": [
+        438,
+        389
+      ],
+      "size_px": [
+        92,
+        86
+      ],
+      "pivot_global_px": [
+        536,
+        371
+      ],
+      "pivot_local_px": [
+        98,
+        -18
+      ],
+      "z_index": 182,
+      "visible_pixels": 3238,
+      "provisional_underlap_pixels": 1104,
+      "material": "skin_mesh_candidate",
+      "status": "coarse_material_candidate_not_artist_certified",
+      "sha256": "6e688635bf547e87ed7f1d23fa9cc46674982ce4ad77dd485962dd5572fa2e92",
+      "parent_layer": "upper_arm_near",
+      "material_group": "skin",
+      "occlusion_repair_px": 1104,
+      "added_support_px": 0
+    },
+    {
+      "id": "pauldron_near",
+      "bone": "upper_arm_near",
+      "file": "layers/pauldron_near.png",
+      "origin_px": [
+        432,
+        292
+      ],
+      "size_px": [
+        187,
+        139
+      ],
+      "pivot_global_px": [
+        536,
+        371
+      ],
+      "pivot_local_px": [
+        104,
+        79
+      ],
+      "z_index": 190,
+      "visible_pixels": 20639,
+      "provisional_underlap_pixels": 0,
+      "material": "rigid_candidate",
+      "status": "inherited_registered_candidate",
+      "sha256": "34152aabdc0c6be21541c82fb96b866b14d5c98e9902f7cc64ab1f0a70ad8c55",
+      "parent_layer": "pauldron_near",
+      "material_group": "rigid_candidate",
+      "occlusion_repair_px": 0,
+      "added_support_px": 0
+    },
+    {
+      "id": "forearm_far__armor",
+      "bone": "forearm_far",
+      "file": "layers/forearm_far__armor.png",
+      "origin_px": [
+        774,
+        531
+      ],
+      "size_px": [
+        154,
+        108
+      ],
+      "pivot_global_px": [
+        785,
+        553
+      ],
+      "pivot_local_px": [
+        11,
+        22
+      ],
+      "z_index": 200,
+      "visible_pixels": 5161,
+      "provisional_underlap_pixels": 1333,
+      "material": "rigid_candidate",
+      "status": "coarse_material_candidate_not_artist_certified",
+      "sha256": "bc71bfbc81e42d4bd3ea48e8a122775c3df3a3d541cccdaf9ddb9e525ae459aa",
+      "parent_layer": "forearm_far",
+      "material_group": "armor",
+      "occlusion_repair_px": 1333,
+      "added_support_px": 0
+    },
+    {
+      "id": "forearm_far__lining",
+      "bone": "forearm_far",
+      "file": "layers/forearm_far__lining.png",
+      "origin_px": [
+        781,
+        584
+      ],
+      "size_px": [
+        127,
+        68
+      ],
+      "pivot_global_px": [
+        785,
+        553
+      ],
+      "pivot_local_px": [
+        4,
+        -31
+      ],
+      "z_index": 201,
+      "visible_pixels": 793,
+      "provisional_underlap_pixels": 431,
+      "material": "soft_mesh_candidate",
+      "status": "coarse_material_candidate_not_artist_certified",
+      "sha256": "7d1da9721b1264a27209842a12268a6b7f29c96ed5feaede39a2980e3a6de8fa",
+      "parent_layer": "forearm_far",
+      "material_group": "lining",
+      "occlusion_repair_px": 431,
+      "added_support_px": 0
+    },
+    {
+      "id": "forearm_near__armor",
+      "bone": "forearm_near",
+      "file": "layers/forearm_near__armor.png",
+      "origin_px": [
+        354,
+        424
+      ],
+      "size_px": [
+        127,
+        175
+      ],
+      "pivot_global_px": [
+        414,
+        475
+      ],
+      "pivot_local_px": [
+        60,
+        51
+      ],
+      "z_index": 210,
+      "visible_pixels": 10068,
+      "provisional_underlap_pixels": 1766,
+      "material": "rigid_candidate",
+      "status": "coarse_material_candidate_not_artist_certified",
+      "sha256": "468d07a6f5a868884c8a0de317c36b78dd7cb68add4b0bc2e14be404f40fab3b",
+      "parent_layer": "forearm_near",
+      "material_group": "armor",
+      "occlusion_repair_px": 1766,
+      "added_support_px": 0
+    },
+    {
+      "id": "forearm_near__lining",
+      "bone": "forearm_near",
+      "file": "layers/forearm_near__lining.png",
+      "origin_px": [
+        363,
+        490
+      ],
+      "size_px": [
+        142,
+        64
+      ],
+      "pivot_global_px": [
+        414,
+        475
+      ],
+      "pivot_local_px": [
+        51,
+        -15
+      ],
+      "z_index": 211,
+      "visible_pixels": 1044,
+      "provisional_underlap_pixels": 547,
+      "material": "soft_mesh_candidate",
+      "status": "coarse_material_candidate_not_artist_certified",
+      "sha256": "a3fc11e1d6bc2efa6c6ae3a076401b510f373419d4e73fc0f7c842877a8911cb",
+      "parent_layer": "forearm_near",
+      "material_group": "lining",
+      "occlusion_repair_px": 547,
+      "added_support_px": 0
+    },
+    {
+      "id": "hand_far",
+      "bone": "hand_far",
+      "file": "layers/hand_far.png",
+      "origin_px": [
+        874,
+        588
+      ],
+      "size_px": [
+        129,
+        95
+      ],
+      "pivot_global_px": [
+        887,
+        611
+      ],
+      "pivot_local_px": [
+        13,
+        23
+      ],
+      "z_index": 220,
+      "visible_pixels": 7398,
+      "provisional_underlap_pixels": 0,
+      "material": "rigid_candidate",
+      "status": "inherited_registered_candidate",
+      "sha256": "221cd1bf8fb4bf5bbabb6e9452f344b028c92ce9f593906a8d513bc6bb4bb443",
+      "parent_layer": "hand_far",
+      "material_group": "rigid_candidate",
+      "occlusion_repair_px": 0,
+      "added_support_px": 0
+    },
+    {
+      "id": "hand_near",
+      "bone": "hand_near",
+      "file": "layers/hand_near.png",
+      "origin_px": [
+        444,
+        520
+      ],
+      "size_px": [
+        131,
+        97
+      ],
+      "pivot_global_px": [
+        470,
+        543
+      ],
+      "pivot_local_px": [
+        26,
+        23
+      ],
+      "z_index": 230,
+      "visible_pixels": 8183,
+      "provisional_underlap_pixels": 0,
+      "material": "rigid_candidate",
+      "status": "inherited_registered_candidate",
+      "sha256": "ba03e57385d9908a8e10e57ca176098c07a24e9c47694f58d09545a0ef1978f7",
+      "parent_layer": "hand_near",
+      "material_group": "rigid_candidate",
+      "occlusion_repair_px": 0,
+      "added_support_px": 0
+    },
+    {
+      "id": "head__hair",
+      "bone": "head",
+      "file": "layers/head__hair.png",
+      "origin_px": [
+        535,
+        103
+      ],
+      "size_px": [
+        266,
+        294
+      ],
+      "pivot_global_px": [
+        650,
+        319
+      ],
+      "pivot_local_px": [
+        115,
+        216
+      ],
+      "z_index": 240,
+      "visible_pixels": 28195,
+      "provisional_underlap_pixels": 0,
+      "material": "soft_mesh_candidate",
+      "status": "coarse_material_candidate_not_artist_certified",
+      "sha256": "90164e57c6a5e08082fca8c1424643632e59463508b03d793a11ad402882fdb7",
+      "parent_layer": "head",
+      "material_group": "hair",
+      "occlusion_repair_px": 0,
+      "added_support_px": 0
+    },
+    {
+      "id": "head__face",
+      "bone": "head",
+      "file": "layers/head__face.png",
+      "origin_px": [
+        600,
+        213
+      ],
+      "size_px": [
+        140,
+        112
+      ],
+      "pivot_global_px": [
+        650,
+        319
+      ],
+      "pivot_local_px": [
+        50,
+        106
+      ],
+      "z_index": 241,
+      "visible_pixels": 9243,
+      "provisional_underlap_pixels": 0,
+      "material": "skin_mesh_candidate",
+      "status": "coarse_material_candidate_not_artist_certified",
+      "sha256": "1b14396a3c313e084f39577f81b559efd906515b75ec5006f5d83169ad40d6e6",
+      "parent_layer": "head",
+      "material_group": "face",
+      "occlusion_repair_px": 0,
+      "added_support_px": 0
+    },
+    {
+      "id": "ribbon",
+      "bone": "ribbon_root",
+      "file": "layers/ribbon.png",
+      "origin_px": [
+        367,
+        87
+      ],
+      "size_px": [
+        284,
+        226
+      ],
+      "pivot_global_px": [
+        566,
+        124
+      ],
+      "pivot_local_px": [
+        199,
+        37
+      ],
+      "z_index": 250,
+      "visible_pixels": 34389,
+      "provisional_underlap_pixels": 1121,
+      "material": "soft_mesh_candidate",
+      "status": "inherited_registered_candidate",
+      "sha256": "caff113883470d3fc85f8811be576a535cb70599ede069858aa235172e1dd84b",
+      "parent_layer": "ribbon",
+      "material_group": "soft_mesh_candidate",
+      "occlusion_repair_px": 0,
+      "added_support_px": 0
+    },
+    {
+      "id": "halo",
+      "bone": "halo",
+      "file": "layers/halo.png",
+      "origin_px": [
+        500,
+        2
+      ],
+      "size_px": [
+        254,
+        143
+      ],
+      "pivot_global_px": [
+        640,
+        110
+      ],
+      "pivot_local_px": [
+        140,
+        108
+      ],
+      "z_index": 260,
+      "visible_pixels": 9925,
+      "provisional_underlap_pixels": 0,
+      "material": "rigid_candidate",
+      "status": "inherited_registered_candidate",
+      "sha256": "907dfa615b6deebc08903ac126cc22a355de0cf0d43344e4eec06bfd33544d48",
+      "parent_layer": "halo",
+      "material_group": "rigid_candidate",
+      "occlusion_repair_px": 0,
+      "added_support_px": 0
+    }
+  ],
+  "weapon": {
+    "file": "layers/solar_longsword.png",
+    "dimensions_px": [
+      682,
+      2048
+    ],
+    "grip_pivot_px": [
+      341,
+      290
+    ],
+    "socket": "weapon_socket",
+    "status": "upward forward guard; closed glove variant requires visual review",
+    "sha256": "32db58d7ac5ee5830f4be0fbee9450f10c76498e8f8e9c8a740cb6497716e754",
+    "preview_scale": 0.52,
+    "rest_angle_deg": -115,
+    "blade_tip_px": [
+      341,
+      2040
+    ],
+    "forward_axis_px": [
+      1,
+      0
+    ],
+    "min_forward_cosine": 0.5,
+    "armed_hand": {
+      "file": "layers/hand_near_armed.png",
+      "sha256": "ea3a8fdb4760c6cd9bbf1ce868efd581eb8f62b1c42b5f9fa166457e54f13ab4",
+      "size_px": [
+        150,
+        120
+      ],
+      "source_candidate": "anatomical_atlas_candidate_050.png",
+      "source_sha256": "7f0a8d8c761980c2e917f3fd39a1bead7e43035cf171d6c2c46ae90137708533",
+      "replaces": "hand_near",
+      "wrist_local_px": [
+        26.0,
+        23.0
+      ],
+      "grip_local_px": [
+        70.0,
+        48.0
+      ],
+      "source_wrist_px": [
+        29.0,
+        7.0
+      ],
+      "source_grip_px": [
+        31.0,
+        48.0
+      ],
+      "status": "closed_glove_variant_visual_review_required"
+    }
+  },
+  "weapon_mount": "Skeleton2D/root/pelvis/spine/chest/upper_arm_near/forearm_near/hand_near/weapon_socket/WeaponMount",
+  "sword_path": "Skeleton2D/root/pelvis/spine/chest/upper_arm_near/forearm_near/hand_near/weapon_socket/WeaponMount/Sword",
+  "tip_path": "Skeleton2D/root/pelvis/spine/chest/upper_arm_near/forearm_near/hand_near/weapon_socket/WeaponMount/BladeTip",
+  "grip_path": "Skeleton2D/root/pelvis/spine/chest/upper_arm_near/forearm_near/hand_near/weapon_socket/WeaponMount/Grip",
+  "armed_path": "Skeleton2D/root/pelvis/spine/chest/upper_arm_near/forearm_near/hand_near/ArmedHand",
+  "hand_grip_path": "Skeleton2D/root/pelvis/spine/chest/upper_arm_near/forearm_near/hand_near/HandGrip",
+  "texture_sha256": {
+    "hair_back.png": "11de1594ed1dcb384f5dd477e02e2064552e8e55efbeb159654ed4ad8b121dd1",
+    "cloth_far.png": "3f43d01dff618ce0fc14d484510bbeeed151e6910a41001de6011fd6b093507b",
+    "cloth_near.png": "71c37c720bc16fe145167ff001f24a914324d2182d5c238e5071c86ae296a316",
+    "torso__armor.png": "cb6efaaafababb1762b230f221283e615ef216d2c388db56d974e2003841ff2b",
+    "torso__lining.png": "d995f0adb76cf16964d55525a2cab81595a52f0caf7ae74bbb92cff2131effaf",
+    "torso__skin.png": "86b8b63c079605e66311be2940f16ff5cff175abb0566557191e0738127b02d2",
+    "thigh_far__lining.png": "6c86835c141624d990c4765fc71368cb2bc94d8b3a552edb0bc8fae0c3ab26b0",
+    "thigh_far__skin.png": "5b415b2ffd9bb46bb7c22a992eef3c92d3a871a60a101f9dce1514e4a1a2841c",
+    "thigh_far__armor.png": "9cea8fbc5812afad7630bf2f9be6d2d87b5134681dc996ae4ef67487da1db1e2",
+    "thigh_near__lining.png": "a2dbd35576c2370819107c26016206d4e4286a873752cb0ca3e4f8f3cb8a46c3",
+    "thigh_near__skin.png": "700d45cbfa43df5b548e605175b74bd176d76b4d77636b7557e91cb6a22b9624",
+    "thigh_near__strap.png": "da2b338d96a87f6de16c7676005094590b16c59017df6971345ea24178dcfa4a",
+    "thigh_near__armor.png": "2467738bf9db1a98ea2ef6be902da58f5033e9988ebd9c8fdc7b8ca073f4cced",
+    "shin_far.png": "5d9fb5ac226fde5a895778f8ad4db14e121013b82077a02ff2e13229c8cf49e2",
+    "shin_near.png": "4f910cfa438cf3c7ee669c455bcdbd93519516139f7c2864cc6c0f51acbc10cc",
+    "foot_far.png": "f38d4e9c58082c95939fc533c0ab4a42b337814be38bdcfd409484af6b09c30c",
+    "foot_near.png": "a8be2f44d53762e0bddfba78f01b175fd481518eb24e9748d1967a14cc59c65b",
+    "knee_far.png": "892ea75b5b3575bcf690bec69457ee17603bab83d59f740f13316b4eb2194619",
+    "knee_near.png": "9fcc4daa2a5d145be7136c3ba9306e7b6fd01e199b585d52f10ae1c435bd51e2",
+    "tabard_front.png": "4c0b0a4c51ba3b24a2825a32e03a154f108891bbccc09b76a4130bec76ef9f98",
+    "belt_hip_armor.png": "9eae6651e2dec93e9995be965581725cb00c644aecf6ca246b5b99144727b414",
+    "neck_collar__armor.png": "f41a60a1a6e16bd43da59278b794d67e1c6e3f3f3a1b51b126d2404907435b0a",
+    "neck_collar__lining.png": "f985a65347224b36687f41e69aaf745e918a763f47345534eac058d57ffb00f2",
+    "neck_collar__skin.png": "7947f62089b676abefdc3b8eb6bde1ed7a7006f56a32e16c9a16e54f528b63f9",
+    "upper_arm_far__lining.png": "eb25094d05972c6d88f13d5d1d6c0c31ccec7e5ba542b9a8d5096c7eefbe8187",
+    "upper_arm_far__armor.png": "aca175fc37dd578af8ff11b40d93dfa77ac53ea99e33b50c3872c5c64be39b41",
+    "upper_arm_far__skin.png": "da7bc5ad4d2e2b265aa9332afca41fd1d3919de17161fb5d7f7f117cc9f4ade8",
+    "upper_arm_near__lining.png": "73650ed3711ab99a093d69eb1412c6e6d59336145eaf1f8193b77043b967f2f6",
+    "upper_arm_near__armor.png": "06b73d54602f62013d6bc18d2def7a56c6fdccf75976922c6e7868168f030211",
+    "upper_arm_near__skin.png": "6e688635bf547e87ed7f1d23fa9cc46674982ce4ad77dd485962dd5572fa2e92",
+    "pauldron_near.png": "34152aabdc0c6be21541c82fb96b866b14d5c98e9902f7cc64ab1f0a70ad8c55",
+    "forearm_far__armor.png": "bc71bfbc81e42d4bd3ea48e8a122775c3df3a3d541cccdaf9ddb9e525ae459aa",
+    "forearm_far__lining.png": "7d1da9721b1264a27209842a12268a6b7f29c96ed5feaede39a2980e3a6de8fa",
+    "forearm_near__armor.png": "468d07a6f5a868884c8a0de317c36b78dd7cb68add4b0bc2e14be404f40fab3b",
+    "forearm_near__lining.png": "a3fc11e1d6bc2efa6c6ae3a076401b510f373419d4e73fc0f7c842877a8911cb",
+    "hand_far.png": "221cd1bf8fb4bf5bbabb6e9452f344b028c92ce9f593906a8d513bc6bb4bb443",
+    "hand_near.png": "ba03e57385d9908a8e10e57ca176098c07a24e9c47694f58d09545a0ef1978f7",
+    "head__hair.png": "90164e57c6a5e08082fca8c1424643632e59463508b03d793a11ad402882fdb7",
+    "head__face.png": "1b14396a3c313e084f39577f81b559efd906515b75ec5006f5d83169ad40d6e6",
+    "ribbon.png": "caff113883470d3fc85f8811be576a535cb70599ede069858aa235172e1dd84b",
+    "halo.png": "907dfa615b6deebc08903ac126cc22a355de0cf0d43344e4eec06bfd33544d48",
+    "solar_longsword.png": "32db58d7ac5ee5830f4be0fbee9450f10c76498e8f8e9c8a740cb6497716e754",
+    "hand_near_armed.png": "ea3a8fdb4760c6cd9bbf1ce868efd581eb8f62b1c42b5f9fa166457e54f13ab4"
+  },
+  "polygon_quads": 0,
+  "animations": [
+    "RESET",
+    "idle_lab",
+    "guard_lab",
+    "attack_lab"
+  ],
+  "cases": [
+    {
+      "name": "rest_weapon",
+      "angles_deg": {},
+      "bone_origins": {
+        "root": [
+          664,
+          1510
+        ],
+        "pelvis": [
+          660.0,
+          690.0
+        ],
+        "spine": [
+          653.0,
+          607.0
+        ],
+        "chest": [
+          658.0,
+          459.0
+        ],
+        "neck": [
+          654.0,
+          340.0
+        ],
+        "head": [
+          650.0,
+          319.0
+        ],
+        "upper_arm_near": [
+          536.0,
+          371.0
+        ],
+        "forearm_near": [
+          414.0,
+          475.0
+        ],
+        "hand_near": [
+          470.0,
+          543.0
+        ],
+        "upper_arm_far": [
+          730.0,
+          446.0
+        ],
+        "forearm_far": [
+          785.0,
+          553.0
+        ],
+        "hand_far": [
+          887.0,
+          611.0
+        ],
+        "thigh_near": [
+          604.0,
+          740.0
+        ],
+        "shin_near": [
+          484.0,
+          968.0
+        ],
+        "foot_near": [
+          239.0,
+          1376.0
+        ],
+        "thigh_far": [
+          743.0,
+          736.0
+        ],
+        "shin_far": [
+          848.0,
+          980.0
+        ],
+        "foot_far": [
+          867.0,
+          1307.0
+        ],
+        "hair_root": [
+          581.0,
+          180.0
+        ],
+        "hair_mid": [
+          355.0,
+          447.0
+        ],
+        "hair_tip": [
+          124.0,
+          686.0
+        ],
+        "ribbon_root": [
+          566.0,
+          124.0
+        ],
+        "ribbon_tip": [
+          409.0,
+          251.0
+        ],
+        "cloth_near_root": [
+          535.0,
+          713.0
+        ],
+        "cloth_near_tip": [
+          127.0,
+          1292.0
+        ],
+        "cloth_far_root": [
+          720.0,
+          725.0
+        ],
+        "cloth_far_tip": [
+          576.0,
+          1296.0
+        ],
+        "weapon_socket": [
+          514.0,
+          568.0
+        ],
+        "halo": [
+          640.0,
+          110.0
+        ]
+      },
+      "blade_tip": [
+        1338.7400862033514,
+        183.4173818159636
+      ],
+      "grip": [
+        514.0,
+        568.0
+      ]
+    },
+    {
+      "name": "near_elbow_flex",
+      "angles_deg": {
+        "forearm_near": -18
+      },
+      "bone_origins": {
+        "root": [
+          664,
+          1510
+        ],
+        "pelvis": [
+          660.0,
+          690.0
+        ],
+        "spine": [
+          653.0,
+          607.0
+        ],
+        "chest": [
+          658.0,
+          459.0
+        ],
+        "neck": [
+          654.0,
+          340.0
+        ],
+        "head": [
+          650.0,
+          319.0
+        ],
+        "upper_arm_near": [
+          536.0,
+          371.0
+        ],
+        "forearm_near": [
+          414.0,
+          475.0
+        ],
+        "hand_near": [
+          488.272320530025,
+          522.3668914230734
+        ],
+        "upper_arm_far": [
+          730.0,
+          446.0
+        ],
+        "forearm_far": [
+          785.0,
+          553.0
+        ],
+        "hand_far": [
+          887.0,
+          611.0
+        ],
+        "thigh_near": [
+          604.0,
+          740.0
+        ],
+        "shin_near": [
+          484.0,
+          968.0
+        ],
+        "foot_near": [
+          239.0,
+          1376.0
+        ],
+        "thigh_far": [
+          743.0,
+          736.0
+        ],
+        "shin_far": [
+          848.0,
+          980.0
+        ],
+        "foot_far": [
+          867.0,
+          1307.0
+        ],
+        "hair_root": [
+          581.0,
+          180.0
+        ],
+        "hair_mid": [
+          355.0,
+          447.0
+        ],
+        "hair_tip": [
+          124.0,
+          686.0
+        ],
+        "ribbon_root": [
+          566.0,
+          124.0
+        ],
+        "ribbon_tip": [
+          409.0,
+          251.0
+        ],
+        "cloth_near_root": [
+          535.0,
+          713.0
+        ],
+        "cloth_near_tip": [
+          127.0,
+          1292.0
+        ],
+        "cloth_far_root": [
+          720.0,
+          725.0
+        ],
+        "cloth_far_tip": [
+          576.0,
+          1296.0
+        ],
+        "weapon_socket": [
+          537.8442321063854,
+          532.5465565779546
+        ],
+        "halo": [
+          640.0,
+          110.0
+        ]
+      },
+      "blade_tip": [
+        1203.3761005798306,
+        -88.07195107891903
+      ],
+      "grip": [
+        537.8442321063854,
+        532.5465565779546
+      ]
+    },
+    {
+      "name": "near_elbow_extend",
+      "angles_deg": {
+        "forearm_near": 18
+      },
+      "bone_origins": {
+        "root": [
+          664,
+          1510
+        ],
+        "pelvis": [
+          660.0,
+          690.0
+        ],
+        "spine": [
+          653.0,
+          607.0
+        ],
+        "chest": [
+          658.0,
+          459.0
+        ],
+        "neck": [
+          654.0,
+          340.0
+        ],
+        "head": [
+          650.0,
+          319.0
+        ],
+        "upper_arm_near": [
+          536.0,
+          371.0
+        ],
+        "forearm_near": [
+          414.0,
+          475.0
+        ],
+        "hand_near": [
+          446.2460092950322,
+          556.9767947930675
+        ],
+        "upper_arm_far": [
+          730.0,
+          446.0
+        ],
+        "forearm_far": [
+          785.0,
+          553.0
+        ],
+        "hand_far": [
+          887.0,
+          611.0
+        ],
+        "thigh_near": [
+          604.0,
+          740.0
+        ],
+        "shin_near": [
+          484.0,
+          968.0
+        ],
+        "foot_near": [
+          239.0,
+          1376.0
+        ],
+        "thigh_far": [
+          743.0,
+          736.0
+        ],
+        "shin_far": [
+          848.0,
+          980.0
+        ],
+        "foot_far": [
+          867.0,
+          1307.0
+        ],
+        "hair_root": [
+          581.0,
+          180.0
+        ],
+        "hair_mid": [
+          355.0,
+          447.0
+        ],
+        "hair_tip": [
+          124.0,
+          686.0
+        ],
+        "ribbon_root": [
+          566.0,
+          124.0
+        ],
+        "ribbon_tip": [
+          409.0,
+          251.0
+        ],
+        "cloth_near_root": [
+          535.0,
+          713.0
+        ],
+        "cloth_near_tip": [
+          127.0,
+          1292.0
+        ],
+        "cloth_far_root": [
+          720.0,
+          725.0
+        ],
+        "cloth_far_tip": [
+          576.0,
+          1296.0
+        ],
+        "weapon_socket": [
+          480.3670711526453,
+          594.349955452944
+        ],
+        "halo": [
+          640.0,
+          110.0
+        ]
+      },
+      "blade_tip": [
+        1383.5840691462486,
+        483.44885295425985
+      ],
+      "grip": [
+        480.3670711526453,
+        594.349955452944
+      ]
+    },
+    {
+      "name": "far_elbow_flex",
+      "angles_deg": {
+        "forearm_far": -18
+      },
+      "bone_origins": {
+        "root": [
+          664,
+          1510
+        ],
+        "pelvis": [
+          660.0,
+          690.0
+        ],
+        "spine": [
+          653.0,
+          607.0
+        ],
+        "chest": [
+          658.0,
+          459.0
+        ],
+        "neck": [
+          654.0,
+          340.0
+        ],
+        "head": [
+          650.0,
+          319.0
+        ],
+        "upper_arm_near": [
+          536.0,
+          371.0
+        ],
+        "forearm_near": [
+          414.0,
+          475.0
+        ],
+        "hand_near": [
+          470.0,
+          543.0
+        ],
+        "upper_arm_far": [
+          730.0,
+          446.0
+        ],
+        "forearm_far": [
+          785.0,
+          553.0
+        ],
+        "hand_far": [
+          899.9307503358525,
+          576.6415445188742
+        ],
+        "thigh_near": [
+          604.0,
+          740.0
+        ],
+        "shin_near": [
+          484.0,
+          968.0
+        ],
+        "foot_near": [
+          239.0,
+          1376.0
+        ],
+        "thigh_far": [
+          743.0,
+          736.0
+        ],
+        "shin_far": [
+          848.0,
+          980.0
+        ],
+        "foot_far": [
+          867.0,
+          1307.0
+        ],
+        "hair_root": [
+          581.0,
+          180.0
+        ],
+        "hair_mid": [
+          355.0,
+          447.0
+        ],
+        "hair_tip": [
+          124.0,
+          686.0
+        ],
+        "ribbon_root": [
+          566.0,
+          124.0
+        ],
+        "ribbon_tip": [
+          409.0,
+          251.0
+        ],
+        "cloth_near_root": [
+          535.0,
+          713.0
+        ],
+        "cloth_near_tip": [
+          127.0,
+          1292.0
+        ],
+        "cloth_far_root": [
+          720.0,
+          725.0
+        ],
+        "cloth_far_tip": [
+          576.0,
+          1296.0
+        ],
+        "weapon_socket": [
+          514.0,
+          568.0
+        ],
+        "halo": [
+          640.0,
+          110.0
+        ]
+      },
+      "blade_tip": [
+        1338.7400862033514,
+        183.4173818159636
+      ],
+      "grip": [
+        514.0,
+        568.0
+      ]
+    },
+    {
+      "name": "shoulder_guard",
+      "angles_deg": {
+        "upper_arm_near": -12,
+        "forearm_near": -12,
+        "upper_arm_far": 12
+      },
+      "bone_origins": {
+        "root": [
+          664,
+          1510
+        ],
+        "pelvis": [
+          660.0,
+          690.0
+        ],
+        "spine": [
+          653.0,
+          607.0
+        ],
+        "chest": [
+          658.0,
+          459.0
+        ],
+        "neck": [
+          654.0,
+          340.0
+        ],
+        "head": [
+          650.0,
+          319.0
+        ],
+        "upper_arm_near": [
+          536.0,
+          371.0
+        ],
+        "forearm_near": [
+          438.2888085555227,
+          498.09257675608245
+        ],
+        "hand_near": [
+          517.1054459126627,
+          537.4364158635345
+        ],
+        "upper_arm_far": [
+          730.0,
+          446.0
+        ],
+        "forearm_far": [
+          761.5515671228591,
+          562.096936273494
+        ],
+        "hand_far": [
+          849.2637443302773,
+          640.0364895794661
+        ],
+        "thigh_near": [
+          604.0,
+          740.0
+        ],
+        "shin_near": [
+          484.0,
+          968.0
+        ],
+        "foot_near": [
+          239.0,
+          1376.0
+        ],
+        "thigh_far": [
+          743.0,
+          736.0
+        ],
+        "shin_far": [
+          848.0,
+          980.0
+        ],
+        "foot_far": [
+          867.0,
+          1307.0
+        ],
+        "hair_root": [
+          581.0,
+          180.0
+        ],
+        "hair_mid": [
+          355.0,
+          447.0
+        ],
+        "hair_tip": [
+          124.0,
+          686.0
+        ],
+        "ribbon_root": [
+          566.0,
+          124.0
+        ],
+        "ribbon_tip": [
+          409.0,
+          251.0
+        ],
+        "cloth_near_root": [
+          535.0,
+          713.0
+        ],
+        "cloth_near_tip": [
+          127.0,
+          1292.0
+        ],
+        "cloth_far_root": [
+          720.0,
+          725.0
+        ],
+        "cloth_far_tip": [
+          576.0,
+          1296.0
+        ],
+        "weapon_socket": [
+          567.4698621258322,
+          542.3786400092644
+        ],
+        "halo": [
+          640.0,
+          110.0
+        ]
+      },
+      "blade_tip": [
+        1164.4835785071937,
+        -144.4070779934582
+      ],
+      "grip": [
+        567.4698621258322,
+        542.3786400092644
+      ]
+    },
+    {
+      "name": "near_knee",
+      "angles_deg": {
+        "shin_near": 12,
+        "foot_near": -7
+      },
+      "bone_origins": {
+        "root": [
+          664,
+          1510
+        ],
+        "pelvis": [
+          660.0,
+          690.0
+        ],
+        "spine": [
+          653.0,
+          607.0
+        ],
+        "chest": [
+          658.0,
+          459.0
+        ],
+        "neck": [
+          654.0,
+          340.0
+        ],
+        "head": [
+          650.0,
+          319.0
+        ],
+        "upper_arm_near": [
+          536.0,
+          371.0
+        ],
+        "forearm_near": [
+          414.0,
+          475.0
+        ],
+        "hand_near": [
+          470.0,
+          543.0
+        ],
+        "upper_arm_far": [
+          730.0,
+          446.0
+        ],
+        "forearm_far": [
+          785.0,
+          553.0
+        ],
+        "hand_far": [
+          887.0,
+          611.0
+        ],
+        "thigh_near": [
+          604.0,
+          740.0
+        ],
+        "shin_near": [
+          484.0,
+          968.0
+        ],
+        "foot_near": [
+          159.5258679665718,
+          1316.1458568490416
+        ],
+        "thigh_far": [
+          743.0,
+          736.0
+        ],
+        "shin_far": [
+          848.0,
+          980.0
+        ],
+        "foot_far": [
+          867.0,
+          1307.0
+        ],
+        "hair_root": [
+          581.0,
+          180.0
+        ],
+        "hair_mid": [
+          355.0,
+          447.0
+        ],
+        "hair_tip": [
+          124.0,
+          686.0
+        ],
+        "ribbon_root": [
+          566.0,
+          124.0
+        ],
+        "ribbon_tip": [
+          409.0,
+          251.0
+        ],
+        "cloth_near_root": [
+          535.0,
+          713.0
+        ],
+        "cloth_near_tip": [
+          127.0,
+          1292.0
+        ],
+        "cloth_far_root": [
+          720.0,
+          725.0
+        ],
+        "cloth_far_tip": [
+          576.0,
+          1296.0
+        ],
+        "weapon_socket": [
+          514.0,
+          568.0
+        ],
+        "halo": [
+          640.0,
+          110.0
+        ]
+      },
+      "blade_tip": [
+        1338.7400862033514,
+        183.4173818159636
+      ],
+      "grip": [
+        514.0,
+        568.0
+      ]
+    },
+    {
+      "name": "far_knee",
+      "angles_deg": {
+        "shin_far": -12,
+        "foot_far": 8
+      },
+      "bone_origins": {
+        "root": [
+          664,
+          1510
+        ],
+        "pelvis": [
+          660.0,
+          690.0
+        ],
+        "spine": [
+          653.0,
+          607.0
+        ],
+        "chest": [
+          658.0,
+          459.0
+        ],
+        "neck": [
+          654.0,
+          340.0
+        ],
+        "head": [
+          650.0,
+          319.0
+        ],
+        "upper_arm_near": [
+          536.0,
+          371.0
+        ],
+        "forearm_near": [
+          414.0,
+          475.0
+        ],
+        "hand_near": [
+          470.0,
+          543.0
+        ],
+        "upper_arm_far": [
+          730.0,
+          446.0
+        ],
+        "forearm_far": [
+          785.0,
+          553.0
+        ],
+        "hand_far": [
+          887.0,
+          611.0
+        ],
+        "thigh_near": [
+          604.0,
+          740.0
+        ],
+        "shin_near": [
+          484.0,
+          968.0
+        ],
+        "foot_near": [
+          239.0,
+          1376.0
+        ],
+        "thigh_far": [
+          743.0,
+          736.0
+        ],
+        "shin_far": [
+          848.0,
+          980.0
+        ],
+        "foot_far": [
+          934.5719273113496,
+          1295.9039433144171
+        ],
+        "hair_root": [
+          581.0,
+          180.0
+        ],
+        "hair_mid": [
+          355.0,
+          447.0
+        ],
+        "hair_tip": [
+          124.0,
+          686.0
+        ],
+        "ribbon_root": [
+          566.0,
+          124.0
+        ],
+        "ribbon_tip": [
+          409.0,
+          251.0
+        ],
+        "cloth_near_root": [
+          535.0,
+          713.0
+        ],
+        "cloth_near_tip": [
+          127.0,
+          1292.0
+        ],
+        "cloth_far_root": [
+          720.0,
+          725.0
+        ],
+        "cloth_far_tip": [
+          576.0,
+          1296.0
+        ],
+        "weapon_socket": [
+          514.0,
+          568.0
+        ],
+        "halo": [
+          640.0,
+          110.0
+        ]
+      },
+      "blade_tip": [
+        1338.7400862033514,
+        183.4173818159636
+      ],
+      "grip": [
+        514.0,
+        568.0
+      ]
+    },
+    {
+      "name": "head_cloth",
+      "angles_deg": {
+        "head": 5,
+        "cloth_near_root": -5,
+        "cloth_far_root": 5
+      },
+      "bone_origins": {
+        "root": [
+          664,
+          1510
+        ],
+        "pelvis": [
+          660.0,
+          690.0
+        ],
+        "spine": [
+          653.0,
+          607.0
+        ],
+        "chest": [
+          658.0,
+          459.0
+        ],
+        "neck": [
+          654.0,
+          340.0
+        ],
+        "head": [
+          650.0,
+          319.0
+        ],
+        "upper_arm_near": [
+          536.0,
+          371.0
+        ],
+        "forearm_near": [
+          414.0,
+          475.0
+        ],
+        "hand_near": [
+          470.0,
+          543.0
+        ],
+        "upper_arm_far": [
+          730.0,
+          446.0
+        ],
+        "forearm_far": [
+          785.0,
+          553.0
+        ],
+        "hand_far": [
+          887.0,
+          611.0
+        ],
+        "thigh_near": [
+          604.0,
+          740.0
+        ],
+        "shin_near": [
+          484.0,
+          968.0
+        ],
+        "foot_near": [
+          239.0,
+          1376.0
+        ],
+        "thigh_far": [
+          743.0,
+          736.0
+        ],
+        "shin_far": [
+          848.0,
+          980.0
+        ],
+        "foot_far": [
+          867.0,
+          1307.0
+        ],
+        "hair_root": [
+          593.377214073594,
+          174.51519071565897
+        ],
+        "hair_mid": [
+          344.9666289912348,
+          420.8019772451843
+        ],
+        "hair_tip": [
+          94.0154312153513,
+          638.7595335144024
+        ],
+        "ribbon_root": [
+          583.3150151960867,
+          117.42095148130636
+        ],
+        "ribbon_tip": [
+          415.8436682667301,
+          230.25422652757572
+        ],
+        "cloth_near_root": [
+          535.0,
+          713.0
+        ],
+        "cloth_near_tip": [
+          179.0157382294619,
+          1325.3562732361652
+        ],
+        "cloth_far_root": [
+          720.0,
+          725.0
+        ],
+        "cloth_far_tip": [
+          526.7820343658758,
+          1281.276745654724
+        ],
+        "weapon_socket": [
+          514.0,
+          568.0
+        ],
+        "halo": [
+          658.2536032533432,
+          109.92375067134859
+        ]
+      },
+      "blade_tip": [
+        1338.7400862033514,
+        183.4173818159636
+      ],
+      "grip": [
+        514.0,
+        568.0
+      ]
+    },
+    {
+      "name": "combined_guard",
+      "angles_deg": {
+        "upper_arm_near": -10,
+        "forearm_near": -15,
+        "hand_near": 8,
+        "upper_arm_far": 8,
+        "forearm_far": -8,
+        "thigh_near": 5,
+        "shin_near": -8,
+        "head": -4
+      },
+      "bone_origins": {
+        "root": [
+          664,
+          1510
+        ],
+        "pelvis": [
+          660.0,
+          690.0
+        ],
+        "spine": [
+          653.0,
+          607.0
+        ],
+        "chest": [
+          658.0,
+          459.0
+        ],
+        "neck": [
+          654.0,
+          340.0
+        ],
+        "head": [
+          650.0,
+          319.0
+        ],
+        "upper_arm_near": [
+          536.0,
+          371.0
+        ],
+        "forearm_near": [
+          433.91286460987135,
+          494.60508398863516
+        ],
+        "hand_near": [
+          513.4041424822913,
+          532.5673908496482
+        ],
+        "upper_arm_far": [
+          730.0,
+          446.0
+        ],
+        "forearm_far": [
+          769.5732219780595,
+          559.6132039081516
+        ],
+        "hand_far": [
+          871.5732219780595,
+          617.6132039081516
+        ],
+        "thigh_near": [
+          604.0,
+          740.0
+        ],
+        "shin_near": [
+          464.5851268825245,
+          956.673702035199
+        ],
+        "foot_near": [
+          241.27396101477498,
+          1376.9368614945863
+        ],
+        "thigh_far": [
+          743.0,
+          736.0
+        ],
+        "shin_far": [
+          848.0,
+          980.0
+        ],
+        "foot_far": [
+          867.0,
+          1307.0
+        ],
+        "hair_root": [
+          571.4719306816387,
+          185.15179370222907
+        ],
+        "hair_mid": [
+          364.64743381259984,
+          467.2663581877745
+        ],
+        "hair_tip": [
+          150.8819354274264,
+          721.7979116347655
+        ],
+        "ribbon_root": [
+          552.6021073980703,
+          130.3345539938408
+        ],
+        "ribbon_tip": [
+          404.8436236727818,
+          267.97695475466617
+        ],
+        "cloth_near_root": [
+          535.0,
+          713.0
+        ],
+        "cloth_near_tip": [
+          127.0,
+          1292.0
+        ],
+        "cloth_far_root": [
+          720.0,
+          725.0
+        ],
+        "cloth_far_tip": [
+          576.0,
+          1296.0
+        ],
+        "weapon_socket": [
+          562.7908443627332,
+          543.6106547409237
+        ],
+        "halo": [
+          625.4452564848796,
+          111.206678233138
+        ]
+      },
+      "blade_tip": [
+        1239.052635547162,
+        -65.29819704563704
+      ],
+      "grip": [
+        562.7908443627332,
+        543.6106547409237
+      ]
+    }
+  ],
+  "status": "native_skinning_generated_runtime_unverified_visual_gate_open",
+  "mesh_count": 22,
+  "stress_cases": {
+    "secondary_motion": {
+      "hair_root": -4,
+      "hair_mid": 12,
+      "hair_tip": -14,
+      "ribbon_root": 3,
+      "ribbon_tip": -14,
+      "cloth_near_root": -4,
+      "cloth_near_tip": 14,
+      "cloth_far_root": 4,
+      "cloth_far_tip": -14
+    },
+    "elbow_stress": {
+      "forearm_near": -35,
+      "forearm_far": 30,
+      "hand_near": 10
+    },
+    "knee_stress": {
+      "shin_near": 30,
+      "shin_far": -30,
+      "foot_near": -15,
+      "foot_far": 15
+    },
+    "combined_stress": {
+      "chest": 5,
+      "head": -7,
+      "upper_arm_near": -15,
+      "forearm_near": -25,
+      "hair_mid": 15,
+      "hair_tip": -15,
+      "cloth_near_tip": 18,
+      "cloth_far_tip": -18,
+      "shin_near": 18
+    }
+  }
+}
