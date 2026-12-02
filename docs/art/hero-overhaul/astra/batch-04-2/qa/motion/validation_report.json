@@ -1,0 +1,304 @@
+{
+  "status": "numeric_pass_visual_gate_open",
+  "rest_exact_rgba": true,
+  "visible_pixels": 758947,
+  "body_layers": 41,
+  "parent_checks": [
+    {
+      "parent": "halo",
+      "groups": 1,
+      "visible_px": 9925,
+      "added_occluded_px": 0
+    },
+    {
+      "parent": "ribbon",
+      "groups": 1,
+      "visible_px": 34389,
+      "added_occluded_px": 0
+    },
+    {
+      "parent": "head",
+      "groups": 2,
+      "visible_px": 37438,
+      "added_occluded_px": 0
+    },
+    {
+      "parent": "hand_near",
+      "groups": 1,
+      "visible_px": 8183,
+      "added_occluded_px": 0
+    },
+    {
+      "parent": "hand_far",
+      "groups": 1,
+      "visible_px": 7398,
+      "added_occluded_px": 0
+    },
+    {
+      "parent": "forearm_near",
+      "groups": 2,
+      "visible_px": 11112,
+      "added_occluded_px": 0
+    },
+    {
+      "parent": "forearm_far",
+      "groups": 2,
+      "visible_px": 5954,
+      "added_occluded_px": 0
+    },
+    {
+      "parent": "pauldron_near",
+      "groups": 1,
+      "visible_px": 20639,
+      "added_occluded_px": 0
+    },
+    {
+      "parent": "upper_arm_near",
+      "groups": 3,
+      "visible_px": 6109,
+      "added_occluded_px": 0
+    },
+    {
+      "parent": "upper_arm_far",
+      "groups": 3,
+      "visible_px": 2567,
+      "added_occluded_px": 0
+    },
+    {
+      "parent": "neck_collar",
+      "groups": 3,
+      "visible_px": 6908,
+      "added_occluded_px": 0
+    },
+    {
+      "parent": "belt_hip_armor",
+      "groups": 1,
+      "visible_px": 41273,
+      "added_occluded_px": 0
+    },
+    {
+      "parent": "tabard_front",
+      "groups": 1,
+      "visible_px": 35227,
+      "added_occluded_px": 0
+    },
+    {
+      "parent": "knee_near",
+      "groups": 1,
+      "visible_px": 20935,
+      "added_occluded_px": 0
+    },
+    {
+      "parent": "knee_far",
+      "groups": 1,
+      "visible_px": 17826,
+      "added_occluded_px": 0
+    },
+    {
+      "parent": "foot_near",
+      "groups": 1,
+      "visible_px": 18528,
+      "added_occluded_px": 0
+    },
+    {
+      "parent": "foot_far",
+      "groups": 1,
+      "visible_px": 21460,
+      "added_occluded_px": 0
+    },
+    {
+      "parent": "shin_near",
+      "groups": 1,
+      "visible_px": 31172,
+      "added_occluded_px": 0
+    },
+    {
+      "parent": "shin_far",
+      "groups": 1,
+      "visible_px": 19032,
+      "added_occluded_px": 0
+    },
+    {
+      "parent": "thigh_near",
+      "groups": 4,
+      "visible_px": 21295,
+      "added_occluded_px": 0
+    },
+    {
+      "parent": "thigh_far",
+      "groups": 3,
+      "visible_px": 17016,
+      "added_occluded_px": 0
+    },
+    {
+      "parent": "torso",
+      "groups": 3,
+      "visible_px": 41432,
+      "added_occluded_px": 0
+    },
+    {
+      "parent": "cloth_near",
+      "groups": 1,
+      "visible_px": 115030,
+      "added_occluded_px": 0
+    },
+    {
+      "parent": "cloth_far",
+      "groups": 1,
+      "visible_px": 79676,
+      "added_occluded_px": 0
+    },
+    {
+      "parent": "hair_back",
+      "groups": 1,
+      "visible_px": 128423,
+      "added_occluded_px": 0
+    }
+  ],
+  "split_parent_count": 9,
+  "weapon_angle_deg": -115,
+  "weapon_v2_unchanged": true,
+  "cases": [
+    {
+      "case": "rest_weapon",
+      "angles_deg": {},
+      "fk_error_px": 0.0,
+      "grip_error_px": 0.0,
+      "forward_cosine": 0.90630778703665,
+      "elevation_deg": 24.999999999999996,
+      "frame_clipped": false,
+      "changed_rgba_pixels_vs_041": 1,
+      "alpha_coverage_delta_px": 0,
+      "visual_status": "open"
+    },
+    {
+      "case": "near_elbow_flex",
+      "angles_deg": {
+        "forearm_near": -18
+      },
+      "fk_error_px": 5.684341886080802e-14,
+      "grip_error_px": 1.1368683772161603e-13,
+      "forward_cosine": 0.7313537016191706,
+      "elevation_deg": 42.999999999999986,
+      "frame_clipped": false,
+      "changed_rgba_pixels_vs_041": 272,
+      "alpha_coverage_delta_px": 0,
+      "visual_status": "open"
+    },
+    {
+      "case": "near_elbow_extend",
+      "angles_deg": {
+        "forearm_near": 18
+      },
+      "fk_error_px": 5.684341886080802e-14,
+      "grip_error_px": 1.1368683772161603e-13,
+      "forward_cosine": 0.9925461516413221,
+      "elevation_deg": 6.999999999999991,
+      "frame_clipped": false,
+      "changed_rgba_pixels_vs_041": 775,
+      "alpha_coverage_delta_px": 0,
+      "visual_status": "open"
+    },
+    {
+      "case": "far_elbow_flex",
+      "angles_deg": {
+        "forearm_far": -18
+      },
+      "fk_error_px": 1.1368683772161603e-13,
+      "grip_error_px": 0.0,
+      "forward_cosine": 0.90630778703665,
+      "elevation_deg": 24.999999999999996,
+      "frame_clipped": false,
+      "changed_rgba_pixels_vs_041": 130,
+      "alpha_coverage_delta_px": 0,
+      "visual_status": "open"
+    },
+    {
+      "case": "shoulder_guard",
+      "angles_deg": {
+        "upper_arm_near": -12,
+        "forearm_near": -12,
+        "upper_arm_far": 12
+      },
+      "fk_error_px": 1.6077746776921858e-13,
+      "grip_error_px": 1.1368683772161603e-13,
+      "forward_cosine": 0.6560590289905074,
+      "elevation_deg": 48.99999999999999,
+      "frame_clipped": false,
+      "changed_rgba_pixels_vs_041": 654,
+      "alpha_coverage_delta_px": 0,
+      "visual_status": "open"
+    },
+    {
+      "case": "near_knee",
+      "angles_deg": {
+        "shin_near": 12,
+        "foot_near": -7
+      },
+      "fk_error_px": 5.684341886080802e-14,
+      "grip_error_px": 0.0,
+      "forward_cosine": 0.90630778703665,
+      "elevation_deg": 24.999999999999996,
+      "frame_clipped": false,
+      "changed_rgba_pixels_vs_041": 470,
+      "alpha_coverage_delta_px": 0,
+      "visual_status": "open"
+    },
+    {
+      "case": "far_knee",
+      "angles_deg": {
+        "shin_far": -12,
+        "foot_far": 8
+      },
+      "fk_error_px": 3.2155493553843715e-13,
+      "grip_error_px": 0.0,
+      "forward_cosine": 0.90630778703665,
+      "elevation_deg": 24.999999999999996,
+      "frame_clipped": false,
+      "changed_rgba_pixels_vs_041": 192,
+      "alpha_coverage_delta_px": 0,
+      "visual_status": "open"
+    },
+    {
+      "case": "head_cloth",
+      "angles_deg": {
+        "head": 5,
+        "cloth_near_root": -5,
+        "cloth_far_root": 5
+      },
+      "fk_error_px": 1.1368683772161603e-13,
+      "grip_error_px": 0.0,
+      "forward_cosine": 0.90630778703665,
+      "elevation_deg": 24.999999999999996,
+      "frame_clipped": false,
+      "changed_rgba_pixels_vs_041": 709,
+      "alpha_coverage_delta_px": 0,
+      "visual_status": "open"
+    },
+    {
+      "case": "combined_guard",
+      "angles_deg": {
+        "upper_arm_near": -10,
+        "forearm_near": -15,
+        "hand_near": 8,
+        "upper_arm_far": 8,
+        "forearm_far": -8,
+        "thigh_near": 5,
+        "shin_near": -8,
+        "head": -4
+      },
+      "fk_error_px": 1.1368683772161603e-13,
+      "grip_error_px": 0.0,
+      "forward_cosine": 0.7431448254773944,
+      "elevation_deg": 41.999999999999986,
+      "frame_clipped": false,
+      "changed_rgba_pixels_vs_041": 1244,
+      "alpha_coverage_delta_px": 0,
+      "visual_status": "open"
+    }
+  ],
+  "hidden_anatomy_certified": false,
+  "material_visual_certified": false,
+  "mesh_tested": false,
+  "godot_tested": false
+}

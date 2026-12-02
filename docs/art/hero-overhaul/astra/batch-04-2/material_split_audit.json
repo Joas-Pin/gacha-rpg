@@ -1,0 +1,108 @@
+[
+  {
+    "parent_layer": "head",
+    "visible_pixels": 37438,
+    "old_hidden_px": 0,
+    "additional_hidden_support_px": 0,
+    "material_groups": [
+      "hair",
+      "face"
+    ],
+    "status": "manual_coarse_regions; hidden support estimated"
+  },
+  {
+    "parent_layer": "forearm_near",
+    "visible_pixels": 11112,
+    "old_hidden_px": 2313,
+    "additional_hidden_support_px": 0,
+    "material_groups": [
+      "armor",
+      "lining"
+    ],
+    "status": "manual_coarse_regions; hidden support estimated"
+  },
+  {
+    "parent_layer": "forearm_far",
+    "visible_pixels": 5954,
+    "old_hidden_px": 1764,
+    "additional_hidden_support_px": 0,
+    "material_groups": [
+      "armor",
+      "lining"
+    ],
+    "status": "manual_coarse_regions; hidden support estimated"
+  },
+  {
+    "parent_layer": "upper_arm_near",
+    "visible_pixels": 6109,
+    "old_hidden_px": 8738,
+    "additional_hidden_support_px": 0,
+    "material_groups": [
+      "lining",
+      "armor",
+      "skin"
+    ],
+    "status": "manual_coarse_regions; hidden support estimated"
+  },
+  {
+    "parent_layer": "upper_arm_far",
+    "visible_pixels": 2567,
+    "old_hidden_px": 1553,
+    "additional_hidden_support_px": 0,
+    "material_groups": [
+      "lining",
+      "armor",
+      "skin"
+    ],
+    "status": "manual_coarse_regions; hidden support estimated"
+  },
+  {
+    "parent_layer": "neck_collar",
+    "visible_pixels": 6908,
+    "old_hidden_px": 3583,
+    "additional_hidden_support_px": 0,
+    "material_groups": [
+      "armor",
+      "lining",
+      "skin"
+    ],
+    "status": "manual_coarse_regions; hidden support estimated"
+  },
+  {
+    "parent_layer": "thigh_near",
+    "visible_pixels": 21295,
+    "old_hidden_px": 14246,
+    "additional_hidden_support_px": 0,
+    "material_groups": [
+      "lining",
+      "skin",
+      "strap",
+      "armor"
+    ],
+    "status": "manual_coarse_regions; hidden support estimated"
+  },
+  {
+    "parent_layer": "thigh_far",
+    "visible_pixels": 17016,
+    "old_hidden_px": 11860,
+    "additional_hidden_support_px": 0,
+    "material_groups": [
+      "lining",
+      "skin",
+      "armor"
+    ],
+    "status": "manual_coarse_regions; hidden support estimated"
+  },
+  {
+    "parent_layer": "torso",
+    "visible_pixels": 41432,
+    "old_hidden_px": 9663,
+    "additional_hidden_support_px": 0,
+    "material_groups": [
+      "armor",
+      "lining",
+      "skin"
+    ],
+    "status": "manual_coarse_regions; hidden support estimated"
+  }
+]
