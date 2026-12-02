@@ -45,7 +45,7 @@ def main(root,previous,preflight,report_dir):
         for id in bones:solve(id)
         return result
     cases=[('rest_weapon',{}),('near_elbow_flex',{'forearm_near':-18}),('near_elbow_extend',{'forearm_near':18}),('far_elbow_flex',{'forearm_far':-18}),('shoulder_guard',{'upper_arm_near':-12,'forearm_near':-12,'upper_arm_far':12}),('near_knee',{'shin_near':12,'foot_near':-7}),('far_knee',{'shin_far':-12,'foot_far':8}),('head_cloth',{'head':5,'cloth_near_root':-5,'cloth_far_root':5}),('combined_guard',{'upper_arm_near':-10,'forearm_near':-15,'hand_near':8,'upper_arm_far':8,'forearm_far':-8,'thigh_near':5,'shin_near':-8,'head':-4})]
-    size=(1800,1900);offset=T(400,130);report_dir.mkdir(parents=True,exist_ok=True);qa=[]; thumbs=[]
+    size=(2200,1900);offset=T(400,130);report_dir.mkdir(parents=True,exist_ok=True);qa=[]; thumbs=[]
     for name,angles in cases:
         mats=matrices(angles);max_error=0.;max_socket=0.
         for id,b in bones.items():
@@ -55,6 +55,11 @@ def main(root,previous,preflight,report_dir):
         assert max_error<1e-8
         pose=Image.new('RGBA',size);socket=bones[sword['socket']]['global_px'];gx,gy=sword['grip_pivot_px'];wm=offset@mats[sword['socket']]@T(*socket)@R(sword['rest_angle_deg'])@S(sword['preview_scale'])@T(-gx,-gy)
         max_socket=float(np.linalg.norm(apply(wm,(gx,gy))-apply(offset@mats[sword['socket']],socket)));assert max_socket<1e-8
+        # Sword source is vertical, blade toward +Y. Verify world-facing +X, not just grip coincidence.
+        tip=np.asarray(sword['blade_tip_px'],dtype=float); assert 0<=tip[0]<weapon.width and gy<tip[1]<weapon.height
+        direction=apply(wm,tip)-apply(wm,(gx,gy)); forward=np.asarray(sword['forward_axis_px'],dtype=float)
+        forward_cosine=float(np.dot(direction,forward)/(np.linalg.norm(direction)*np.linalg.norm(forward)))
+        assert forward_cosine>=sword['min_forward_cosine'], (name,forward_cosine)
         weapon_drawn=False
         # Insert sword behind near hand, in front of other body layers at same hand ordering.
         for r in layers:
@@ -62,15 +67,15 @@ def main(root,previous,preflight,report_dir):
             pose.alpha_composite(render_layer(images[r['id']],offset@mats[r['bone']]@T(*r['origin_px']),size))
         assert weapon_drawn and pose.getbbox();alpha=pose.getchannel('A');bbox=alpha.getbbox();edge=bool(bbox[0]==0 or bbox[1]==0 or bbox[2]==size[0] or bbox[3]==size[1]);
         # Visual review is intentionally separate from math pass. Record clipping rather than hide it.
-        bg=Image.new('RGBA',size,'#34343d');bg.alpha_composite(pose);d=ImageDraw.Draw(bg);x,y=apply(offset@mats[sword['socket']],socket);d.ellipse((x-7,y-7,x+7,y+7),outline='#41e5ff',width=3);bg.convert('RGB').resize((450,475)).save(report_dir/(name+'.jpg'),quality=91);thumbs.append((name,bg.convert('RGB').resize((450,475))))
+        bg=Image.new('RGBA',size,'#34343d');bg.alpha_composite(pose);d=ImageDraw.Draw(bg);x,y=apply(offset@mats[sword['socket']],socket);d.ellipse((x-7,y-7,x+7,y+7),outline='#41e5ff',width=3);bg.convert('RGB').resize((550,475)).save(report_dir/(name+'.jpg'),quality=91);thumbs.append((name,bg.convert('RGB').resize((550,475))))
         if name in ('near_elbow_flex','far_knee','combined_guard'):
             bg.convert('RGB').save(report_dir/(name+'_detail.jpg'),quality=94)
-        qa.append({'case':name,'angles_deg':angles,'max_fk_error_px':max_error,'weapon_grip_alignment_error_px':max_socket,'frame_clipped':edge,'visual_status':'requires_human_review','render':name+'.jpg'})
-    sheet=Image.new('RGB',(1350,3*505),'#24242d');d=ImageDraw.Draw(sheet)
-    for i,(name,img) in enumerate(thumbs):x=i%3*450;y=i//3*505;sheet.paste(img,(x,y+30));d.text((x+10,y+9),name,fill='white')
+        qa.append({'case':name,'angles_deg':angles,'max_fk_error_px':max_error,'weapon_grip_alignment_error_px':max_socket,'weapon_forward_cosine':forward_cosine,'weapon_direction_px':direction.tolist(),'frame_clipped':edge,'visual_status':'requires_human_review','render':name+'.jpg'})
+    sheet=Image.new('RGB',(1650,3*505),'#24242d');d=ImageDraw.Draw(sheet)
+    for i,(name,img) in enumerate(thumbs):x=i%3*550;y=i//3*505;sheet.paste(img,(x,y+30));d.text((x+10,y+9),name,fill='white')
     sheet.save(report_dir/'joint_test_contact_sheet.jpg',quality=93)
     report={'status':'numeric_pass_visual_gate_open','visible_pixels':int(visible.sum()),'exact_rest_rgba':True,'body_layers':len(layers),'bones':len(bones),'verified_atlas_candidates':len(atlas),'residual_pixels':0,'reassigned_pixels':12239,'provisional_underlap_pixels':m['quality']['hidden_underlap_pixels'],'material_counts':{v:sum(r['material']==v for r in layers) for v in sorted({r['material'] for r in layers})},'cases':qa,'godot_tested':False,'mesh_tested':False,'hidden_anatomy_certified':False}
     assert not any(r['frame_clipped'] for r in qa),'motion frame clipping'
-    (report_dir/'validation_report.json').write_text(json.dumps(report,indent=2)+'\n'); print('PASS: exact rest, texture hashes, 85 atlas hashes, 29-bone FK, 9 pose and weapon transform checks');print('OPEN: visual anatomy, mixed layers, hidden reconstruction, real grasp and mesh/Godot tests');print('clipped cases:',[r['case'] for r in qa if r['frame_clipped']])
+    (report_dir/'validation_report.json').write_text(json.dumps(report,indent=2)+'\n'); print('PASS: exact rest, texture hashes, 85 atlas hashes, 29-bone FK, 9 pose, weapon transform and forward orientation checks');print('OPEN: visual anatomy, mixed layers, hidden reconstruction, real grasp and mesh/Godot tests');print('clipped cases:',[r['case'] for r in qa if r['frame_clipped']])
 if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('--previous',type=Path,default=ROOT.parent/'batch-04');p.add_argument('--preflight',type=Path,default=ROOT.parent/'batch-03-preflight');p.add_argument('--root',type=Path,default=ROOT);p.add_argument('--report-dir',type=Path,default=ROOT/'qa'/'motion');a=p.parse_args();main(a.root,a.previous,a.preflight,a.report_dir)

@@ -96,7 +96,7 @@ def build(previous, preflight, out):
         if b['parent']:
             px,py=revised[b['parent']];d.line((px,py,x,y),fill=(80,230,255,255),width=2)
     preview.convert('RGB').resize((768,1152)).save(out/'qa/refinement_landmarks.jpg',quality=93)
-    weapon={**prior['weapon'],'grip_pivot_px':[341,290],'preview_scale':0.52,'rest_angle_deg':40,'status':'socket transform tested; open-hand grasp not certified'}
+    weapon={**prior['weapon'],'grip_pivot_px':[341,290],'preview_scale':0.52,'rest_angle_deg':-75,'blade_tip_px':[341,2040],'forward_axis_px':[1,0],'min_forward_cosine':0.5,'status':'forward blade orientation tested; open-hand grasp not certified'}
     manifest={**prior,'status':'refined_registered_prototype_not_rig_ready','previous_manifest_sha256':sha(previous/'assembly_manifest.json'),'layers':records,'bones':bones,'weapon':weapon,'quality':{**prior['quality'],'residual_pixels':0,'reassigned_pixels':int(res.sum()),'hidden_underlap_pixels':sum(r['provisional_underlap_pixels'] for r in records),'full_hidden_anatomy_reconstruction':False,'motion_qa':False,'godot_tested':False},'residual_assignment':audit}
     write_json(out/'assembly_manifest.json',manifest)
     print('PASS rest reconstruction:',len(records),'body layers;',int(res.sum()),'reassigned pixels;',manifest['quality']['hidden_underlap_pixels'],'provisional underlap pixels')

@@ -1191,10 +1191,19 @@
       290
     ],
     "socket": "weapon_socket",
-    "status": "socket transform tested; open-hand grasp not certified",
+    "status": "forward blade orientation tested; open-hand grasp not certified",
     "sha256": "32db58d7ac5ee5830f4be0fbee9450f10c76498e8f8e9c8a740cb6497716e754",
     "preview_scale": 0.52,
-    "rest_angle_deg": 40
+    "rest_angle_deg": -75,
+    "blade_tip_px": [
+      341,
+      2040
+    ],
+    "forward_axis_px": [
+      1,
+      0
+    ],
+    "min_forward_cosine": 0.5
   },
   "quality": {
     "visible_pixel_max_rgb_error": 0,
