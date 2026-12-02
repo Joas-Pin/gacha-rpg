@@ -38,3 +38,7 @@ Next gate: repaint hidden hair, cloth and body underneath moving limbs; split th
 ## Weapon orientation correction (04.1 hotfix)
 
 The approved sword texture points down in source coordinates. A +40 degree rest rotation incorrectly aimed the blade backward (left) in the right-facing combat stance. The rest angle is now -75 degrees, retaining the original grip pivot and scale. All nine FK previews assert a forward-facing blade vector with cosine >= 0.5 against +X. The preview canvas was widened to prevent cropping the sword. No textures or bone coordinates changed. This is a right-facing guard test, not a constraint for future attack windups or mirrored actors. Real grasp and occlusion still require visual refinement.
+
+## Raised guard and closed-hand variant (hotfix 2)
+
+Rest rotation -115 degrees (40 degrees more elevated than the previous -75). The blade must point forward and upward in all nine right-facing diagnostics. Approved atlas candidate 050 is registered to the wrist and grip, with the original cuff retained; `hand_near_armed.png` is used only in the armed previews. The unarmed texture and exact static reconstruction remain unchanged. This is a low-resolution source-derived grip prototype, not a repaint or validated finger rig. Verify silhouette and overlap visually.

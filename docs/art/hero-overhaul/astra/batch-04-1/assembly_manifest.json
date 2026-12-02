@@ -1191,10 +1191,10 @@
       290
     ],
     "socket": "weapon_socket",
-    "status": "forward blade orientation tested; open-hand grasp not certified",
+    "status": "upward forward guard; closed glove variant requires visual review",
     "sha256": "32db58d7ac5ee5830f4be0fbee9450f10c76498e8f8e9c8a740cb6497716e754",
     "preview_scale": 0.52,
-    "rest_angle_deg": -75,
+    "rest_angle_deg": -115,
     "blade_tip_px": [
       341,
       2040
@@ -1203,7 +1203,35 @@
       1,
       0
     ],
-    "min_forward_cosine": 0.5
+    "min_forward_cosine": 0.5,
+    "armed_hand": {
+      "file": "layers/hand_near_armed.png",
+      "sha256": "ea3a8fdb4760c6cd9bbf1ce868efd581eb8f62b1c42b5f9fa166457e54f13ab4",
+      "size_px": [
+        150,
+        120
+      ],
+      "source_candidate": "anatomical_atlas_candidate_050.png",
+      "source_sha256": "7f0a8d8c761980c2e917f3fd39a1bead7e43035cf171d6c2c46ae90137708533",
+      "replaces": "hand_near",
+      "wrist_local_px": [
+        26.0,
+        23.0
+      ],
+      "grip_local_px": [
+        70.0,
+        48.0
+      ],
+      "source_wrist_px": [
+        29.0,
+        7.0
+      ],
+      "source_grip_px": [
+        31.0,
+        48.0
+      ],
+      "status": "closed_glove_variant_visual_review_required"
+    }
   },
   "quality": {
     "visible_pixel_max_rgb_error": 0,

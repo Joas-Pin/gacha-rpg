@@ -13,6 +13,28 @@ def write_json(p,obj): p.write_text(json.dumps(obj,indent=2,ensure_ascii=False)+
 def polygon(shape, pts):
     im=Image.new('1',(shape[1],shape[0])); ImageDraw.Draw(im).polygon(pts,fill=1); return np.asarray(im,dtype=bool)
 
+def create_armed_hand(out, preflight):
+    # Authored placement: candidate 050 is a closed purple glove, viewed obliquely.
+    # Retain the original wrist cuff and replace only the open fingers in armed previews.
+    source=preflight/'candidates/anatomical_atlas/anatomical_atlas_candidate_050.png'
+    hand=Image.open(out/'layers/hand_near.png').convert('RGBA')
+    fist=Image.open(source).convert('RGBA')
+    # Source cuff center (29, 7), knuckle/grip center (31, 48).
+    # Register to the combat hand wrist (26, 23) and grip (70, 48) in local coordinates.
+    a=np.array([29.,7.]); b=np.array([31.,48.]); c=np.array([26.,23.]); d=np.array([70.,48.]);
+    u=b-a; v=d-c; scale=np.linalg.norm(v)/np.linalg.norm(u)
+    angle=np.arctan2(v[1],v[0])-np.arctan2(u[1],u[0]); co,si=np.cos(angle),np.sin(angle)
+    M=scale*np.array([[co,-si],[si,co]]); trans=c-M@a
+    inv=np.linalg.inv(M); affine=np.column_stack((inv,-inv@trans))
+    # Padded canvas keeps the original layer origin/pivot unchanged.
+    size=(150,120)
+    glove=fist.transform(size,Image.Transform.AFFINE,tuple(affine.ravel()),resample=Image.Resampling.BICUBIC)
+    cuffmask=Image.new('L',hand.size); ImageDraw.Draw(cuffmask).polygon([(0,0),(50,0),(57,18),(48,28),(34,36),(26,50),(22,65),(30,79),(39,82),(29,88),(0,88)],fill=255)
+    cuff=hand.copy(); cuff.putalpha(Image.fromarray(np.minimum(np.array(hand.getchannel('A')),np.array(cuffmask))))
+    combined=Image.new('RGBA',size); combined.alpha_composite(glove); combined.alpha_composite(cuff)
+    f=out/'layers/hand_near_armed.png'; combined.save(f,optimize=True)
+    return {'file':'layers/hand_near_armed.png','sha256':sha(f),'size_px':list(size),'source_candidate':'anatomical_atlas_candidate_050.png','source_sha256':sha(source),'replaces':'hand_near','wrist_local_px':c.tolist(),'grip_local_px':d.tolist(),'source_wrist_px':a.tolist(),'source_grip_px':b.tolist(),'status':'closed_glove_variant_visual_review_required'}
+
 def build(previous, preflight, out):
     for name in ('layers','qa'): (out/name).mkdir(parents=True,exist_ok=True)
     prior=json.loads((previous/'assembly_manifest.json').read_text())
@@ -96,7 +118,8 @@ def build(previous, preflight, out):
         if b['parent']:
             px,py=revised[b['parent']];d.line((px,py,x,y),fill=(80,230,255,255),width=2)
     preview.convert('RGB').resize((768,1152)).save(out/'qa/refinement_landmarks.jpg',quality=93)
-    weapon={**prior['weapon'],'grip_pivot_px':[341,290],'preview_scale':0.52,'rest_angle_deg':-75,'blade_tip_px':[341,2040],'forward_axis_px':[1,0],'min_forward_cosine':0.5,'status':'forward blade orientation tested; open-hand grasp not certified'}
+    weapon={**prior['weapon'],'grip_pivot_px':[341,290],'preview_scale':0.52,'rest_angle_deg':-115,'blade_tip_px':[341,2040],'forward_axis_px':[1,0],'min_forward_cosine':0.5,'status':'upward forward guard; closed glove variant requires visual review'}
+    weapon['armed_hand']=create_armed_hand(out,preflight)
     manifest={**prior,'status':'refined_registered_prototype_not_rig_ready','previous_manifest_sha256':sha(previous/'assembly_manifest.json'),'layers':records,'bones':bones,'weapon':weapon,'quality':{**prior['quality'],'residual_pixels':0,'reassigned_pixels':int(res.sum()),'hidden_underlap_pixels':sum(r['provisional_underlap_pixels'] for r in records),'full_hidden_anatomy_reconstruction':False,'motion_qa':False,'godot_tested':False},'residual_assignment':audit}
     write_json(out/'assembly_manifest.json',manifest)
     print('PASS rest reconstruction:',len(records),'body layers;',int(res.sum()),'reassigned pixels;',manifest['quality']['hidden_underlap_pixels'],'provisional underlap pixels')

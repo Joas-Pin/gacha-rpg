@@ -19,11 +19,13 @@
       "angles_deg": {},
       "max_fk_error_px": 0.0,
       "weapon_grip_alignment_error_px": 0.0,
-      "weapon_forward_cosine": 0.9659258262890683,
+      "weapon_forward_cosine": 0.90630778703665,
       "weapon_direction_px": [
-        878.9925019230523,
-        235.52533104329382
+        824.7400862033514,
+        -384.5826181840364
       ],
+      "blade_elevation_deg": 24.999999999999996,
+      "armed_hand_variant": "layers/hand_near_armed.png",
       "frame_clipped": false,
       "visual_status": "requires_human_review",
       "render": "rest_weapon.jpg"
@@ -34,12 +36,14 @@
         "forearm_near": -18
       },
       "max_fk_error_px": 5.684341886080802e-14,
-      "weapon_grip_alignment_error_px": 0.0,
-      "weapon_forward_cosine": 0.9986295347545738,
+      "weapon_grip_alignment_error_px": 1.1368683772161603e-13,
+      "weapon_forward_cosine": 0.7313537016191706,
       "weapon_direction_px": [
-        908.7528766266622,
-        -47.62572018107892
+        665.5318684734453,
+        -620.6185076568735
       ],
+      "blade_elevation_deg": 42.999999999999986,
+      "armed_hand_variant": "layers/hand_near_armed.png",
       "frame_clipped": false,
       "visual_status": "requires_human_review",
       "render": "near_elbow_flex.jpg"
@@ -51,11 +55,13 @@
       },
       "max_fk_error_px": 6.394884621840902e-14,
       "weapon_grip_alignment_error_px": 1.1368683772161603e-13,
-      "weapon_forward_cosine": 0.8386705679454242,
+      "weapon_forward_cosine": 0.9925461516413221,
       "weapon_direction_px": [
-        763.1902168303357,
-        495.6215218636744
+        903.2169979936031,
+        -110.90110249868405
       ],
+      "blade_elevation_deg": 6.999999999999991,
+      "armed_hand_variant": "layers/hand_near_armed.png",
       "frame_clipped": false,
       "visual_status": "requires_human_review",
       "render": "near_elbow_extend.jpg"
@@ -67,11 +73,13 @@
       },
       "max_fk_error_px": 1.1368683772161603e-13,
       "weapon_grip_alignment_error_px": 0.0,
-      "weapon_forward_cosine": 0.9659258262890683,
+      "weapon_forward_cosine": 0.90630778703665,
       "weapon_direction_px": [
-        878.9925019230523,
-        235.52533104329382
+        824.7400862033514,
+        -384.5826181840364
       ],
+      "blade_elevation_deg": 24.999999999999996,
+      "armed_hand_variant": "layers/hand_near_armed.png",
       "frame_clipped": false,
       "visual_status": "requires_human_review",
       "render": "far_elbow_flex.jpg"
@@ -84,12 +92,14 @@
         "upper_arm_far": 12
       },
       "max_fk_error_px": 1.6077746776921858e-13,
-      "weapon_grip_alignment_error_px": 0.0,
-      "weapon_forward_cosine": 0.9876883405951377,
+      "weapon_grip_alignment_error_px": 1.1368683772161603e-13,
+      "weapon_forward_cosine": 0.6560590289905074,
       "weapon_direction_px": [
-        898.7963899415757,
-        -142.35536318661025
+        597.0137163813619,
+        -686.7857180027225
       ],
+      "blade_elevation_deg": 48.99999999999999,
+      "armed_hand_variant": "layers/hand_near_armed.png",
       "frame_clipped": false,
       "visual_status": "requires_human_review",
       "render": "shoulder_guard.jpg"
@@ -102,11 +112,13 @@
       },
       "max_fk_error_px": 1.1368683772161603e-13,
       "weapon_grip_alignment_error_px": 0.0,
-      "weapon_forward_cosine": 0.9659258262890683,
+      "weapon_forward_cosine": 0.90630778703665,
       "weapon_direction_px": [
-        878.9925019230523,
-        235.52533104329382
+        824.7400862033514,
+        -384.5826181840364
       ],
+      "blade_elevation_deg": 24.999999999999996,
+      "armed_hand_variant": "layers/hand_near_armed.png",
       "frame_clipped": false,
       "visual_status": "requires_human_review",
       "render": "near_knee.jpg"
@@ -119,11 +131,13 @@
       },
       "max_fk_error_px": 3.2155493553843715e-13,
       "weapon_grip_alignment_error_px": 0.0,
-      "weapon_forward_cosine": 0.9659258262890683,
+      "weapon_forward_cosine": 0.90630778703665,
       "weapon_direction_px": [
-        878.9925019230523,
-        235.52533104329382
+        824.7400862033514,
+        -384.5826181840364
       ],
+      "blade_elevation_deg": 24.999999999999996,
+      "armed_hand_variant": "layers/hand_near_armed.png",
       "frame_clipped": false,
       "visual_status": "requires_human_review",
       "render": "far_knee.jpg"
@@ -137,11 +151,13 @@
       },
       "max_fk_error_px": 1.1368683772161603e-13,
       "weapon_grip_alignment_error_px": 0.0,
-      "weapon_forward_cosine": 0.9659258262890683,
+      "weapon_forward_cosine": 0.90630778703665,
       "weapon_direction_px": [
-        878.9925019230523,
-        235.52533104329382
+        824.7400862033514,
+        -384.5826181840364
       ],
+      "blade_elevation_deg": 24.999999999999996,
+      "armed_hand_variant": "layers/hand_near_armed.png",
       "frame_clipped": false,
       "visual_status": "requires_human_review",
       "render": "head_cloth.jpg"
@@ -159,12 +175,14 @@
         "head": -4
       },
       "max_fk_error_px": 1.7053025658242404e-13,
-      "weapon_grip_alignment_error_px": 1.1368683772161603e-13,
-      "weapon_forward_cosine": 0.9993908270190957,
+      "weapon_grip_alignment_error_px": 0.0,
+      "weapon_forward_cosine": 0.7431448254773944,
       "weapon_direction_px": [
-        909.4456525873773,
-        -31.758541999275963
+        676.261791184429,
+        -608.9088517865608
       ],
+      "blade_elevation_deg": 41.999999999999986,
+      "armed_hand_variant": "layers/hand_near_armed.png",
       "frame_clipped": false,
       "visual_status": "requires_human_review",
       "render": "combined_guard.jpg"
