@@ -1,0 +1,111 @@
+{
+  "source_scene_sha256": "7d2bc4ccb71581cd57cc25bf3e41594bb1bc851a3abb6392901f193163b097e6",
+  "source_spec_sha256": "8509a349b831f8248a05a30dfd747a0e5e30c8f823d4528e560739c64a95aefa",
+  "meshes": 22,
+  "vertices": 3282,
+  "triangles": 5704,
+  "multi_bone_vertices": 2224,
+  "rigid_layers": 19,
+  "textures_verified": 43,
+  "poses": {
+    "rest": {
+      "inverted_triangles": 0,
+      "compressed_below_35pct": 0,
+      "max_area_ratio": 1.0,
+      "vertices_differing_from_rigid": 0,
+      "flagged_layers": []
+    },
+    "rest_weapon": {
+      "inverted_triangles": 0,
+      "compressed_below_35pct": 0,
+      "max_area_ratio": 1.0,
+      "vertices_differing_from_rigid": 0,
+      "flagged_layers": []
+    },
+    "near_elbow_flex": {
+      "inverted_triangles": 0,
+      "compressed_below_35pct": 0,
+      "max_area_ratio": 1.03221,
+      "vertices_differing_from_rigid": 28,
+      "flagged_layers": []
+    },
+    "near_elbow_extend": {
+      "inverted_triangles": 0,
+      "compressed_below_35pct": 0,
+      "max_area_ratio": 1.03854,
+      "vertices_differing_from_rigid": 28,
+      "flagged_layers": []
+    },
+    "far_elbow_flex": {
+      "inverted_triangles": 0,
+      "compressed_below_35pct": 0,
+      "max_area_ratio": 1.04089,
+      "vertices_differing_from_rigid": 33,
+      "flagged_layers": []
+    },
+    "shoulder_guard": {
+      "inverted_triangles": 0,
+      "compressed_below_35pct": 0,
+      "max_area_ratio": 1.02032,
+      "vertices_differing_from_rigid": 62,
+      "flagged_layers": []
+    },
+    "near_knee": {
+      "inverted_triangles": 0,
+      "compressed_below_35pct": 0,
+      "max_area_ratio": 1.01833,
+      "vertices_differing_from_rigid": 38,
+      "flagged_layers": []
+    },
+    "far_knee": {
+      "inverted_triangles": 0,
+      "compressed_below_35pct": 0,
+      "max_area_ratio": 1.02335,
+      "vertices_differing_from_rigid": 21,
+      "flagged_layers": []
+    },
+    "head_cloth": {
+      "inverted_triangles": 0,
+      "compressed_below_35pct": 0,
+      "max_area_ratio": 1.00456,
+      "vertices_differing_from_rigid": 25,
+      "flagged_layers": []
+    },
+    "combined_guard": {
+      "inverted_triangles": 0,
+      "compressed_below_35pct": 0,
+      "max_area_ratio": 1.03014,
+      "vertices_differing_from_rigid": 237,
+      "flagged_layers": []
+    },
+    "secondary_motion": {
+      "inverted_triangles": 0,
+      "compressed_below_35pct": 0,
+      "max_area_ratio": 1.53633,
+      "vertices_differing_from_rigid": 1928,
+      "flagged_layers": []
+    },
+    "elbow_stress": {
+      "inverted_triangles": 0,
+      "compressed_below_35pct": 0,
+      "max_area_ratio": 1.07152,
+      "vertices_differing_from_rigid": 71,
+      "flagged_layers": []
+    },
+    "knee_stress": {
+      "inverted_triangles": 0,
+      "compressed_below_35pct": 0,
+      "max_area_ratio": 1.06406,
+      "vertices_differing_from_rigid": 59,
+      "flagged_layers": []
+    },
+    "combined_stress": {
+      "inverted_triangles": 0,
+      "compressed_below_35pct": 0,
+      "max_area_ratio": 1.66621,
+      "vertices_differing_from_rigid": 1918,
+      "flagged_layers": []
+    }
+  },
+  "godot_runtime_executed": false
+}

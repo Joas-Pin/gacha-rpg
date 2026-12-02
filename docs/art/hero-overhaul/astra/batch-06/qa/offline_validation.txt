@@ -1,0 +1,3 @@
+PASS: Batch 05 provenance, deterministic rebuild, unchanged weapon/bones/textures
+PASS: 22 weighted native polygons, 3282 vertices, 5704 triangles, 2224 blended vertices, 14 CPU poses
+OPEN: Godot runtime, GPU skinning, visible seams, hidden anatomy and visual approval
