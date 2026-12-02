@@ -1,0 +1,9 @@
+built independent RGBA layers; reconstructed plate pixels 143750
+PASS canonical source, deterministic 10 layers (8 hair clusters, 2 cloth), static plate; wind protected pixels 881310 changed outside band 0 max moving pixels 170502
+PASS alternating sword sweep, movement from hilt to tip; weighted x centers [0.4662414829782377, 0.33670473231291365, 0.2448131764898442, 0.12239974327392542, 0.05248075548935793]
+PASS five-second gaze per local cycle; 96 particles; 16-second master loop; reduced motion
+PASS 720p 16-second MP4/OGV metadata
+OPEN precise strand-level segmentation, hidden scene reconstruction, Godot/GPU and artistic approval
+PASS eye field deterministic; 307 source pixels changed; 0 outside eye masks; max displacement 4.51px; gaze timeline, toggle, reduced motion
+
+PASS both MP4 and OGV: 384 distinct decoded frames each (previous completed validation).

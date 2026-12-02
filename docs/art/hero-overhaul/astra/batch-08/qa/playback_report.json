@@ -1,0 +1,14 @@
+{
+  "astra_splash_preview.mp4": {
+    "decoded_frames": 384,
+    "distinct_frames": 384,
+    "min_adjacent_mean_rgb_difference": 0.3402506510416667,
+    "max_pixels_over_15_vs_first": 75130
+  },
+  "astra_splash_720p.ogv": {
+    "decoded_frames": 384,
+    "distinct_frames": 384,
+    "min_adjacent_mean_rgb_difference": 0.3077217158564815,
+    "max_pixels_over_15_vs_first": 94270
+  }
+}

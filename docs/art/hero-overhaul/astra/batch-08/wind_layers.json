@@ -1,0 +1,100 @@
+{
+  "layers": [
+    {
+      "name": "hair_arc",
+      "tip": 0.27,
+      "root": 0.403,
+      "center": 0.261101243339254,
+      "amplitude_px": 22.0,
+      "twist": 0.038,
+      "phase": 0.0
+    },
+    {
+      "name": "hair_lock",
+      "tip": 0.256,
+      "root": 0.489,
+      "center": 0.3641207815275311,
+      "amplitude_px": 28.0,
+      "twist": 0.032,
+      "phase": 0.8
+    },
+    {
+      "name": "cloth_fold",
+      "tip": 0.187,
+      "root": 0.374,
+      "center": 0.8312611012433393,
+      "amplitude_px": 30.0,
+      "twist": 0.04,
+      "phase": 1.35
+    },
+    {
+      "name": "cloth_tip",
+      "tip": 0.124,
+      "root": 0.24,
+      "center": 0.9378330373001776,
+      "amplitude_px": 24.0,
+      "twist": 0.032,
+      "phase": 2.1
+    },
+    {
+      "name": "hair_upper",
+      "tip": 0.4,
+      "root": 0.64,
+      "center": 0.245,
+      "amplitude_px": 17.0,
+      "twist": 0.021,
+      "phase": 1.1
+    },
+    {
+      "name": "hair_crown_stream",
+      "tip": 0.455,
+      "root": 0.66,
+      "center": 0.174,
+      "amplitude_px": 12.0,
+      "twist": 0.018,
+      "phase": 2.1
+    },
+    {
+      "name": "hair_left_trails",
+      "tip": 0.2,
+      "root": 0.44,
+      "center": 0.48,
+      "amplitude_px": 23.0,
+      "twist": 0.021,
+      "phase": 1.65
+    },
+    {
+      "name": "hair_middle_stream",
+      "tip": 0.435,
+      "root": 0.67,
+      "center": 0.3,
+      "amplitude_px": 15.0,
+      "twist": 0.015,
+      "phase": 2.7
+    },
+    {
+      "name": "hair_under_arm",
+      "tip": 0.545,
+      "root": 0.69,
+      "center": 0.47,
+      "amplitude_px": 15.0,
+      "twist": 0.016,
+      "phase": 3.3
+    },
+    {
+      "name": "hair_right_wisps",
+      "tip": 0.875,
+      "root": 0.78,
+      "center": 0.39,
+      "amplitude_px": 14.0,
+      "twist": 0.016,
+      "phase": 4.1
+    }
+  ],
+  "source_pixels": [
+    1672,
+    941
+  ],
+  "plate_reconstructed_pixels": 143750,
+  "notes": "Static plate inpainted inside selected cutouts only; no temporal displacement of background."
+}

@@ -1,0 +1,25 @@
+{
+  "hair_clusters": 8,
+  "cloth_layers": 2,
+  "protected_pixels_outside_80px_band": 881310,
+  "changed_protected_pixels": 0,
+  "max_wind_changed_pixels": 170502,
+  "sword_sweep_weighted_x_centers": [
+    0.4662414829782377,
+    0.33670473231291365,
+    0.2448131764898442,
+    0.12239974327392542,
+    0.05248075548935793
+  ],
+  "sword_changed_pixels": [
+    1844,
+    1390,
+    1313,
+    1475,
+    1244
+  ],
+  "gaze_hold_seconds": 5,
+  "particles": 96,
+  "master_loop_seconds": 16,
+  "native_runtime_tested": false
+}

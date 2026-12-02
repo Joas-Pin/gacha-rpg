@@ -1,0 +1,134 @@
+{
+  "schema": 1,
+  "hero": "astra",
+  "batch": "08",
+  "status": "prototype_cpu_validated",
+  "source": {
+    "batch": "01",
+    "path": "godot-lab/assets/astra_splash.png",
+    "width": 1672,
+    "height": 941,
+    "sha256": "9ff79ba12aa876b896fdb3061e9eec1724c396c4f79f9ab81830b40059a931d4"
+  },
+  "loop_seconds": 16,
+  "render": {
+    "mode": "isolated_2_5d_layers",
+    "cover": true,
+    "foreground_particles": 96,
+    "reduced_motion": true,
+    "eye_gaze": {
+      "field": "godot-lab/assets/gaze_field.png",
+      "look_in_seconds": [
+        1.5,
+        2.0
+      ],
+      "hold_seconds": [
+        2.0,
+        7.0
+      ],
+      "return_seconds": [
+        7.0,
+        7.7
+      ],
+      "max_source_shift_pixels": 5.0,
+      "toggle": "G",
+      "disabled_in_reduced_motion": true
+    },
+    "camera_motion": false,
+    "background_uv_static": true,
+    "wind_layers": "wind_layers.json",
+    "static_plate": "godot-lab/assets/static_plate.png",
+    "specular_mask": "godot-lab/assets/specular_fields.png",
+    "specular_glints": 4,
+    "wind_toggle": "W",
+    "shine_toggle": "L",
+    "legacy_motion_field_used": false,
+    "default_playback": "ogv",
+    "native_shader_optional": true,
+    "playback_toggle": "P",
+    "wind_cycles_per_loop": 2,
+    "wind_amplitudes_source_px": [
+      22.0,
+      28.0,
+      30.0,
+      24.0,
+      17.0,
+      12.0,
+      23.0,
+      15.0,
+      15.0,
+      14.0
+    ],
+    "base_cycle_seconds": 8,
+    "particle_type": "warm elongated solar motes",
+    "hair_clusters": 8,
+    "cloth_layers": 2,
+    "sword_sweep": {
+      "active_cycles": "first of every two 8-second cycles",
+      "interval_seconds": [
+        0.8,
+        3.3
+      ],
+      "direction": "grip/guard to visible tip",
+      "inactive_cycle_seconds": [
+        8,
+        16
+      ]
+    }
+  },
+  "video": {
+    "width": 1280,
+    "height": 720,
+    "fps": 24,
+    "duration": 16,
+    "frames_mp4": 384,
+    "mp4": "qa/astra_splash_preview.mp4",
+    "ogv": "qa/astra_splash_720p.ogv",
+    "runtime_ogv": "godot-lab/assets/astra_splash_720p.ogv",
+    "frames_ogv": 384
+  },
+  "native_runtime_tested": false,
+  "hidden_background_reconstructed": "partial_inpaint_143750_pixels",
+  "true_separate_artwork_planes": "ten approximate cutouts: eight hair clusters and two cloth; individual strands not fully isolated",
+  "gameplay_modified": false,
+  "revision": "08.5-hair-clusters-alternating-sword-solar-rays",
+  "qa": {
+    "hair_clusters": 8,
+    "cloth_layers": 2,
+    "protected_pixels_outside_80px_band": 881310,
+    "changed_protected_pixels": 0,
+    "max_wind_changed_pixels": 170502,
+    "sword_sweep_weighted_x_centers": [
+      0.4662414829782377,
+      0.33670473231291365,
+      0.2448131764898442,
+      0.12239974327392542,
+      0.05248075548935793
+    ],
+    "sword_changed_pixels": [
+      1844,
+      1390,
+      1313,
+      1475,
+      1244
+    ],
+    "gaze_hold_seconds": 5,
+    "particles": 96,
+    "master_loop_seconds": 16,
+    "native_runtime_tested": false,
+    "decoded_playback": {
+      "astra_splash_preview.mp4": {
+        "decoded_frames": 384,
+        "distinct_frames": 384,
+        "min_adjacent_mean_rgb_difference": 0.3402506510416667,
+        "max_pixels_over_15_vs_first": 75130
+      },
+      "astra_splash_720p.ogv": {
+        "decoded_frames": 384,
+        "distinct_frames": 384,
+        "min_adjacent_mean_rgb_difference": 0.3077217158564815,
+        "max_pixels_over_15_vs_first": 94270
+      }
+    }
+  }
+}
