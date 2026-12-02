@@ -1,0 +1,401 @@
+{
+  "hero": "astra",
+  "class": "attacker",
+  "faction": "solar",
+  "rarity": "R (original guide; board contains inconsistent SSR label)",
+  "status": "approved_visual_direction_only",
+  "assets": [
+    {
+      "path": "01-concept/concept-design-v2.png",
+      "width": 1448,
+      "height": 1086,
+      "kind": "approved_source",
+      "source": "concept",
+      "sha256": "1fb84f58d6e52e32691ecb1dcb143b9d4d78a07ee4b8c923c4820fbf6c1de61f"
+    },
+    {
+      "path": "00-source/approved-design-board.png",
+      "width": 1219,
+      "height": 1290,
+      "kind": "approved_source",
+      "source": "board",
+      "sha256": "6c019c7f56c23af641ee49815a3b8dbbe7a9acceba94b8d77e72a7ff4b4e96db"
+    },
+    {
+      "path": "02-refinement/full-body.png",
+      "width": 715,
+      "height": 1071,
+      "kind": "reference_crop",
+      "source": "concept",
+      "sha256": "cd1b74bbfa4e383341b7db5bc4aed6858734228e956785f10bea641d11853ace"
+    },
+    {
+      "path": "02-refinement/face.png",
+      "width": 611,
+      "height": 484,
+      "kind": "reference_crop",
+      "source": "concept",
+      "sha256": "596ca558421c0b2a4acbd04756867a8b6c46632168a0b5c52be1619bce930bb2"
+    },
+    {
+      "path": "02-refinement/sword.png",
+      "width": 164,
+      "height": 669,
+      "kind": "reference_crop",
+      "source": "concept",
+      "sha256": "6ea38cb8b54fefec0e351fb13094b7639b339447d8b1553c55ccbd467da4a63e"
+    },
+    {
+      "path": "02-refinement/halo.png",
+      "width": 145,
+      "height": 106,
+      "kind": "reference_crop",
+      "source": "concept",
+      "sha256": "da28a4ac5441568fff6555cff1483a175e10737991fae711de6cd664d6e7bcf3"
+    },
+    {
+      "path": "02-refinement/pauldron.png",
+      "width": 103,
+      "height": 118,
+      "kind": "reference_crop",
+      "source": "concept",
+      "sha256": "9cfa9c72cb0ca68ba71824f018cca43a04165df0b4a22fdd9895d0e19cfd32b2"
+    },
+    {
+      "path": "02-refinement/gauntlet.png",
+      "width": 108,
+      "height": 247,
+      "kind": "reference_crop",
+      "source": "concept",
+      "sha256": "3de32123a2f26fead1892afa56be2903b24573475c7b863ad29074f0edeee4f6"
+    },
+    {
+      "path": "02-refinement/armor.png",
+      "width": 280,
+      "height": 430,
+      "kind": "reference_crop",
+      "source": "concept",
+      "sha256": "116326f07b68ca95e3695bb1e26117c36fad1007e8ed71f4463dfcd12d261cd6"
+    },
+    {
+      "path": "03-turnaround/turnaround-sheet.png",
+      "width": 720,
+      "height": 251,
+      "kind": "reference_crop",
+      "source": "board",
+      "sha256": "5bff4094ed4710f002881d780028af5bc7bb17c79a83dc0d995c3d43e1fa5a8a"
+    },
+    {
+      "path": "03-turnaround/front.png",
+      "width": 116,
+      "height": 232,
+      "kind": "reference_crop",
+      "source": "board",
+      "sha256": "d0b6d88309e55836344d0c506c759c4981c4eba73041a6ad478612b657071fa4"
+    },
+    {
+      "path": "03-turnaround/three-quarter.png",
+      "width": 122,
+      "height": 232,
+      "kind": "reference_crop",
+      "source": "board",
+      "sha256": "2ec7f11a8e090f503c7fd0849ac8e6a82133b1056a9b8780d9e076a8c90931f0"
+    },
+    {
+      "path": "03-turnaround/side.png",
+      "width": 116,
+      "height": 232,
+      "kind": "reference_crop",
+      "source": "board",
+      "sha256": "04653e931eb8ca400dc5475f46e33921959e93c3613977132b41eb450324d73a"
+    },
+    {
+      "path": "03-turnaround/back.png",
+      "width": 111,
+      "height": 232,
+      "kind": "reference_crop",
+      "source": "board",
+      "sha256": "94ad24441b4d13eb315f1e783f947f5db1b9e1c845f0314e4a8b467ab67e80ec"
+    },
+    {
+      "path": "03-turnaround/cape.png",
+      "width": 100,
+      "height": 232,
+      "kind": "reference_crop",
+      "source": "board",
+      "sha256": "4f661dcfdbc18f47cbfb0d47affc66bf42aff5137b6c0c8b69afba35653d30e0"
+    },
+    {
+      "path": "04-presentation/presentation-reference.png",
+      "width": 296,
+      "height": 262,
+      "kind": "reference_crop",
+      "source": "board",
+      "sha256": "534d04d32e31acb31d8c0f6b036703f6ce57cbe3c9af273ff8031b7d287fbe96"
+    },
+    {
+      "path": "05-combat/combat-sheet.png",
+      "width": 417,
+      "height": 262,
+      "kind": "reference_crop",
+      "source": "board",
+      "sha256": "4b25f71616eeaafa516da3554f3947b779ab72e69d494658368212cdf3a256b8"
+    },
+    {
+      "path": "05-combat/poses/idle.png",
+      "width": 83,
+      "height": 127,
+      "kind": "reference_crop",
+      "source": "board",
+      "sha256": "23a84b6eb6b2dbd1a7be3af2132cc112fbf1445372e3eb8f8c7fbfe811712356"
+    },
+    {
+      "path": "05-combat/poses/walk.png",
+      "width": 83,
+      "height": 127,
+      "kind": "reference_crop",
+      "source": "board",
+      "sha256": "102774d38777620837a9204a40e700f9cd3769ddf1a062f1ddefd46180d07ab6"
+    },
+    {
+      "path": "05-combat/poses/run.png",
+      "width": 83,
+      "height": 127,
+      "kind": "reference_crop",
+      "source": "board",
+      "sha256": "14dd22f4015a6a7765a503bb269087393690d3e1bb8c84599c5d192bfe8926ec"
+    },
+    {
+      "path": "05-combat/poses/anticipation.png",
+      "width": 82,
+      "height": 127,
+      "kind": "reference_crop",
+      "source": "board",
+      "sha256": "f4bba76ca80c0f49ccd1f3910facb90e820d07bb87e7fa15f4acc53a9a65ada1"
+    },
+    {
+      "path": "05-combat/poses/basic-attack.png",
+      "width": 86,
+      "height": 127,
+      "kind": "reference_crop",
+      "source": "board",
+      "sha256": "22d1ab1612afdb10915878ace7be5835032eff89de7c5cc7984914251099ae94"
+    },
+    {
+      "path": "05-combat/poses/skill.png",
+      "width": 83,
+      "height": 135,
+      "kind": "reference_crop",
+      "source": "board",
+      "sha256": "be0077a3f7099639ef65dee09d8eb826e17d381f180b27557b75b76bab49ce79"
+    },
+    {
+      "path": "05-combat/poses/ultimate.png",
+      "width": 83,
+      "height": 135,
+      "kind": "reference_crop",
+      "source": "board",
+      "sha256": "537ef3ddbad7f7b8a6241c09c67a00ac9e6083b9dbe7a1450c4d12eedee2961a"
+    },
+    {
+      "path": "05-combat/poses/hit.png",
+      "width": 83,
+      "height": 135,
+      "kind": "reference_crop",
+      "source": "board",
+      "sha256": "b0abc8e581c60c1d6890a21f2afef4116aba671b3ea4d8a5706aff1e37885514"
+    },
+    {
+      "path": "05-combat/poses/defeat.png",
+      "width": 82,
+      "height": 135,
+      "kind": "reference_crop",
+      "source": "board",
+      "sha256": "d2d8f1994ad4858116dfb4cd2776dcd645dd71f1e204e46210d502fe0f5286f8"
+    },
+    {
+      "path": "05-combat/poses/victory.png",
+      "width": 86,
+      "height": 135,
+      "kind": "reference_crop",
+      "source": "board",
+      "sha256": "f96cff743bed24bfb8e9b8c3438e9418e42d307e96c04d167783ee08c05ccd5f"
+    },
+    {
+      "path": "06-splash/splash-reference.png",
+      "width": 1203,
+      "height": 278,
+      "kind": "reference_crop",
+      "source": "board",
+      "sha256": "964b6d0f000d1c056811bccb64711febb35f1c41a7d124bf26c1351dece2fea2"
+    },
+    {
+      "path": "07-equipment-expressions-rig/weapons-sheet.png",
+      "width": 149,
+      "height": 290,
+      "kind": "reference_crop",
+      "source": "board",
+      "sha256": "9ea6956f190f3b30edf3b7d9c575a0a794d6e02ea71b3ba08b47bf1374d510dd"
+    },
+    {
+      "path": "07-equipment-expressions-rig/expressions-sheet.png",
+      "width": 251,
+      "height": 240,
+      "kind": "reference_crop",
+      "source": "board",
+      "sha256": "63d4bf55502aaa0591a4acf9d0da07926bd92769689e90c6b887d4380d4d8846"
+    },
+    {
+      "path": "07-equipment-expressions-rig/rig-parts-sheet.png",
+      "width": 280,
+      "height": 276,
+      "kind": "reference_crop",
+      "source": "board",
+      "sha256": "f951e52e380e6530d3b0c892d2f3cbb3e857457eca6dc1f299b04a7f18795c53"
+    },
+    {
+      "path": "07-equipment-expressions-rig/expressions/neutral.png",
+      "width": 63,
+      "height": 109,
+      "kind": "reference_crop",
+      "source": "board",
+      "sha256": "bd1cc866fc7c422d0e25180ed67f952294e50326aba0a8ec4bfe945bcd5d6646"
+    },
+    {
+      "path": "07-equipment-expressions-rig/expressions/confident.png",
+      "width": 62,
+      "height": 109,
+      "kind": "reference_crop",
+      "source": "board",
+      "sha256": "3494e0c12a158bdbb5f7f98f92a0ba0512739c17573d33930a1932f9b1dd8202"
+    },
+    {
+      "path": "07-equipment-expressions-rig/expressions/determination.png",
+      "width": 63,
+      "height": 109,
+      "kind": "reference_crop",
+      "source": "board",
+      "sha256": "dbe157340c183057df4f1220bf60ea121c849fa86ede5bd0b61b4be9d9fabd1e"
+    },
+    {
+      "path": "07-equipment-expressions-rig/expressions/surprise.png",
+      "width": 62,
+      "height": 109,
+      "kind": "reference_crop",
+      "source": "board",
+      "sha256": "c796695f9e680de582cc30006a6050e69c2e400ec5e68be149273363a5aa4dfd"
+    },
+    {
+      "path": "07-equipment-expressions-rig/expressions/joy.png",
+      "width": 63,
+      "height": 116,
+      "kind": "reference_crop",
+      "source": "board",
+      "sha256": "332f85569b1806eda934a985dd766e34aaabddcb61f7198526f46f60c8f1e230"
+    },
+    {
+      "path": "07-equipment-expressions-rig/expressions/serene.png",
+      "width": 62,
+      "height": 116,
+      "kind": "reference_crop",
+      "source": "board",
+      "sha256": "1d1a40e03bcb5024973b17c3167c5a996e44729850e092d731a8e406ebe54362"
+    },
+    {
+      "path": "07-equipment-expressions-rig/expressions/fury.png",
+      "width": 63,
+      "height": 116,
+      "kind": "reference_crop",
+      "source": "board",
+      "sha256": "1fdb55cafaf932fb94e08b6ef1b6072a9a872754e4ca6769273cd11d25f3ee25"
+    },
+    {
+      "path": "07-equipment-expressions-rig/expressions/pain.png",
+      "width": 62,
+      "height": 116,
+      "kind": "reference_crop",
+      "source": "board",
+      "sha256": "4fbb734e67243dec6dd0d4bc7ea37016f9b278b831562105b90dea37a790685a"
+    },
+    {
+      "path": "08-animation/key-poses-sheet.png",
+      "width": 486,
+      "height": 290,
+      "kind": "reference_crop",
+      "source": "board",
+      "sha256": "276436edf04c1c74b439bbb48edebe44eab00924603ee8de1d6a24dcd1d12884"
+    },
+    {
+      "path": "08-animation/key-poses/idle-a.png",
+      "width": 102,
+      "height": 133,
+      "kind": "reference_crop",
+      "source": "board",
+      "sha256": "dac0c76ce7d0731c7677d45f5fcf07db7de712ad1225913d88a7b899ccc327f4"
+    },
+    {
+      "path": "08-animation/key-poses/idle-b.png",
+      "width": 111,
+      "height": 133,
+      "kind": "reference_crop",
+      "source": "board",
+      "sha256": "03bbd116e15cf0941e973d421011b3417ec78afe0b5e5c93c113a3ffd9bdb71a"
+    },
+    {
+      "path": "08-animation/key-poses/entry.png",
+      "width": 125,
+      "height": 133,
+      "kind": "reference_crop",
+      "source": "board",
+      "sha256": "dacf226bbaa272cc57ad7e379528de08e04da53645d6904b8465b91f72bbb3d4"
+    },
+    {
+      "path": "08-animation/key-poses/combo.png",
+      "width": 148,
+      "height": 133,
+      "kind": "reference_crop",
+      "source": "board",
+      "sha256": "62cdfa01eb2f9ca7c4f664e7ea317bd4eee201cebb209b017206ccc70695f178"
+    },
+    {
+      "path": "08-animation/key-poses/skill.png",
+      "width": 103,
+      "height": 157,
+      "kind": "reference_crop",
+      "source": "board",
+      "sha256": "02a0b0bccaf7bb64da1840eb57f7ef375b023cf90b5af72f7983e0147fd7c1d7"
+    },
+    {
+      "path": "08-animation/key-poses/ultimate.png",
+      "width": 106,
+      "height": 157,
+      "kind": "reference_crop",
+      "source": "board",
+      "sha256": "ae91ee4aa57ac44fd5026e71060112f8ee909f2a12cf6ef1016b166c3e132b41"
+    },
+    {
+      "path": "08-animation/key-poses/defense.png",
+      "width": 90,
+      "height": 157,
+      "kind": "reference_crop",
+      "source": "board",
+      "sha256": "487f0790c68745a7808883629ce375726c82fc5ff8b906a1adf39716632a0f27"
+    },
+    {
+      "path": "08-animation/key-poses/hit.png",
+      "width": 88,
+      "height": 157,
+      "kind": "reference_crop",
+      "source": "board",
+      "sha256": "c2c0dcac243b1d12b696e3e1f76916b978a4f4206c883773b96f137a359bdf9e"
+    },
+    {
+      "path": "08-animation/key-poses/victory.png",
+      "width": 99,
+      "height": 157,
+      "kind": "reference_crop",
+      "source": "board",
+      "sha256": "c45db1ba93f1f647d6bd9161a15cac658ebff1e20df9c51b573678385e5defe2"
+    }
+  ]
+}
