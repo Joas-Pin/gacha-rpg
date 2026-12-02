@@ -1,0 +1,1119 @@
+{
+  "status": "registered_visible_cutouts_prototype_not_animation_ready",
+  "source": "../batch-03-preflight/normalized/astra_combat_base.png",
+  "source_sha256": "c6675aeaee38c31e80df61e5643740350c5c7724f2bc805043914e44f3beb1cb",
+  "canvas_px": [
+    1024,
+    1536
+  ],
+  "coordinate_space": "top-left origin; x right y down; source pixels",
+  "layer_order": "ascending z_index back to front",
+  "layers": [
+    {
+      "id": "halo",
+      "bone": "halo",
+      "file": "layers/halo.png",
+      "origin_px": [
+        500,
+        2
+      ],
+      "size_px": [
+        254,
+        143
+      ],
+      "pivot_global_px": [
+        640,
+        110
+      ],
+      "pivot_local_px": [
+        140,
+        108
+      ],
+      "z_index": 26,
+      "visible_pixels": 9925,
+      "provisional_underlap_pixels": 0,
+      "material": "rigid_candidate",
+      "status": "registered_cutout_requires_motion_qa",
+      "sha256": "907dfa615b6deebc08903ac126cc22a355de0cf0d43344e4eec06bfd33544d48"
+    },
+    {
+      "id": "ribbon",
+      "bone": "ribbon_root",
+      "file": "layers/ribbon.png",
+      "origin_px": [
+        367,
+        100
+      ],
+      "size_px": [
+        284,
+        213
+      ],
+      "pivot_global_px": [
+        574,
+        130
+      ],
+      "pivot_local_px": [
+        207,
+        30
+      ],
+      "z_index": 25,
+      "visible_pixels": 34389,
+      "provisional_underlap_pixels": 0,
+      "material": "deformable",
+      "status": "registered_cutout_requires_motion_qa",
+      "sha256": "a37a2dad509f7a83e1efde0d71408ecbbd0af2c6f0e3247196befc069c22dc9a"
+    },
+    {
+      "id": "head",
+      "bone": "head",
+      "file": "layers/head.png",
+      "origin_px": [
+        535,
+        103
+      ],
+      "size_px": [
+        266,
+        294
+      ],
+      "pivot_global_px": [
+        658,
+        298
+      ],
+      "pivot_local_px": [
+        123,
+        195
+      ],
+      "z_index": 24,
+      "visible_pixels": 37438,
+      "provisional_underlap_pixels": 0,
+      "material": "mixed_review",
+      "status": "registered_cutout_requires_motion_qa",
+      "sha256": "847cf88a3e48fba5a95e8ed64be63b009809dabc5b6d4888e915ae9193ef6505"
+    },
+    {
+      "id": "hand_near",
+      "bone": "hand_near",
+      "file": "layers/hand_near.png",
+      "origin_px": [
+        444,
+        520
+      ],
+      "size_px": [
+        131,
+        97
+      ],
+      "pivot_global_px": [
+        474,
+        554
+      ],
+      "pivot_local_px": [
+        30,
+        34
+      ],
+      "z_index": 23,
+      "visible_pixels": 8183,
+      "provisional_underlap_pixels": 0,
+      "material": "rigid_candidate",
+      "status": "registered_cutout_requires_motion_qa",
+      "sha256": "ba03e57385d9908a8e10e57ca176098c07a24e9c47694f58d09545a0ef1978f7"
+    },
+    {
+      "id": "hand_far",
+      "bone": "hand_far",
+      "file": "layers/hand_far.png",
+      "origin_px": [
+        874,
+        588
+      ],
+      "size_px": [
+        129,
+        95
+      ],
+      "pivot_global_px": [
+        900,
+        614
+      ],
+      "pivot_local_px": [
+        26,
+        26
+      ],
+      "z_index": 22,
+      "visible_pixels": 7398,
+      "provisional_underlap_pixels": 0,
+      "material": "rigid_candidate",
+      "status": "registered_cutout_requires_motion_qa",
+      "sha256": "221cd1bf8fb4bf5bbabb6e9452f344b028c92ce9f593906a8d513bc6bb4bb443"
+    },
+    {
+      "id": "forearm_near",
+      "bone": "forearm_near",
+      "file": "layers/forearm_near.png",
+      "origin_px": [
+        354,
+        424
+      ],
+      "size_px": [
+        132,
+        153
+      ],
+      "pivot_global_px": [
+        398,
+        480
+      ],
+      "pivot_local_px": [
+        44,
+        56
+      ],
+      "z_index": 21,
+      "visible_pixels": 11112,
+      "provisional_underlap_pixels": 0,
+      "material": "mixed_review",
+      "status": "registered_cutout_requires_motion_qa",
+      "sha256": "bcc853c8653a6b40ee3e5dd71b48d0caaf8d9e55c2db6fdb5e3f81ec0a5cded1"
+    },
+    {
+      "id": "forearm_far",
+      "bone": "forearm_far",
+      "file": "layers/forearm_far.png",
+      "origin_px": [
+        774,
+        531
+      ],
+      "size_px": [
+        134,
+        110
+      ],
+      "pivot_global_px": [
+        804,
+        562
+      ],
+      "pivot_local_px": [
+        30,
+        31
+      ],
+      "z_index": 20,
+      "visible_pixels": 5954,
+      "provisional_underlap_pixels": 0,
+      "material": "mixed_review",
+      "status": "registered_cutout_requires_motion_qa",
+      "sha256": "088091c16ffb4e45c102ede83150a33a1ecd9f4ed56a988454d9e72cc453f30a"
+    },
+    {
+      "id": "pauldron_near",
+      "bone": "upper_arm_near",
+      "file": "layers/pauldron_near.png",
+      "origin_px": [
+        432,
+        292
+      ],
+      "size_px": [
+        187,
+        139
+      ],
+      "pivot_global_px": [
+        536,
+        362
+      ],
+      "pivot_local_px": [
+        104,
+        70
+      ],
+      "z_index": 19,
+      "visible_pixels": 20639,
+      "provisional_underlap_pixels": 0,
+      "material": "rigid_candidate",
+      "status": "registered_cutout_requires_motion_qa",
+      "sha256": "34152aabdc0c6be21541c82fb96b866b14d5c98e9902f7cc64ab1f0a70ad8c55"
+    },
+    {
+      "id": "upper_arm_near",
+      "bone": "upper_arm_near",
+      "file": "layers/upper_arm_near.png",
+      "origin_px": [
+        419,
+        399
+      ],
+      "size_px": [
+        160,
+        95
+      ],
+      "pivot_global_px": [
+        538,
+        376
+      ],
+      "pivot_local_px": [
+        119,
+        -23
+      ],
+      "z_index": 18,
+      "visible_pixels": 6109,
+      "provisional_underlap_pixels": 1703,
+      "material": "mixed_review",
+      "status": "registered_cutout_requires_motion_qa",
+      "sha256": "2105f0d06b465e63383480e93218463821636fed829b2dfbe0e099964189c2e3"
+    },
+    {
+      "id": "upper_arm_far",
+      "bone": "upper_arm_far",
+      "file": "layers/upper_arm_far.png",
+      "origin_px": [
+        730,
+        492
+      ],
+      "size_px": [
+        52,
+        89
+      ],
+      "pivot_global_px": [
+        752,
+        492
+      ],
+      "pivot_local_px": [
+        22,
+        0
+      ],
+      "z_index": 17,
+      "visible_pixels": 2567,
+      "provisional_underlap_pixels": 3,
+      "material": "mixed_review",
+      "status": "registered_cutout_requires_motion_qa",
+      "sha256": "72ec0b344799bdfc28c2e91a22d2a32ff74d298c7cbad029f2efdfd2840e4072"
+    },
+    {
+      "id": "neck_collar",
+      "bone": "neck",
+      "file": "layers/neck_collar.png",
+      "origin_px": [
+        591,
+        301
+      ],
+      "size_px": [
+        146,
+        124
+      ],
+      "pivot_global_px": [
+        658,
+        342
+      ],
+      "pivot_local_px": [
+        67,
+        41
+      ],
+      "z_index": 16,
+      "visible_pixels": 6908,
+      "provisional_underlap_pixels": 313,
+      "material": "mixed_review",
+      "status": "registered_cutout_requires_motion_qa",
+      "sha256": "0e90500f6b742c727c3b6de22a969f583132c54603b768eafd5aeff722f04cdc"
+    },
+    {
+      "id": "belt_hip_armor",
+      "bone": "pelvis",
+      "file": "layers/belt_hip_armor.png",
+      "origin_px": [
+        397,
+        608
+      ],
+      "size_px": [
+        426,
+        171
+      ],
+      "pivot_global_px": [
+        654,
+        668
+      ],
+      "pivot_local_px": [
+        257,
+        60
+      ],
+      "z_index": 15,
+      "visible_pixels": 41273,
+      "provisional_underlap_pixels": 0,
+      "material": "rigid_candidate",
+      "status": "registered_cutout_requires_motion_qa",
+      "sha256": "9eae6651e2dec93e9995be965581725cb00c644aecf6ca246b5b99144727b414"
+    },
+    {
+      "id": "tabard_front",
+      "bone": "cloth_near_root",
+      "file": "layers/tabard_front.png",
+      "origin_px": [
+        562,
+        707
+      ],
+      "size_px": [
+        171,
+        360
+      ],
+      "pivot_global_px": [
+        674,
+        704
+      ],
+      "pivot_local_px": [
+        112,
+        -3
+      ],
+      "z_index": 14,
+      "visible_pixels": 35227,
+      "provisional_underlap_pixels": 1358,
+      "material": "deformable",
+      "status": "registered_cutout_requires_motion_qa",
+      "sha256": "ef2a5e5478bbf511608763944625e58beec2561399370df8399b76f50a3029cd"
+    },
+    {
+      "id": "knee_near",
+      "bone": "shin_near",
+      "file": "layers/knee_near.png",
+      "origin_px": [
+        394,
+        888
+      ],
+      "size_px": [
+        165,
+        187
+      ],
+      "pivot_global_px": [
+        490,
+        946
+      ],
+      "pivot_local_px": [
+        96,
+        58
+      ],
+      "z_index": 13,
+      "visible_pixels": 20935,
+      "provisional_underlap_pixels": 0,
+      "material": "rigid_candidate",
+      "status": "registered_cutout_requires_motion_qa",
+      "sha256": "9fcc4daa2a5d145be7136c3ba9306e7b6fd01e199b585d52f10ae1c435bd51e2"
+    },
+    {
+      "id": "knee_far",
+      "bone": "shin_far",
+      "file": "layers/knee_far.png",
+      "origin_px": [
+        786,
+        888
+      ],
+      "size_px": [
+        153,
+        167
+      ],
+      "pivot_global_px": [
+        852,
+        972
+      ],
+      "pivot_local_px": [
+        66,
+        84
+      ],
+      "z_index": 12,
+      "visible_pixels": 17590,
+      "provisional_underlap_pixels": 0,
+      "material": "rigid_candidate",
+      "status": "registered_cutout_requires_motion_qa",
+      "sha256": "f0bcb99bcd0179f458e50dbb883f5f78b0c98fc94b09bd49af2d4f64addb6062"
+    },
+    {
+      "id": "foot_near",
+      "bone": "foot_near",
+      "file": "layers/foot_near.png",
+      "origin_px": [
+        179,
+        1306
+      ],
+      "size_px": [
+        110,
+        227
+      ],
+      "pivot_global_px": [
+        240,
+        1360
+      ],
+      "pivot_local_px": [
+        61,
+        54
+      ],
+      "z_index": 11,
+      "visible_pixels": 18528,
+      "provisional_underlap_pixels": 0,
+      "material": "rigid_candidate",
+      "status": "registered_cutout_requires_motion_qa",
+      "sha256": "a8be2f44d53762e0bddfba78f01b175fd481518eb24e9748d1967a14cc59c65b"
+    },
+    {
+      "id": "foot_far",
+      "bone": "foot_far",
+      "file": "layers/foot_far.png",
+      "origin_px": [
+        815,
+        1258
+      ],
+      "size_px": [
+        194,
+        186
+      ],
+      "pivot_global_px": [
+        894,
+        1300
+      ],
+      "pivot_local_px": [
+        79,
+        42
+      ],
+      "z_index": 10,
+      "visible_pixels": 20774,
+      "provisional_underlap_pixels": 0,
+      "material": "rigid_candidate",
+      "status": "registered_cutout_requires_motion_qa",
+      "sha256": "f84627df7f38d0883c36ce3edc5dab94a8b87f6331a82b0de7183e41832088b1"
+    },
+    {
+      "id": "shin_near",
+      "bone": "shin_near",
+      "file": "layers/shin_near.png",
+      "origin_px": [
+        210,
+        997
+      ],
+      "size_px": [
+        285,
+        339
+      ],
+      "pivot_global_px": [
+        472,
+        976
+      ],
+      "pivot_local_px": [
+        262,
+        -21
+      ],
+      "z_index": 9,
+      "visible_pixels": 28447,
+      "provisional_underlap_pixels": 1025,
+      "material": "rigid_candidate",
+      "status": "registered_cutout_requires_motion_qa",
+      "sha256": "2f0e2cbdadf0f314f8fff7893ef69bf9234a5cf631132bdf965f8f8ad83d2d03"
+    },
+    {
+      "id": "shin_far",
+      "bone": "shin_far",
+      "file": "layers/shin_far.png",
+      "origin_px": [
+        793,
+        993
+      ],
+      "size_px": [
+        141,
+        309
+      ],
+      "pivot_global_px": [
+        856,
+        976
+      ],
+      "pivot_local_px": [
+        63,
+        -17
+      ],
+      "z_index": 8,
+      "visible_pixels": 19006,
+      "provisional_underlap_pixels": 1484,
+      "material": "rigid_candidate",
+      "status": "registered_cutout_requires_motion_qa",
+      "sha256": "6d59a06670c1b202eb6598ef5ad098fbc4d6bb7e28f4067d5a8936ad4a26c7c9"
+    },
+    {
+      "id": "thigh_near",
+      "bone": "thigh_near",
+      "file": "layers/thigh_near.png",
+      "origin_px": [
+        428,
+        717
+      ],
+      "size_px": [
+        215,
+        219
+      ],
+      "pivot_global_px": [
+        588,
+        730
+      ],
+      "pivot_local_px": [
+        160,
+        13
+      ],
+      "z_index": 7,
+      "visible_pixels": 21295,
+      "provisional_underlap_pixels": 3823,
+      "material": "mixed_review",
+      "status": "registered_cutout_requires_motion_qa",
+      "sha256": "7df4a056de84bac360c75f37f7ab8f1d4be4f50f97399d2ffbea052ce874eb44"
+    },
+    {
+      "id": "thigh_far",
+      "bone": "thigh_far",
+      "file": "layers/thigh_far.png",
+      "origin_px": [
+        696,
+        704
+      ],
+      "size_px": [
+        175,
+        239
+      ],
+      "pivot_global_px": [
+        730,
+        732
+      ],
+      "pivot_local_px": [
+        34,
+        28
+      ],
+      "z_index": 6,
+      "visible_pixels": 17016,
+      "provisional_underlap_pixels": 4823,
+      "material": "mixed_review",
+      "status": "registered_cutout_requires_motion_qa",
+      "sha256": "602e3abc0e5c9215a3fbe9f70015ee85a5ae8c3e9262e83ca7ce86202f7a9787"
+    },
+    {
+      "id": "torso",
+      "bone": "chest",
+      "file": "layers/torso.png",
+      "origin_px": [
+        539,
+        374
+      ],
+      "size_px": [
+        244,
+        289
+      ],
+      "pivot_global_px": [
+        654,
+        606
+      ],
+      "pivot_local_px": [
+        115,
+        232
+      ],
+      "z_index": 5,
+      "visible_pixels": 41432,
+      "provisional_underlap_pixels": 1721,
+      "material": "mixed_review",
+      "status": "registered_cutout_requires_motion_qa",
+      "sha256": "a136bbbaa3564b2766a64f70fa3af38be3f189ece1f54b4ae0f3bd5fb812a993"
+    },
+    {
+      "id": "cloth_near",
+      "bone": "cloth_near_root",
+      "file": "layers/cloth_near.png",
+      "origin_px": [
+        50,
+        722
+      ],
+      "size_px": [
+        452,
+        658
+      ],
+      "pivot_global_px": [
+        526,
+        710
+      ],
+      "pivot_local_px": [
+        476,
+        -12
+      ],
+      "z_index": 4,
+      "visible_pixels": 106676,
+      "provisional_underlap_pixels": 89,
+      "material": "deformable",
+      "status": "registered_cutout_requires_motion_qa",
+      "sha256": "dd4b43924ee1e1365a58962de98fc94cc3e8805803fd490f6d59959d43b39be0"
+    },
+    {
+      "id": "cloth_far",
+      "bone": "cloth_far_root",
+      "file": "layers/cloth_far.png",
+      "origin_px": [
+        326,
+        729
+      ],
+      "size_px": [
+        595,
+        609
+      ],
+      "pivot_global_px": [
+        720,
+        722
+      ],
+      "pivot_local_px": [
+        394,
+        -7
+      ],
+      "z_index": 3,
+      "visible_pixels": 79464,
+      "provisional_underlap_pixels": 0,
+      "material": "deformable",
+      "status": "registered_cutout_requires_motion_qa",
+      "sha256": "ee9d05d24aad483057f4a6a79c996febc557b5cce7946317dcf84940af17223b"
+    },
+    {
+      "id": "hair_back",
+      "bone": "hair_root",
+      "file": "layers/hair_back.png",
+      "origin_px": [
+        4,
+        98
+      ],
+      "size_px": [
+        910,
+        682
+      ],
+      "pivot_global_px": [
+        588,
+        196
+      ],
+      "pivot_local_px": [
+        584,
+        98
+      ],
+      "z_index": 2,
+      "visible_pixels": 128423,
+      "provisional_underlap_pixels": 0,
+      "material": "deformable",
+      "status": "registered_cutout_requires_motion_qa",
+      "sha256": "6628e43c72abcab71ad0cee6ecca765f03fe93878988c34243b1b20da649492c"
+    },
+    {
+      "id": "body_residual",
+      "bone": "pelvis",
+      "file": "layers/body_residual.png",
+      "origin_px": [
+        96,
+        881
+      ],
+      "size_px": [
+        845,
+        553
+      ],
+      "pivot_global_px": [
+        660,
+        690
+      ],
+      "pivot_local_px": [
+        564,
+        -191
+      ],
+      "z_index": 1,
+      "visible_pixels": 12239,
+      "provisional_underlap_pixels": 0,
+      "material": "mixed_review",
+      "status": "unassigned_residual_blocks_rig",
+      "sha256": "8d147359b4f821f7c162936ba722f327eca0497ef084ee5db2c34754d55ebb7b"
+    }
+  ],
+  "bones": [
+    {
+      "id": "root",
+      "parent": null,
+      "global_px": [
+        664,
+        1510
+      ],
+      "parent_offset_px": [
+        664,
+        1510
+      ],
+      "status": "estimated_rest_pose"
+    },
+    {
+      "id": "pelvis",
+      "parent": "root",
+      "global_px": [
+        660,
+        690
+      ],
+      "parent_offset_px": [
+        -4,
+        -820
+      ],
+      "status": "estimated_rest_pose"
+    },
+    {
+      "id": "spine",
+      "parent": "pelvis",
+      "global_px": [
+        654,
+        614
+      ],
+      "parent_offset_px": [
+        -6,
+        -76
+      ],
+      "status": "estimated_rest_pose"
+    },
+    {
+      "id": "chest",
+      "parent": "spine",
+      "global_px": [
+        668,
+        458
+      ],
+      "parent_offset_px": [
+        14,
+        -156
+      ],
+      "status": "estimated_rest_pose"
+    },
+    {
+      "id": "neck",
+      "parent": "chest",
+      "global_px": [
+        658,
+        342
+      ],
+      "parent_offset_px": [
+        -10,
+        -116
+      ],
+      "status": "estimated_rest_pose"
+    },
+    {
+      "id": "head",
+      "parent": "neck",
+      "global_px": [
+        658,
+        298
+      ],
+      "parent_offset_px": [
+        0,
+        -44
+      ],
+      "status": "estimated_rest_pose"
+    },
+    {
+      "id": "upper_arm_near",
+      "parent": "chest",
+      "global_px": [
+        538,
+        376
+      ],
+      "parent_offset_px": [
+        -130,
+        -82
+      ],
+      "status": "estimated_rest_pose"
+    },
+    {
+      "id": "forearm_near",
+      "parent": "upper_arm_near",
+      "global_px": [
+        398,
+        480
+      ],
+      "parent_offset_px": [
+        -140,
+        104
+      ],
+      "status": "estimated_rest_pose"
+    },
+    {
+      "id": "hand_near",
+      "parent": "forearm_near",
+      "global_px": [
+        474,
+        554
+      ],
+      "parent_offset_px": [
+        76,
+        74
+      ],
+      "status": "estimated_rest_pose"
+    },
+    {
+      "id": "upper_arm_far",
+      "parent": "chest",
+      "global_px": [
+        752,
+        492
+      ],
+      "parent_offset_px": [
+        84,
+        34
+      ],
+      "status": "estimated_rest_pose"
+    },
+    {
+      "id": "forearm_far",
+      "parent": "upper_arm_far",
+      "global_px": [
+        804,
+        562
+      ],
+      "parent_offset_px": [
+        52,
+        70
+      ],
+      "status": "estimated_rest_pose"
+    },
+    {
+      "id": "hand_far",
+      "parent": "forearm_far",
+      "global_px": [
+        900,
+        614
+      ],
+      "parent_offset_px": [
+        96,
+        52
+      ],
+      "status": "estimated_rest_pose"
+    },
+    {
+      "id": "thigh_near",
+      "parent": "pelvis",
+      "global_px": [
+        588,
+        730
+      ],
+      "parent_offset_px": [
+        -72,
+        40
+      ],
+      "status": "estimated_rest_pose"
+    },
+    {
+      "id": "shin_near",
+      "parent": "thigh_near",
+      "global_px": [
+        472,
+        976
+      ],
+      "parent_offset_px": [
+        -116,
+        246
+      ],
+      "status": "estimated_rest_pose"
+    },
+    {
+      "id": "foot_near",
+      "parent": "shin_near",
+      "global_px": [
+        240,
+        1360
+      ],
+      "parent_offset_px": [
+        -232,
+        384
+      ],
+      "status": "estimated_rest_pose"
+    },
+    {
+      "id": "thigh_far",
+      "parent": "pelvis",
+      "global_px": [
+        730,
+        732
+      ],
+      "parent_offset_px": [
+        70,
+        42
+      ],
+      "status": "estimated_rest_pose"
+    },
+    {
+      "id": "shin_far",
+      "parent": "thigh_far",
+      "global_px": [
+        856,
+        976
+      ],
+      "parent_offset_px": [
+        126,
+        244
+      ],
+      "status": "estimated_rest_pose"
+    },
+    {
+      "id": "foot_far",
+      "parent": "shin_far",
+      "global_px": [
+        894,
+        1300
+      ],
+      "parent_offset_px": [
+        38,
+        324
+      ],
+      "status": "estimated_rest_pose"
+    },
+    {
+      "id": "hair_root",
+      "parent": "head",
+      "global_px": [
+        588,
+        196
+      ],
+      "parent_offset_px": [
+        -70,
+        -102
+      ],
+      "status": "estimated_rest_pose"
+    },
+    {
+      "id": "hair_mid",
+      "parent": "hair_root",
+      "global_px": [
+        356,
+        454
+      ],
+      "parent_offset_px": [
+        -232,
+        258
+      ],
+      "status": "estimated_rest_pose"
+    },
+    {
+      "id": "hair_tip",
+      "parent": "hair_mid",
+      "global_px": [
+        124,
+        686
+      ],
+      "parent_offset_px": [
+        -232,
+        232
+      ],
+      "status": "estimated_rest_pose"
+    },
+    {
+      "id": "ribbon_root",
+      "parent": "head",
+      "global_px": [
+        574,
+        130
+      ],
+      "parent_offset_px": [
+        -84,
+        -168
+      ],
+      "status": "estimated_rest_pose"
+    },
+    {
+      "id": "ribbon_tip",
+      "parent": "ribbon_root",
+      "global_px": [
+        406,
+        250
+      ],
+      "parent_offset_px": [
+        -168,
+        120
+      ],
+      "status": "estimated_rest_pose"
+    },
+    {
+      "id": "cloth_near_root",
+      "parent": "pelvis",
+      "global_px": [
+        526,
+        710
+      ],
+      "parent_offset_px": [
+        -134,
+        20
+      ],
+      "status": "estimated_rest_pose"
+    },
+    {
+      "id": "cloth_near_tip",
+      "parent": "cloth_near_root",
+      "global_px": [
+        126,
+        1292
+      ],
+      "parent_offset_px": [
+        -400,
+        582
+      ],
+      "status": "estimated_rest_pose"
+    },
+    {
+      "id": "cloth_far_root",
+      "parent": "pelvis",
+      "global_px": [
+        720,
+        722
+      ],
+      "parent_offset_px": [
+        60,
+        32
+      ],
+      "status": "estimated_rest_pose"
+    },
+    {
+      "id": "cloth_far_tip",
+      "parent": "cloth_far_root",
+      "global_px": [
+        576,
+        1296
+      ],
+      "parent_offset_px": [
+        -144,
+        574
+      ],
+      "status": "estimated_rest_pose"
+    },
+    {
+      "id": "weapon_socket",
+      "parent": "hand_near",
+      "global_px": [
+        506,
+        576
+      ],
+      "parent_offset_px": [
+        32,
+        22
+      ],
+      "status": "estimated_rest_pose"
+    },
+    {
+      "id": "halo",
+      "parent": "head",
+      "global_px": [
+        640,
+        110
+      ],
+      "parent_offset_px": [
+        -18,
+        -188
+      ],
+      "status": "estimated_rest_pose"
+    }
+  ],
+  "weapon": {
+    "file": "layers/solar_longsword.png",
+    "dimensions_px": [
+      682,
+      2048
+    ],
+    "grip_pivot_px": [
+      341,
+      290
+    ],
+    "socket": "weapon_socket",
+    "status": "independent texture; grip pose and scale unvalidated",
+    "sha256": "32db58d7ac5ee5830f4be0fbee9450f10c76498e8f8e9c8a740cb6497716e754"
+  },
+  "quality": {
+    "visible_pixel_max_rgb_error": 0,
+    "alpha_exact": true,
+    "visible_pixels": 758947,
+    "classified_atlas_candidates": 85,
+    "hidden_underlap_pixels": 16342,
+    "residual_pixels": 12239,
+    "motion_qa": false,
+    "full_hidden_anatomy_reconstruction": false,
+    "godot_tested": false
+  }
+}

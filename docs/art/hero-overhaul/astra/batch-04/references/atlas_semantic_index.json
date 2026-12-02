@@ -1,0 +1,852 @@
+[
+  {
+    "candidate": "anatomical_atlas_candidate_001.png",
+    "semantic_id": "hair_strand_01",
+    "size_px": [
+      67,
+      147
+    ],
+    "sha256": "0009166c8936ce368d5baf47cc83cfe457ffed8a9b36d164a265534247bf58fd",
+    "status": "combined_needs_split"
+  },
+  {
+    "candidate": "anatomical_atlas_candidate_002.png",
+    "semantic_id": "halo",
+    "size_px": [
+      176,
+      134
+    ],
+    "sha256": "d09bfa7fc4c6e6ca0d0cfa5cc41bec47a0325136e182541ea071e478057b203c",
+    "status": "alternate_art_needs_registration"
+  },
+  {
+    "candidate": "anatomical_atlas_candidate_003.png",
+    "semantic_id": "face_blank",
+    "size_px": [
+      122,
+      136
+    ],
+    "sha256": "e5ff25a9c5b6c8d235b9f63e1c1e5349bb885cf430040ef69d7dea535bb25d8d",
+    "status": "alternate_art_needs_registration"
+  },
+  {
+    "candidate": "anatomical_atlas_candidate_004.png",
+    "semantic_id": "eye_01",
+    "size_px": [
+      61,
+      36
+    ],
+    "sha256": "221d7f7b5da38ef6ec34e51ff41c9aafe3b10831d3c4d70fa2b4c21b384f0463",
+    "status": "alternate_art_needs_registration"
+  },
+  {
+    "candidate": "anatomical_atlas_candidate_005.png",
+    "semantic_id": "eye_02",
+    "size_px": [
+      52,
+      27
+    ],
+    "sha256": "078a6314c186b11856e0ac0f5d6aa70e4480d5eaf24c9f9a962557bb9b35e092",
+    "status": "alternate_art_needs_registration"
+  },
+  {
+    "candidate": "anatomical_atlas_candidate_006.png",
+    "semantic_id": "eye_03",
+    "size_px": [
+      49,
+      27
+    ],
+    "sha256": "83d9f8743bdfd7ca0b2f9556e122776c9b8bae44f547deb9f796476762fe9e69",
+    "status": "alternate_art_needs_registration"
+  },
+  {
+    "candidate": "anatomical_atlas_candidate_007.png",
+    "semantic_id": "eye_04",
+    "size_px": [
+      53,
+      28
+    ],
+    "sha256": "3a203118c5cd1b5ba42b1ec123cdd3866f2e5c9e31b664e43c5479374c1ffebb",
+    "status": "alternate_art_needs_registration"
+  },
+  {
+    "candidate": "anatomical_atlas_candidate_008.png",
+    "semantic_id": "eye_05",
+    "size_px": [
+      63,
+      35
+    ],
+    "sha256": "faff8fe53e7a2ef6dbbb19c650cf529f378c29e9e4436338fa52692da206a436",
+    "status": "alternate_art_needs_registration"
+  },
+  {
+    "candidate": "anatomical_atlas_candidate_009.png",
+    "semantic_id": "hair_strand_02",
+    "size_px": [
+      80,
+      193
+    ],
+    "sha256": "2eae7d4385e8560641d6f39f7f9b0644ce3aa64dade13175a31b82c3cc7cece1",
+    "status": "combined_needs_split"
+  },
+  {
+    "candidate": "anatomical_atlas_candidate_010.png",
+    "semantic_id": "bangs",
+    "size_px": [
+      172,
+      164
+    ],
+    "sha256": "1885bd73151e405b55d7c9c1c94abe9bc4ab6485539a0af3b9ee36eb0f127520",
+    "status": "alternate_art_needs_registration"
+  },
+  {
+    "candidate": "anatomical_atlas_candidate_011.png",
+    "semantic_id": "hair_strand_03",
+    "size_px": [
+      107,
+      223
+    ],
+    "sha256": "304dcbd1cfed59ac87ef8f49d195e198ee4c4140bd85e2fb4255d08b46bd944e",
+    "status": "combined_needs_split"
+  },
+  {
+    "candidate": "anatomical_atlas_candidate_012.png",
+    "semantic_id": "hair_strand_04",
+    "size_px": [
+      117,
+      203
+    ],
+    "sha256": "b52dc7d969c4b115492cf3ab045fdb75d80c14eac092c5308d982540821495dc",
+    "status": "combined_needs_split"
+  },
+  {
+    "candidate": "anatomical_atlas_candidate_013.png",
+    "semantic_id": "ribbon",
+    "size_px": [
+      192,
+      220
+    ],
+    "sha256": "1bf260a27e1acbc113736d78d91d4d49d3955c044fef358b18f648b3876ac98a",
+    "status": "alternate_art_needs_registration"
+  },
+  {
+    "candidate": "anatomical_atlas_candidate_014.png",
+    "semantic_id": "mouth_01",
+    "size_px": [
+      52,
+      22
+    ],
+    "sha256": "6ec737bf5eba4f9d5334f4f81adc85ca3c82def2033c97435e6e12cce0689d8f",
+    "status": "alternate_art_needs_registration"
+  },
+  {
+    "candidate": "anatomical_atlas_candidate_015.png",
+    "semantic_id": "mouth_02",
+    "size_px": [
+      48,
+      27
+    ],
+    "sha256": "c0479fdf403cbef6d736877cfc0560ad5de4ab4943dc8eef116af97b69dbbb9e",
+    "status": "alternate_art_needs_registration"
+  },
+  {
+    "candidate": "anatomical_atlas_candidate_016.png",
+    "semantic_id": "mouth_03",
+    "size_px": [
+      45,
+      25
+    ],
+    "sha256": "05d763119c801d40662eba382587851f90c66fb7b64f91b239eb4c0d25869303",
+    "status": "alternate_art_needs_registration"
+  },
+  {
+    "candidate": "anatomical_atlas_candidate_017.png",
+    "semantic_id": "mouth_04",
+    "size_px": [
+      46,
+      23
+    ],
+    "sha256": "c1f49aa39e25279abea73b7b14a86d3f96dcbb9d72a711038b708793c6ad8404",
+    "status": "alternate_art_needs_registration"
+  },
+  {
+    "candidate": "anatomical_atlas_candidate_018.png",
+    "semantic_id": "mouth_05",
+    "size_px": [
+      46,
+      26
+    ],
+    "sha256": "05a0f0fc2334964bcaf1a60a28d49612c057284198b97bee096209ef3eec5ff4",
+    "status": "alternate_art_needs_registration"
+  },
+  {
+    "candidate": "anatomical_atlas_candidate_019.png",
+    "semantic_id": "mouth_06",
+    "size_px": [
+      46,
+      23
+    ],
+    "sha256": "92188ae18e007084846072f307e107d0a78dece93bda91c13be02b624707939a",
+    "status": "alternate_art_needs_registration"
+  },
+  {
+    "candidate": "anatomical_atlas_candidate_020.png",
+    "semantic_id": "mouth_07",
+    "size_px": [
+      46,
+      25
+    ],
+    "sha256": "1b157f0b5359ad7f4cde2c9c3d91ca5aa67e339e9b6f65d42274ca5a91aff618",
+    "status": "alternate_art_needs_registration"
+  },
+  {
+    "candidate": "anatomical_atlas_candidate_021.png",
+    "semantic_id": "mouth_08",
+    "size_px": [
+      46,
+      22
+    ],
+    "sha256": "63c328ca897dce3fd59602be0ef2523dd9d6d03d5241072adc98315d537f8992",
+    "status": "alternate_art_needs_registration"
+  },
+  {
+    "candidate": "anatomical_atlas_candidate_022.png",
+    "semantic_id": "mouth_09",
+    "size_px": [
+      45,
+      27
+    ],
+    "sha256": "cbec238be1127fb4c05243b7eddfde3be77738a0083f0d0e76f0a8a0ba69d790",
+    "status": "alternate_art_needs_registration"
+  },
+  {
+    "candidate": "anatomical_atlas_candidate_023.png",
+    "semantic_id": "mouth_10",
+    "size_px": [
+      50,
+      23
+    ],
+    "sha256": "0d6268abab8cf1a2bfbc82255639ceb7746eb3a62f4f56509864d13d9c098b31",
+    "status": "alternate_art_needs_registration"
+  },
+  {
+    "candidate": "anatomical_atlas_candidate_024.png",
+    "semantic_id": "hair_sweep",
+    "size_px": [
+      120,
+      88
+    ],
+    "sha256": "174abd3bf85670c0986ada8acd9ca438818d3103188a47e7f19856db78ec69ba",
+    "status": "alternate_art_needs_registration"
+  },
+  {
+    "candidate": "anatomical_atlas_candidate_025.png",
+    "semantic_id": "collar_and_pauldron",
+    "size_px": [
+      196,
+      133
+    ],
+    "sha256": "633252f794392ece96e712b8a72456d2261f28444f639cb7ae07278ef72dd60b",
+    "status": "combined_needs_split"
+  },
+  {
+    "candidate": "anatomical_atlas_candidate_026.png",
+    "semantic_id": "neck",
+    "size_px": [
+      64,
+      63
+    ],
+    "sha256": "a26d0a72a52bed8e186421047f20d27834a5564467de8ed2ee9bfe03191dac5c",
+    "status": "alternate_art_needs_registration"
+  },
+  {
+    "candidate": "anatomical_atlas_candidate_027.png",
+    "semantic_id": "mouth_11",
+    "size_px": [
+      41,
+      21
+    ],
+    "sha256": "67e36ea3e0463f346126b0c300aadd0e2fa0620235e30f1b5935a59b0c71aec3",
+    "status": "alternate_art_needs_registration"
+  },
+  {
+    "candidate": "anatomical_atlas_candidate_028.png",
+    "semantic_id": "mouth_12",
+    "size_px": [
+      44,
+      30
+    ],
+    "sha256": "b86efff64524a3f4217e036a4a22de9f5aee1ad828790fadc18f3d823f09ec57",
+    "status": "alternate_art_needs_registration"
+  },
+  {
+    "candidate": "anatomical_atlas_candidate_029.png",
+    "semantic_id": "mouth_13",
+    "size_px": [
+      41,
+      26
+    ],
+    "sha256": "917aba976029787ee0758ba5d62f41967dda10b0cb2f778b7e6493c2a0489a8f",
+    "status": "alternate_art_needs_registration"
+  },
+  {
+    "candidate": "anatomical_atlas_candidate_030.png",
+    "semantic_id": "rear_hair_and_ribbon",
+    "size_px": [
+      438,
+      574
+    ],
+    "sha256": "e1ac6ad89ede9819cdfa7aa4705aa4f21a21e19318880abdfe9a870a170eb0f0",
+    "status": "combined_needs_split"
+  },
+  {
+    "candidate": "anatomical_atlas_candidate_031.png",
+    "semantic_id": "pauldron_star",
+    "size_px": [
+      130,
+      188
+    ],
+    "sha256": "4503331d0378a450b83a682d2a2dcdd93dfce535115a07601c1e259f7e8607d6",
+    "status": "alternate_art_needs_registration"
+  },
+  {
+    "candidate": "anatomical_atlas_candidate_032.png",
+    "semantic_id": "arm_plate_01",
+    "size_px": [
+      115,
+      71
+    ],
+    "sha256": "0e7cc4923ca753c86dd8db1d12e3a41f164ab199c2c518c7eee978178a23e643",
+    "status": "alternate_art_needs_registration"
+  },
+  {
+    "candidate": "anatomical_atlas_candidate_033.png",
+    "semantic_id": "chest_corset",
+    "size_px": [
+      163,
+      226
+    ],
+    "sha256": "fef56d671e890c85c989e3af1562141a450c59f16117273cb967eef06f1ae03a",
+    "status": "alternate_art_needs_registration"
+  },
+  {
+    "candidate": "anatomical_atlas_candidate_034.png",
+    "semantic_id": "upper_arm_cuff",
+    "size_px": [
+      82,
+      107
+    ],
+    "sha256": "e61d2b9cad8f3d653ed2252559f4c8344bdf5c5635e17b565f4be7bb1a76870a",
+    "status": "alternate_art_needs_registration"
+  },
+  {
+    "candidate": "anatomical_atlas_candidate_035.png",
+    "semantic_id": "gem_01",
+    "size_px": [
+      44,
+      42
+    ],
+    "sha256": "566a443a494309f34c09635f7f4cff75eec8fde33570157ce52adbc2da2a04f2",
+    "status": "alternate_art_needs_registration"
+  },
+  {
+    "candidate": "anatomical_atlas_candidate_036.png",
+    "semantic_id": "gem_02",
+    "size_px": [
+      44,
+      46
+    ],
+    "sha256": "a43fab2b280a3c2a0650f08439d64b372d34190720fc8798fb4a6f2d35402d5a",
+    "status": "alternate_art_needs_registration"
+  },
+  {
+    "candidate": "anatomical_atlas_candidate_037.png",
+    "semantic_id": "gem_03",
+    "size_px": [
+      42,
+      45
+    ],
+    "sha256": "0798e641a5974d1c1de6a60f661a9d60f350dcb3ba9c26af3574e7e60bce94d9",
+    "status": "alternate_art_needs_registration"
+  },
+  {
+    "candidate": "anatomical_atlas_candidate_038.png",
+    "semantic_id": "hair_curl",
+    "size_px": [
+      117,
+      193
+    ],
+    "sha256": "4c5271198e2c12338af69017fd16057aece12d86fc2294043e7a4d80f8ea1699",
+    "status": "alternate_art_needs_registration"
+  },
+  {
+    "candidate": "anatomical_atlas_candidate_039.png",
+    "semantic_id": "hair_strand_05",
+    "size_px": [
+      82,
+      276
+    ],
+    "sha256": "0d6b6954311703370cbf9589e50a6e15fcc301560bc008d6731f9d3ef7001c64",
+    "status": "combined_needs_split"
+  },
+  {
+    "candidate": "anatomical_atlas_candidate_040.png",
+    "semantic_id": "bust_plate",
+    "size_px": [
+      153,
+      109
+    ],
+    "sha256": "564308b73c740d80b37063d03e50c3dca8b8c01e5bb6b302115dcb9ebecf4f5e",
+    "status": "alternate_art_needs_registration"
+  },
+  {
+    "candidate": "anatomical_atlas_candidate_041.png",
+    "semantic_id": "torso_side",
+    "size_px": [
+      127,
+      176
+    ],
+    "sha256": "77502752ad0f4a0ef41f86241a9350f6a096ee583e8e2a6ba4d20a8f9ea5a555",
+    "status": "alternate_art_needs_registration"
+  },
+  {
+    "candidate": "anatomical_atlas_candidate_042.png",
+    "semantic_id": "armored_arm_combined",
+    "size_px": [
+      116,
+      236
+    ],
+    "sha256": "a6b4f558796b10be50c940e0183fc2b593e7c0c8254b1bd1fef0a7251ad93405",
+    "status": "combined_needs_split"
+  },
+  {
+    "candidate": "anatomical_atlas_candidate_043.png",
+    "semantic_id": "glove_01",
+    "size_px": [
+      78,
+      113
+    ],
+    "sha256": "54acaee33742aa3eaa4b063c65098e5b1cb51d26d8eb35cb39aaa6552b14294f",
+    "status": "alternate_art_needs_registration"
+  },
+  {
+    "candidate": "anatomical_atlas_candidate_044.png",
+    "semantic_id": "glove_02",
+    "size_px": [
+      58,
+      111
+    ],
+    "sha256": "3e14b5163249e49ea89444a06fed3ad78bd245e174f33a5b497f72a670111831",
+    "status": "alternate_art_needs_registration"
+  },
+  {
+    "candidate": "anatomical_atlas_candidate_045.png",
+    "semantic_id": "glove_03",
+    "size_px": [
+      60,
+      100
+    ],
+    "sha256": "5786a7d00e32bfb75530afcb72a91891ec278f917fb456405e7dbdda914e7f3d",
+    "status": "alternate_art_needs_registration"
+  },
+  {
+    "candidate": "anatomical_atlas_candidate_046.png",
+    "semantic_id": "elbow_plate",
+    "size_px": [
+      88,
+      96
+    ],
+    "sha256": "d5e8a10ab22b6f380f7d5c546e9b5d898b15abc20eeee6234d94e7d74ec32d52",
+    "status": "alternate_art_needs_registration"
+  },
+  {
+    "candidate": "anatomical_atlas_candidate_047.png",
+    "semantic_id": "hip_plate_01",
+    "size_px": [
+      178,
+      114
+    ],
+    "sha256": "ad08faa5576e888e4101b63528d1edde76e5aefc39da4a4d0f2e93798abd0a93",
+    "status": "alternate_art_needs_registration"
+  },
+  {
+    "candidate": "anatomical_atlas_candidate_048.png",
+    "semantic_id": "forearm_plate",
+    "size_px": [
+      67,
+      134
+    ],
+    "sha256": "fdc104b293414410b56c30b6e85c1920ed6f7f9b39f25bb970aa262dfda72b12",
+    "status": "alternate_art_needs_registration"
+  },
+  {
+    "candidate": "anatomical_atlas_candidate_049.png",
+    "semantic_id": "glove_04",
+    "size_px": [
+      74,
+      100
+    ],
+    "sha256": "1fd4686906e31cbd1e07f357a6ed76421a948d3d8626d5bf32dd72a12b7de536",
+    "status": "alternate_art_needs_registration"
+  },
+  {
+    "candidate": "anatomical_atlas_candidate_050.png",
+    "semantic_id": "glove_fist",
+    "size_px": [
+      63,
+      82
+    ],
+    "sha256": "7f0a8d8c761980c2e917f3fd39a1bead7e43035cf171d6c2c46ae90137708533",
+    "status": "alternate_art_needs_registration"
+  },
+  {
+    "candidate": "anatomical_atlas_candidate_051.png",
+    "semantic_id": "glove_06",
+    "size_px": [
+      80,
+      91
+    ],
+    "sha256": "869b0972bcece596be6d6a8aa35c6d9e0aa4dc311c480f6fc8dcb1f15b025437",
+    "status": "alternate_art_needs_registration"
+  },
+  {
+    "candidate": "anatomical_atlas_candidate_052.png",
+    "semantic_id": "solar_pendant",
+    "size_px": [
+      73,
+      192
+    ],
+    "sha256": "3c6c116856ce18dd443925a5eb6385b490d8dacdf48818f50ff042fc0df9e17c",
+    "status": "alternate_art_needs_registration"
+  },
+  {
+    "candidate": "anatomical_atlas_candidate_053.png",
+    "semantic_id": "belt",
+    "size_px": [
+      144,
+      104
+    ],
+    "sha256": "43a80d03c1feee0a65760c775f4e45f966cfedd6bbf1046c8b020965c95ee684",
+    "status": "alternate_art_needs_registration"
+  },
+  {
+    "candidate": "anatomical_atlas_candidate_054.png",
+    "semantic_id": "tabard_pair",
+    "size_px": [
+      227,
+      311
+    ],
+    "sha256": "6d05a8d042203d3bc9c57cae1bb099eb27839eca06e71b04c2d1df1645196aec",
+    "status": "combined_needs_split"
+  },
+  {
+    "candidate": "anatomical_atlas_candidate_055.png",
+    "semantic_id": "cloth_panel_01",
+    "size_px": [
+      160,
+      324
+    ],
+    "sha256": "d9658e51d6256d2e5154c0349f49f6008e621bed248bd12901515c2f49c3e765",
+    "status": "alternate_art_needs_registration"
+  },
+  {
+    "candidate": "anatomical_atlas_candidate_056.png",
+    "semantic_id": "hip_plate_02",
+    "size_px": [
+      164,
+      176
+    ],
+    "sha256": "c22db7348245d13df2e8adde1ed1f057b74e37cb796a55c048e412010c8bf501",
+    "status": "alternate_art_needs_registration"
+  },
+  {
+    "candidate": "anatomical_atlas_candidate_057.png",
+    "semantic_id": "thigh_strap",
+    "size_px": [
+      111,
+      245
+    ],
+    "sha256": "662908f1c87316d6d3fb8bd112846a954bf4e8d0fc4f6890d40eb336e0a00a3b",
+    "status": "alternate_art_needs_registration"
+  },
+  {
+    "candidate": "anatomical_atlas_candidate_058.png",
+    "semantic_id": "thigh_01",
+    "size_px": [
+      79,
+      158
+    ],
+    "sha256": "c8a9f51648bdd5296dc08bccd169310c703b7a68b4dba8e5ef5b4822565b7431",
+    "status": "alternate_art_needs_registration"
+  },
+  {
+    "candidate": "anatomical_atlas_candidate_059.png",
+    "semantic_id": "thigh_02",
+    "size_px": [
+      82,
+      147
+    ],
+    "sha256": "ed36c311a2227f61980b7a6a19fd6dc7cfe69f4d1e2a8c971a765851512fcd0b",
+    "status": "alternate_art_needs_registration"
+  },
+  {
+    "candidate": "anatomical_atlas_candidate_060.png",
+    "semantic_id": "knee_plate_01",
+    "size_px": [
+      69,
+      161
+    ],
+    "sha256": "d64823cbb31a180427d0afecc0f87f53638be98fdee1554a962ddd1b0585f719",
+    "status": "alternate_art_needs_registration"
+  },
+  {
+    "candidate": "anatomical_atlas_candidate_061.png",
+    "semantic_id": "knee_plate_02",
+    "size_px": [
+      73,
+      162
+    ],
+    "sha256": "c671b1132bfe88a7eb4f4dfdc5b9b2e9144c3984f4c4f30610dbdeea700ecb40",
+    "status": "alternate_art_needs_registration"
+  },
+  {
+    "candidate": "anatomical_atlas_candidate_062.png",
+    "semantic_id": "rear_cloak_sweep",
+    "size_px": [
+      546,
+      279
+    ],
+    "sha256": "fc8eb2aaa488cff9f7e1992115f20889369461358b5275f3d6e6344b10aababb",
+    "status": "alternate_art_needs_registration"
+  },
+  {
+    "candidate": "anatomical_atlas_candidate_063.png",
+    "semantic_id": "cloth_panel_02",
+    "size_px": [
+      184,
+      333
+    ],
+    "sha256": "63127e1570065f62865851e68a384842a443d431ead7d01cf1e92bc8a9f4cc43",
+    "status": "alternate_art_needs_registration"
+  },
+  {
+    "candidate": "anatomical_atlas_candidate_064.png",
+    "semantic_id": "narrow_plate",
+    "size_px": [
+      64,
+      100
+    ],
+    "sha256": "29c44c5ff417a1e3c4bccbccdf9a99c44071d71473d151f93a3a6808855f6c7d",
+    "status": "alternate_art_needs_registration"
+  },
+  {
+    "candidate": "anatomical_atlas_candidate_065.png",
+    "semantic_id": "hip_plate_03",
+    "size_px": [
+      122,
+      69
+    ],
+    "sha256": "fa16af2d6a6cbcaff4f0057f180d9abe8db109c4da9058ccf55a36cb83fd5d2e",
+    "status": "alternate_art_needs_registration"
+  },
+  {
+    "candidate": "anatomical_atlas_candidate_066.png",
+    "semantic_id": "shin_underlayer_01",
+    "size_px": [
+      72,
+      237
+    ],
+    "sha256": "2ff21e6646d01b124fd68bab187052549358fd5978b81ab59ede6a07ed94dbf2",
+    "status": "alternate_art_needs_registration"
+  },
+  {
+    "candidate": "anatomical_atlas_candidate_067.png",
+    "semantic_id": "shin_underlayer_02",
+    "size_px": [
+      70,
+      235
+    ],
+    "sha256": "c405e8caf55240a16f08da52a8e29223f1aae3a3ed580f06f249717ba52919ef",
+    "status": "alternate_art_needs_registration"
+  },
+  {
+    "candidate": "anatomical_atlas_candidate_068.png",
+    "semantic_id": "greave_01",
+    "size_px": [
+      58,
+      217
+    ],
+    "sha256": "691cbac445c49d4cd1a602fde7c26f17b229511a2973b647d57af6815178aea3",
+    "status": "alternate_art_needs_registration"
+  },
+  {
+    "candidate": "anatomical_atlas_candidate_069.png",
+    "semantic_id": "greave_02",
+    "size_px": [
+      58,
+      216
+    ],
+    "sha256": "7e408450218495f0b1acd8573bd646d488adab08a0331647c0e9690bff765dbd",
+    "status": "alternate_art_needs_registration"
+  },
+  {
+    "candidate": "anatomical_atlas_candidate_070.png",
+    "semantic_id": "solar_ornament",
+    "size_px": [
+      66,
+      122
+    ],
+    "sha256": "c7ca090254daec1cf39d7712b075a4867d07f81687080cb4b47c0cb432cc74ed",
+    "status": "alternate_art_needs_registration"
+  },
+  {
+    "candidate": "anatomical_atlas_candidate_071.png",
+    "semantic_id": "shin_plate_01",
+    "size_px": [
+      49,
+      155
+    ],
+    "sha256": "4133650a4b20dd06a8c3ebcd28d4d9a3465d95c35088bf00f6a44e7e3c4fb208",
+    "status": "alternate_art_needs_registration"
+  },
+  {
+    "candidate": "anatomical_atlas_candidate_072.png",
+    "semantic_id": "shin_plate_02",
+    "size_px": [
+      52,
+      156
+    ],
+    "sha256": "4662579ea793a7aa33219e19416996e8787467d074ebc9a7da1631c1b8cb50c7",
+    "status": "alternate_art_needs_registration"
+  },
+  {
+    "candidate": "anatomical_atlas_candidate_073.png",
+    "semantic_id": "combined_cloth_panels",
+    "size_px": [
+      709,
+      330
+    ],
+    "sha256": "1d2734bc0d23b5a8898b12d05ba6bb23518d802e6b86a3c0bec3dad642b43e8d",
+    "status": "combined_needs_split"
+  },
+  {
+    "candidate": "anatomical_atlas_candidate_074.png",
+    "semantic_id": "skirt_inner",
+    "size_px": [
+      144,
+      169
+    ],
+    "sha256": "6aaf114380b2004c5cf5e300d4868a99d625eb6ab082796f5f9f5d337a8aec3e",
+    "status": "alternate_art_needs_registration"
+  },
+  {
+    "candidate": "anatomical_atlas_candidate_075.png",
+    "semantic_id": "cloth_panel_03",
+    "size_px": [
+      137,
+      303
+    ],
+    "sha256": "883200fc039839e4e3c1516df3242fe35d9910107ad5f370021a3f12705d9444",
+    "status": "alternate_art_needs_registration"
+  },
+  {
+    "candidate": "anatomical_atlas_candidate_076.png",
+    "semantic_id": "cloth_panel_04",
+    "size_px": [
+      101,
+      262
+    ],
+    "sha256": "07637a2f54500c903d482e867c0f37e5a5de710b2c5b806b1e2dfbc76aa10ff0",
+    "status": "alternate_art_needs_registration"
+  },
+  {
+    "candidate": "anatomical_atlas_candidate_077.png",
+    "semantic_id": "tall_boot_01",
+    "size_px": [
+      83,
+      301
+    ],
+    "sha256": "df32c34ea440db7bfa733a8b20bbc93552377b8c38bfdb0004115a78fc847da0",
+    "status": "alternate_art_needs_registration"
+  },
+  {
+    "candidate": "anatomical_atlas_candidate_078.png",
+    "semantic_id": "armor_segment_01",
+    "size_px": [
+      56,
+      122
+    ],
+    "sha256": "2d2f501960e97a27a74f245e03899fd069542c001ecfe70d8e629b7fe099a1b1",
+    "status": "alternate_art_needs_registration"
+  },
+  {
+    "candidate": "anatomical_atlas_candidate_079.png",
+    "semantic_id": "armor_segment_02",
+    "size_px": [
+      64,
+      132
+    ],
+    "sha256": "0f96ea4c11f1f40dade1f51a1d96aa809063c1b8cc28e8336a0fbd13f28af3f4",
+    "status": "alternate_art_needs_registration"
+  },
+  {
+    "candidate": "anatomical_atlas_candidate_080.png",
+    "semantic_id": "thigh_band",
+    "size_px": [
+      115,
+      76
+    ],
+    "sha256": "4f46fa3d5863e2971f3757a29fadb62ff0d40474fdcc3da7490dca3e0a6fb79c",
+    "status": "alternate_art_needs_registration"
+  },
+  {
+    "candidate": "anatomical_atlas_candidate_081.png",
+    "semantic_id": "armor_segment_03",
+    "size_px": [
+      67,
+      144
+    ],
+    "sha256": "dcff86fe426eaf828d47b965b2d1aee45dbc3bf283514ff60630bc0b67cb2781",
+    "status": "alternate_art_needs_registration"
+  },
+  {
+    "candidate": "anatomical_atlas_candidate_082.png",
+    "semantic_id": "armor_segment_04",
+    "size_px": [
+      69,
+      116
+    ],
+    "sha256": "fc87ec0685e7f2b1a4981cf128e8e087057d8cc3e751cc66536b8aba43db179e",
+    "status": "alternate_art_needs_registration"
+  },
+  {
+    "candidate": "anatomical_atlas_candidate_083.png",
+    "semantic_id": "boot_front",
+    "size_px": [
+      76,
+      178
+    ],
+    "sha256": "9d17ad0e427096a448cba90f9cd1804b91b903151617b02818385d8ac6e25ca6",
+    "status": "alternate_art_needs_registration"
+  },
+  {
+    "candidate": "anatomical_atlas_candidate_084.png",
+    "semantic_id": "boot_side",
+    "size_px": [
+      122,
+      175
+    ],
+    "sha256": "104d739d4d978ec897a5fd0315956bffdbf1f944b67485059c485a9bc12b06dd",
+    "status": "alternate_art_needs_registration"
+  },
+  {
+    "candidate": "anatomical_atlas_candidate_085.png",
+    "semantic_id": "boot_toe",
+    "size_px": [
+      60,
+      59
+    ],
+    "sha256": "4a504888d3b2e554ccd00a98f6afc1c3990c77342d9ba169899dfe60081c0312",
+    "status": "alternate_art_needs_registration"
+  }
+]
