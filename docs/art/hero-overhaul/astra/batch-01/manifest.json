@@ -1,0 +1,150 @@
+{
+  "hero": "astra",
+  "batch": 1,
+  "status": "partial",
+  "production_ready": false,
+  "notes": "Three original individual images and seven crops from approved boards. No new generative images. No assets are claimed rig-ready. No gameplay metadata changed.",
+  "assets": [
+    {
+      "file": "astra_character_reference_sheet.png",
+      "target": "astra_character_reference_sheet.png",
+      "status": "original_unvalidated",
+      "source": "ficha_de_referência_da_astra_em_ouro_e_roxo.png",
+      "width": 1448,
+      "height": 1086,
+      "mode": "RGB",
+      "alpha_range": null,
+      "sha256": "458084b28ada57febf7a79748cae915b7a622939a14ff96b93bc8d4820e5148b",
+      "notes": "Original individual; no upscale."
+    },
+    {
+      "file": "astra_presentation_model.png",
+      "target": "astra_presentation_model.png",
+      "status": "original_unvalidated",
+      "source": "astra_cavaleira_solar_de_armadura_dourada.png",
+      "width": 1086,
+      "height": 1448,
+      "mode": "RGBA",
+      "alpha_range": [
+        0,
+        255
+      ],
+      "sha256": "0987059797927a982dbb614d4a48d79f7426c295155cdc6758e82f16f7c7f039",
+      "notes": "Original RGBA; alpha exists, edges and framing require inspection; sword attached."
+    },
+    {
+      "file": "astra_combat_base_reference.png",
+      "target": "astra_combat_base.png",
+      "status": "reference_crop",
+      "source": "a_detailed_high_resolution_polished_anime_game_a.png",
+      "width": 312,
+      "height": 302,
+      "mode": "RGBA",
+      "alpha_range": [
+        214,
+        253
+      ],
+      "sha256": "041a4b607f03b521295510e659aaa0d915d7631198338b65631edc9aecf93735",
+      "notes": "Concept pose only; background and sword attached."
+    },
+    {
+      "file": "astra_solar_longsword_reference.png",
+      "target": "astra_solar_longsword.png",
+      "status": "reference_crop",
+      "source": "astra_e_a_espada_celestial_longa.png",
+      "width": 167,
+      "height": 670,
+      "mode": "RGB",
+      "alpha_range": null,
+      "sha256": "3e8cf9532b5bd8e34bf3609ade7958eada637f762dc308a6f1e893a77e79a118",
+      "notes": "Sword design crop, opaque background."
+    },
+    {
+      "file": "astra_splash_art.png",
+      "target": "astra_splash_art_4k.png",
+      "status": "original_unvalidated",
+      "source": "astra_paladina_solar_celestial.png",
+      "width": 1672,
+      "height": 941,
+      "mode": "RGB",
+      "alpha_range": null,
+      "sha256": "9ff79ba12aa876b896fdb3061e9eec1724c396c4f79f9ab81830b40059a931d4",
+      "notes": "Original independent illustration; near 16:9; native resolution, not 4K."
+    },
+    {
+      "file": "astra_expressions_sheet_reference.png",
+      "target": "astra_expressions_sheet.png",
+      "status": "reference_crop",
+      "source": "a_highly_detailed_polished_game_production_asset.png",
+      "width": 329,
+      "height": 279,
+      "mode": "RGBA",
+      "alpha_range": [
+        238,
+        251
+      ],
+      "sha256": "33391c2c73eea3fcbd1fd94a642d58f315a74413d7e63b69e7c473d549a3fbe6",
+      "notes": "Concept expression grid, not editable facial layers."
+    },
+    {
+      "file": "astra_rig_parts_hair_cloak_reference.png",
+      "target": "astra_rig_parts_hair_cloak.png",
+      "status": "reference_crop",
+      "source": "a_highly_detailed_polished_game_production_asset.png",
+      "width": 259,
+      "height": 281,
+      "mode": "RGBA",
+      "alpha_range": [
+        236,
+        250
+      ],
+      "sha256": "a0cd7b3aa2ca8f5d3ee8ce7a9e7ac33b9d9a98115ac10b27e504118f053d81c7",
+      "notes": "Hair and cape studies; not registered or reconstructable layer set."
+    },
+    {
+      "file": "astra_rig_parts_body_armor_reference.png",
+      "target": "astra_rig_parts_body_armor.png",
+      "status": "reference_crop",
+      "source": "a_highly_detailed_polished_game_production_asset.png",
+      "width": 335,
+      "height": 281,
+      "mode": "RGBA",
+      "alpha_range": [
+        235,
+        250
+      ],
+      "sha256": "5bfe8aec29af7e0fca2590c764e3a434f591bb88a0df667eba60a367fd9453c8",
+      "notes": "Body and armor studies; not registered or reconstructable layer set."
+    },
+    {
+      "file": "astra_keyposes_combat_reference.png",
+      "target": "astra_keyposes_combat.png",
+      "status": "reference_crop",
+      "source": "a_highly_detailed_polished_game_production_asset.png",
+      "width": 464,
+      "height": 312,
+      "mode": "RGBA",
+      "alpha_range": [
+        225,
+        251
+      ],
+      "sha256": "f9e74108830f38d9f17edd437f2f0f64308331ff803818289a5ef1c53ac70e5b",
+      "notes": "Concept key poses, not a validated animation sequence."
+    },
+    {
+      "file": "astra_vfx_solar_pack_reference.png",
+      "target": "astra_vfx_solar_pack.png",
+      "status": "reference_crop",
+      "source": "a_highly_detailed_polished_game_production_asset.png",
+      "width": 417,
+      "height": 282,
+      "mode": "RGBA",
+      "alpha_range": [
+        236,
+        250
+      ],
+      "sha256": "c1146fd713e97bce6c6d94d0e889261a37b3a7df0ea90410642c27cf69238740",
+      "notes": "Concept effects board; no verified independent alpha textures."
+    }
+  ]
+}
