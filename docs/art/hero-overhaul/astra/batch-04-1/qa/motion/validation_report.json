@@ -1,0 +1,131 @@
+{
+  "status": "numeric_pass_visual_gate_open",
+  "visible_pixels": 758947,
+  "exact_rest_rgba": true,
+  "body_layers": 25,
+  "bones": 29,
+  "verified_atlas_candidates": 85,
+  "residual_pixels": 0,
+  "reassigned_pixels": 12239,
+  "provisional_underlap_pixels": 76592,
+  "material_counts": {
+    "mixed_requires_artist_split": 9,
+    "rigid_candidate": 11,
+    "soft_mesh_candidate": 5
+  },
+  "cases": [
+    {
+      "case": "rest_weapon",
+      "angles_deg": {},
+      "max_fk_error_px": 0.0,
+      "weapon_grip_alignment_error_px": 0.0,
+      "frame_clipped": false,
+      "visual_status": "requires_human_review",
+      "render": "rest_weapon.jpg"
+    },
+    {
+      "case": "near_elbow_flex",
+      "angles_deg": {
+        "forearm_near": -18
+      },
+      "max_fk_error_px": 5.684341886080802e-14,
+      "weapon_grip_alignment_error_px": 0.0,
+      "frame_clipped": false,
+      "visual_status": "requires_human_review",
+      "render": "near_elbow_flex.jpg"
+    },
+    {
+      "case": "near_elbow_extend",
+      "angles_deg": {
+        "forearm_near": 18
+      },
+      "max_fk_error_px": 6.394884621840902e-14,
+      "weapon_grip_alignment_error_px": 0.0,
+      "frame_clipped": false,
+      "visual_status": "requires_human_review",
+      "render": "near_elbow_extend.jpg"
+    },
+    {
+      "case": "far_elbow_flex",
+      "angles_deg": {
+        "forearm_far": -18
+      },
+      "max_fk_error_px": 1.1368683772161603e-13,
+      "weapon_grip_alignment_error_px": 0.0,
+      "frame_clipped": false,
+      "visual_status": "requires_human_review",
+      "render": "far_elbow_flex.jpg"
+    },
+    {
+      "case": "shoulder_guard",
+      "angles_deg": {
+        "upper_arm_near": -12,
+        "forearm_near": -12,
+        "upper_arm_far": 12
+      },
+      "max_fk_error_px": 1.6077746776921858e-13,
+      "weapon_grip_alignment_error_px": 0.0,
+      "frame_clipped": false,
+      "visual_status": "requires_human_review",
+      "render": "shoulder_guard.jpg"
+    },
+    {
+      "case": "near_knee",
+      "angles_deg": {
+        "shin_near": 12,
+        "foot_near": -7
+      },
+      "max_fk_error_px": 1.1368683772161603e-13,
+      "weapon_grip_alignment_error_px": 0.0,
+      "frame_clipped": false,
+      "visual_status": "requires_human_review",
+      "render": "near_knee.jpg"
+    },
+    {
+      "case": "far_knee",
+      "angles_deg": {
+        "shin_far": -12,
+        "foot_far": 8
+      },
+      "max_fk_error_px": 3.2155493553843715e-13,
+      "weapon_grip_alignment_error_px": 0.0,
+      "frame_clipped": false,
+      "visual_status": "requires_human_review",
+      "render": "far_knee.jpg"
+    },
+    {
+      "case": "head_cloth",
+      "angles_deg": {
+        "head": 5,
+        "cloth_near_root": -5,
+        "cloth_far_root": 5
+      },
+      "max_fk_error_px": 1.1368683772161603e-13,
+      "weapon_grip_alignment_error_px": 0.0,
+      "frame_clipped": false,
+      "visual_status": "requires_human_review",
+      "render": "head_cloth.jpg"
+    },
+    {
+      "case": "combined_guard",
+      "angles_deg": {
+        "upper_arm_near": -10,
+        "forearm_near": -15,
+        "hand_near": 8,
+        "upper_arm_far": 8,
+        "forearm_far": -8,
+        "thigh_near": 5,
+        "shin_near": -8,
+        "head": -4
+      },
+      "max_fk_error_px": 1.7053025658242404e-13,
+      "weapon_grip_alignment_error_px": 1.1368683772161603e-13,
+      "frame_clipped": false,
+      "visual_status": "requires_human_review",
+      "render": "combined_guard.jpg"
+    }
+  ],
+  "godot_tested": false,
+  "mesh_tested": false,
+  "hidden_anatomy_certified": false
+}
