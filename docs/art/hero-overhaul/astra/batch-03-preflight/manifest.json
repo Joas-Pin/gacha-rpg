@@ -1,0 +1,4179 @@
+{
+  "status": "art_approved_technical_preflight_only",
+  "source_assets": {
+    "combat_base": {
+      "source": "batch-02/source/astra_combat_base.webp",
+      "source_sha256": "9f2aebbcdce6ead379a5d4a91e05f6f9d9b78e09231475d51fb4e0c4453a05e7",
+      "normalized": "batch-03-preflight/normalized/astra_combat_base.png",
+      "normalized_sha256": "c6675aeaee38c31e80df61e5643740350c5c7724f2bc805043914e44f3beb1cb",
+      "dimensions": [
+        1024,
+        1536
+      ],
+      "alpha_before": {
+        "zero": 733409,
+        "opaque": 0,
+        "partial": 839455,
+        "size_pixels": 1572864
+      },
+      "alpha_after": {
+        "zero": 813917,
+        "opaque": 668569,
+        "partial": 90378,
+        "size_pixels": 1572864
+      }
+    },
+    "solar_longsword": {
+      "source": "batch-02/source/astra_solar_longsword.webp",
+      "source_sha256": "c103e74c5ec9d26a69b45f192d626f7938ad9812bdc767244427725ff59af058",
+      "normalized": "batch-03-preflight/normalized/astra_solar_longsword.png",
+      "normalized_sha256": "32db58d7ac5ee5830f4be0fbee9450f10c76498e8f8e9c8a740cb6497716e754",
+      "dimensions": [
+        682,
+        2048
+      ],
+      "alpha_before": {
+        "zero": 1151482,
+        "opaque": 3,
+        "partial": 245251,
+        "size_pixels": 1396736
+      },
+      "alpha_after": {
+        "zero": 1177343,
+        "opaque": 192584,
+        "partial": 26809,
+        "size_pixels": 1396736
+      }
+    },
+    "facial_atlas": {
+      "source": "batch-02/source/astra_facial_atlas.webp",
+      "source_sha256": "c41e11b61245939672ae8bad0a54bae7fb0782a5c724d6f8131ac176211c8634",
+      "normalized": "batch-03-preflight/normalized/astra_facial_atlas.png",
+      "normalized_sha256": "c83cec20790115e0a450f73c5023e66d4585818333a77d3431f373632764719d",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "alpha_before": {
+        "zero": 196537,
+        "opaque": 0,
+        "partial": 1376327,
+        "size_pixels": 1572864
+      },
+      "alpha_after": {
+        "zero": 681339,
+        "opaque": 621061,
+        "partial": 270464,
+        "size_pixels": 1572864
+      }
+    },
+    "anatomical_atlas": {
+      "source": "batch-02/source/astra_anatomical_atlas.webp",
+      "source_sha256": "2a2c8c47d9c8f1de06216d6dce9ef919571541d0263a90976db05b60a08e4a6e",
+      "normalized": "batch-03-preflight/normalized/astra_anatomical_atlas.png",
+      "normalized_sha256": "e64276d53f195ede819a8ce357483c74c288e3bc3bd59ce74c26302260085bd3",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "alpha_before": {
+        "zero": 267890,
+        "opaque": 0,
+        "partial": 1304974,
+        "size_pixels": 1572864
+      },
+      "alpha_after": {
+        "zero": 626535,
+        "opaque": 663625,
+        "partial": 282704,
+        "size_pixels": 1572864
+      }
+    },
+    "combat_keyframes": {
+      "source": "batch-02/source/astra_combat_keyframes.png",
+      "source_sha256": "c237cf91cd0202cebd8affb8666c95f6c7a6953e9a116f59e11534cf4107a33f",
+      "normalized": "batch-03-preflight/normalized/astra_combat_keyframes.png",
+      "normalized_sha256": "aaa8d45a970330ceea0535cdab3337b8427385cb26e30c48aa14c9b18e547d85",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "alpha_before": {
+        "zero": 544599,
+        "opaque": 0,
+        "partial": 1028265,
+        "size_pixels": 1572864
+      },
+      "alpha_after": {
+        "zero": 888643,
+        "opaque": 449603,
+        "partial": 234618,
+        "size_pixels": 1572864
+      }
+    },
+    "solar_vfx_atlas": {
+      "source": "batch-02/source/astra_solar_vfx_atlas.png",
+      "source_sha256": "4c1c0cdf7d63eee098d66d99ae18681807ec72d1b250e51ea4827730caa29f8e",
+      "normalized": "batch-03-preflight/normalized/astra_solar_vfx_atlas.png",
+      "normalized_sha256": "098581a849c75261ef0005cce66b3671a90cb87edcf48aadac91f4d720dab66e",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "alpha_before": {
+        "zero": 270272,
+        "opaque": 0,
+        "partial": 1302592,
+        "size_pixels": 1572864
+      },
+      "alpha_after": {
+        "zero": 770332,
+        "opaque": 0,
+        "partial": 802532,
+        "size_pixels": 1572864
+      }
+    }
+  },
+  "extractions": [
+    {
+      "name": "anatomical_atlas_candidate_001",
+      "category": "anatomical_atlas",
+      "path": "batch-03-preflight/candidates/anatomical_atlas/anatomical_atlas_candidate_001.png",
+      "source_box_xyxy": [
+        332,
+        4,
+        399,
+        151
+      ],
+      "dimensions": [
+        67,
+        147
+      ],
+      "status": "review_required",
+      "sha256": "0009166c8936ce368d5baf47cc83cfe457ffed8a9b36d164a265534247bf58fd",
+      "core_pixels": 2186,
+      "touches_source_border": false
+    },
+    {
+      "name": "anatomical_atlas_candidate_002",
+      "category": "anatomical_atlas",
+      "path": "batch-03-preflight/candidates/anatomical_atlas/anatomical_atlas_candidate_002.png",
+      "source_box_xyxy": [
+        736,
+        2,
+        912,
+        136
+      ],
+      "dimensions": [
+        176,
+        134
+      ],
+      "status": "review_required",
+      "sha256": "d09bfa7fc4c6e6ca0d0cfa5cc41bec47a0325136e182541ea071e478057b203c",
+      "core_pixels": 3733,
+      "touches_source_border": false
+    },
+    {
+      "name": "anatomical_atlas_candidate_003",
+      "category": "anatomical_atlas",
+      "path": "batch-03-preflight/candidates/anatomical_atlas/anatomical_atlas_candidate_003.png",
+      "source_box_xyxy": [
+        1078,
+        7,
+        1200,
+        143
+      ],
+      "dimensions": [
+        122,
+        136
+      ],
+      "status": "review_required",
+      "sha256": "e5ff25a9c5b6c8d235b9f63e1c1e5349bb885cf430040ef69d7dea535bb25d8d",
+      "core_pixels": 9975,
+      "touches_source_border": false
+    },
+    {
+      "name": "anatomical_atlas_candidate_004",
+      "category": "anatomical_atlas",
+      "path": "batch-03-preflight/candidates/anatomical_atlas/anatomical_atlas_candidate_004.png",
+      "source_box_xyxy": [
+        1203,
+        45,
+        1264,
+        81
+      ],
+      "dimensions": [
+        61,
+        36
+      ],
+      "status": "review_required",
+      "sha256": "221d7f7b5da38ef6ec34e51ff41c9aafe3b10831d3c4d70fa2b4c21b384f0463",
+      "core_pixels": 688,
+      "touches_source_border": false
+    },
+    {
+      "name": "anatomical_atlas_candidate_005",
+      "category": "anatomical_atlas",
+      "path": "batch-03-preflight/candidates/anatomical_atlas/anatomical_atlas_candidate_005.png",
+      "source_box_xyxy": [
+        1275,
+        48,
+        1327,
+        75
+      ],
+      "dimensions": [
+        52,
+        27
+      ],
+      "status": "review_required",
+      "sha256": "078a6314c186b11856e0ac0f5d6aa70e4480d5eaf24c9f9a962557bb9b35e092",
+      "core_pixels": 409,
+      "touches_source_border": false
+    },
+    {
+      "name": "anatomical_atlas_candidate_006",
+      "category": "anatomical_atlas",
+      "path": "batch-03-preflight/candidates/anatomical_atlas/anatomical_atlas_candidate_006.png",
+      "source_box_xyxy": [
+        1334,
+        46,
+        1383,
+        73
+      ],
+      "dimensions": [
+        49,
+        27
+      ],
+      "status": "review_required",
+      "sha256": "83d9f8743bdfd7ca0b2f9556e122776c9b8bae44f547deb9f796476762fe9e69",
+      "core_pixels": 416,
+      "touches_source_border": false
+    },
+    {
+      "name": "anatomical_atlas_candidate_007",
+      "category": "anatomical_atlas",
+      "path": "batch-03-preflight/candidates/anatomical_atlas/anatomical_atlas_candidate_007.png",
+      "source_box_xyxy": [
+        1390,
+        45,
+        1443,
+        73
+      ],
+      "dimensions": [
+        53,
+        28
+      ],
+      "status": "review_required",
+      "sha256": "3a203118c5cd1b5ba42b1ec123cdd3866f2e5c9e31b664e43c5479374c1ffebb",
+      "core_pixels": 458,
+      "touches_source_border": false
+    },
+    {
+      "name": "anatomical_atlas_candidate_008",
+      "category": "anatomical_atlas",
+      "path": "batch-03-preflight/candidates/anatomical_atlas/anatomical_atlas_candidate_008.png",
+      "source_box_xyxy": [
+        1446,
+        42,
+        1509,
+        77
+      ],
+      "dimensions": [
+        63,
+        35
+      ],
+      "status": "review_required",
+      "sha256": "faff8fe53e7a2ef6dbbb19c650cf529f378c29e9e4436338fa52692da206a436",
+      "core_pixels": 744,
+      "touches_source_border": false
+    },
+    {
+      "name": "anatomical_atlas_candidate_009",
+      "category": "anatomical_atlas",
+      "path": "batch-03-preflight/candidates/anatomical_atlas/anatomical_atlas_candidate_009.png",
+      "source_box_xyxy": [
+        277,
+        5,
+        357,
+        198
+      ],
+      "dimensions": [
+        80,
+        193
+      ],
+      "status": "review_required",
+      "sha256": "2eae7d4385e8560641d6f39f7f9b0644ce3aa64dade13175a31b82c3cc7cece1",
+      "core_pixels": 7362,
+      "touches_source_border": false
+    },
+    {
+      "name": "anatomical_atlas_candidate_010",
+      "category": "anatomical_atlas",
+      "path": "batch-03-preflight/candidates/anatomical_atlas/anatomical_atlas_candidate_010.png",
+      "source_box_xyxy": [
+        381,
+        8,
+        553,
+        172
+      ],
+      "dimensions": [
+        172,
+        164
+      ],
+      "status": "review_required",
+      "sha256": "1885bd73151e405b55d7c9c1c94abe9bc4ab6485539a0af3b9ee36eb0f127520",
+      "core_pixels": 12625,
+      "touches_source_border": false
+    },
+    {
+      "name": "anatomical_atlas_candidate_011",
+      "category": "anatomical_atlas",
+      "path": "batch-03-preflight/candidates/anatomical_atlas/anatomical_atlas_candidate_011.png",
+      "source_box_xyxy": [
+        536,
+        8,
+        643,
+        231
+      ],
+      "dimensions": [
+        107,
+        223
+      ],
+      "status": "review_required",
+      "sha256": "304dcbd1cfed59ac87ef8f49d195e198ee4c4140bd85e2fb4255d08b46bd944e",
+      "core_pixels": 7862,
+      "touches_source_border": false
+    },
+    {
+      "name": "anatomical_atlas_candidate_012",
+      "category": "anatomical_atlas",
+      "path": "batch-03-preflight/candidates/anatomical_atlas/anatomical_atlas_candidate_012.png",
+      "source_box_xyxy": [
+        633,
+        8,
+        750,
+        211
+      ],
+      "dimensions": [
+        117,
+        203
+      ],
+      "status": "review_required",
+      "sha256": "b52dc7d969c4b115492cf3ab045fdb75d80c14eac092c5308d982540821495dc",
+      "core_pixels": 8566,
+      "touches_source_border": false
+    },
+    {
+      "name": "anatomical_atlas_candidate_013",
+      "category": "anatomical_atlas",
+      "path": "batch-03-preflight/candidates/anatomical_atlas/anatomical_atlas_candidate_013.png",
+      "source_box_xyxy": [
+        888,
+        13,
+        1080,
+        233
+      ],
+      "dimensions": [
+        192,
+        220
+      ],
+      "status": "review_required",
+      "sha256": "1bf260a27e1acbc113736d78d91d4d49d3955c044fef358b18f648b3876ac98a",
+      "core_pixels": 17574,
+      "touches_source_border": false
+    },
+    {
+      "name": "anatomical_atlas_candidate_014",
+      "category": "anatomical_atlas",
+      "path": "batch-03-preflight/candidates/anatomical_atlas/anatomical_atlas_candidate_014.png",
+      "source_box_xyxy": [
+        1205,
+        92,
+        1257,
+        114
+      ],
+      "dimensions": [
+        52,
+        22
+      ],
+      "status": "review_required",
+      "sha256": "6ec737bf5eba4f9d5334f4f81adc85ca3c82def2033c97435e6e12cce0689d8f",
+      "core_pixels": 276,
+      "touches_source_border": false
+    },
+    {
+      "name": "anatomical_atlas_candidate_015",
+      "category": "anatomical_atlas",
+      "path": "batch-03-preflight/candidates/anatomical_atlas/anatomical_atlas_candidate_015.png",
+      "source_box_xyxy": [
+        1208,
+        133,
+        1256,
+        160
+      ],
+      "dimensions": [
+        48,
+        27
+      ],
+      "status": "review_required",
+      "sha256": "c0479fdf403cbef6d736877cfc0560ad5de4ab4943dc8eef116af97b69dbbb9e",
+      "core_pixels": 378,
+      "touches_source_border": false
+    },
+    {
+      "name": "anatomical_atlas_candidate_016",
+      "category": "anatomical_atlas",
+      "path": "batch-03-preflight/candidates/anatomical_atlas/anatomical_atlas_candidate_016.png",
+      "source_box_xyxy": [
+        1271,
+        133,
+        1316,
+        158
+      ],
+      "dimensions": [
+        45,
+        25
+      ],
+      "status": "review_required",
+      "sha256": "05d763119c801d40662eba382587851f90c66fb7b64f91b239eb4c0d25869303",
+      "core_pixels": 338,
+      "touches_source_border": false
+    },
+    {
+      "name": "anatomical_atlas_candidate_017",
+      "category": "anatomical_atlas",
+      "path": "batch-03-preflight/candidates/anatomical_atlas/anatomical_atlas_candidate_017.png",
+      "source_box_xyxy": [
+        1275,
+        90,
+        1321,
+        113
+      ],
+      "dimensions": [
+        46,
+        23
+      ],
+      "status": "review_required",
+      "sha256": "c1f49aa39e25279abea73b7b14a86d3f96dcbb9d72a711038b708793c6ad8404",
+      "core_pixels": 248,
+      "touches_source_border": false
+    },
+    {
+      "name": "anatomical_atlas_candidate_018",
+      "category": "anatomical_atlas",
+      "path": "batch-03-preflight/candidates/anatomical_atlas/anatomical_atlas_candidate_018.png",
+      "source_box_xyxy": [
+        1330,
+        131,
+        1376,
+        157
+      ],
+      "dimensions": [
+        46,
+        26
+      ],
+      "status": "review_required",
+      "sha256": "05a0f0fc2334964bcaf1a60a28d49612c057284198b97bee096209ef3eec5ff4",
+      "core_pixels": 332,
+      "touches_source_border": false
+    },
+    {
+      "name": "anatomical_atlas_candidate_019",
+      "category": "anatomical_atlas",
+      "path": "batch-03-preflight/candidates/anatomical_atlas/anatomical_atlas_candidate_019.png",
+      "source_box_xyxy": [
+        1333,
+        89,
+        1379,
+        112
+      ],
+      "dimensions": [
+        46,
+        23
+      ],
+      "status": "review_required",
+      "sha256": "92188ae18e007084846072f307e107d0a78dece93bda91c13be02b624707939a",
+      "core_pixels": 249,
+      "touches_source_border": false
+    },
+    {
+      "name": "anatomical_atlas_candidate_020",
+      "category": "anatomical_atlas",
+      "path": "batch-03-preflight/candidates/anatomical_atlas/anatomical_atlas_candidate_020.png",
+      "source_box_xyxy": [
+        1388,
+        131,
+        1434,
+        156
+      ],
+      "dimensions": [
+        46,
+        25
+      ],
+      "status": "review_required",
+      "sha256": "1b157f0b5359ad7f4cde2c9c3d91ca5aa67e339e9b6f65d42274ca5a91aff618",
+      "core_pixels": 344,
+      "touches_source_border": false
+    },
+    {
+      "name": "anatomical_atlas_candidate_021",
+      "category": "anatomical_atlas",
+      "path": "batch-03-preflight/candidates/anatomical_atlas/anatomical_atlas_candidate_021.png",
+      "source_box_xyxy": [
+        1390,
+        89,
+        1436,
+        111
+      ],
+      "dimensions": [
+        46,
+        22
+      ],
+      "status": "review_required",
+      "sha256": "63c328ca897dce3fd59602be0ef2523dd9d6d03d5241072adc98315d537f8992",
+      "core_pixels": 251,
+      "touches_source_border": false
+    },
+    {
+      "name": "anatomical_atlas_candidate_022",
+      "category": "anatomical_atlas",
+      "path": "batch-03-preflight/candidates/anatomical_atlas/anatomical_atlas_candidate_022.png",
+      "source_box_xyxy": [
+        1447,
+        129,
+        1492,
+        156
+      ],
+      "dimensions": [
+        45,
+        27
+      ],
+      "status": "review_required",
+      "sha256": "cbec238be1127fb4c05243b7eddfde3be77738a0083f0d0e76f0a8a0ba69d790",
+      "core_pixels": 359,
+      "touches_source_border": false
+    },
+    {
+      "name": "anatomical_atlas_candidate_023",
+      "category": "anatomical_atlas",
+      "path": "batch-03-preflight/candidates/anatomical_atlas/anatomical_atlas_candidate_023.png",
+      "source_box_xyxy": [
+        1449,
+        89,
+        1499,
+        112
+      ],
+      "dimensions": [
+        50,
+        23
+      ],
+      "status": "review_required",
+      "sha256": "0d6268abab8cf1a2bfbc82255639ceb7746eb3a62f4f56509864d13d9c098b31",
+      "core_pixels": 285,
+      "touches_source_border": false
+    },
+    {
+      "name": "anatomical_atlas_candidate_024",
+      "category": "anatomical_atlas",
+      "path": "batch-03-preflight/candidates/anatomical_atlas/anatomical_atlas_candidate_024.png",
+      "source_box_xyxy": [
+        413,
+        168,
+        533,
+        256
+      ],
+      "dimensions": [
+        120,
+        88
+      ],
+      "status": "review_required",
+      "sha256": "174abd3bf85670c0986ada8acd9ca438818d3103188a47e7f19856db78ec69ba",
+      "core_pixels": 3410,
+      "touches_source_border": false
+    },
+    {
+      "name": "anatomical_atlas_candidate_025",
+      "category": "anatomical_atlas",
+      "path": "batch-03-preflight/candidates/anatomical_atlas/anatomical_atlas_candidate_025.png",
+      "source_box_xyxy": [
+        725,
+        132,
+        921,
+        265
+      ],
+      "dimensions": [
+        196,
+        133
+      ],
+      "status": "review_required",
+      "sha256": "633252f794392ece96e712b8a72456d2261f28444f639cb7ae07278ef72dd60b",
+      "core_pixels": 10339,
+      "touches_source_border": false
+    },
+    {
+      "name": "anatomical_atlas_candidate_026",
+      "category": "anatomical_atlas",
+      "path": "batch-03-preflight/candidates/anatomical_atlas/anatomical_atlas_candidate_026.png",
+      "source_box_xyxy": [
+        1109,
+        144,
+        1173,
+        207
+      ],
+      "dimensions": [
+        64,
+        63
+      ],
+      "status": "review_required",
+      "sha256": "a26d0a72a52bed8e186421047f20d27834a5564467de8ed2ee9bfe03191dac5c",
+      "core_pixels": 1941,
+      "touches_source_border": false
+    },
+    {
+      "name": "anatomical_atlas_candidate_027",
+      "category": "anatomical_atlas",
+      "path": "batch-03-preflight/candidates/anatomical_atlas/anatomical_atlas_candidate_027.png",
+      "source_box_xyxy": [
+        1324,
+        183,
+        1365,
+        204
+      ],
+      "dimensions": [
+        41,
+        21
+      ],
+      "status": "review_required",
+      "sha256": "67e36ea3e0463f346126b0c300aadd0e2fa0620235e30f1b5935a59b0c71aec3",
+      "core_pixels": 210,
+      "touches_source_border": false
+    },
+    {
+      "name": "anatomical_atlas_candidate_028",
+      "category": "anatomical_atlas",
+      "path": "batch-03-preflight/candidates/anatomical_atlas/anatomical_atlas_candidate_028.png",
+      "source_box_xyxy": [
+        1378,
+        177,
+        1422,
+        207
+      ],
+      "dimensions": [
+        44,
+        30
+      ],
+      "status": "review_required",
+      "sha256": "b86efff64524a3f4217e036a4a22de9f5aee1ad828790fadc18f3d823f09ec57",
+      "core_pixels": 432,
+      "touches_source_border": false
+    },
+    {
+      "name": "anatomical_atlas_candidate_029",
+      "category": "anatomical_atlas",
+      "path": "batch-03-preflight/candidates/anatomical_atlas/anatomical_atlas_candidate_029.png",
+      "source_box_xyxy": [
+        1448,
+        178,
+        1489,
+        204
+      ],
+      "dimensions": [
+        41,
+        26
+      ],
+      "status": "review_required",
+      "sha256": "917aba976029787ee0758ba5d62f41967dda10b0cb2f778b7e6493c2a0489a8f",
+      "core_pixels": 216,
+      "touches_source_border": false
+    },
+    {
+      "name": "anatomical_atlas_candidate_030",
+      "category": "anatomical_atlas",
+      "path": "batch-03-preflight/candidates/anatomical_atlas/anatomical_atlas_candidate_030.png",
+      "source_box_xyxy": [
+        2,
+        6,
+        440,
+        580
+      ],
+      "dimensions": [
+        438,
+        574
+      ],
+      "status": "review_required",
+      "sha256": "e1ac6ad89ede9819cdfa7aa4705aa4f21a21e19318880abdfe9a870a170eb0f0",
+      "core_pixels": 128283,
+      "touches_source_border": false
+    },
+    {
+      "name": "anatomical_atlas_candidate_031",
+      "category": "anatomical_atlas",
+      "path": "batch-03-preflight/candidates/anatomical_atlas/anatomical_atlas_candidate_031.png",
+      "source_box_xyxy": [
+        592,
+        192,
+        722,
+        380
+      ],
+      "dimensions": [
+        130,
+        188
+      ],
+      "status": "review_required",
+      "sha256": "4503331d0378a450b83a682d2a2dcdd93dfce535115a07601c1e259f7e8607d6",
+      "core_pixels": 11980,
+      "touches_source_border": false
+    },
+    {
+      "name": "anatomical_atlas_candidate_032",
+      "category": "anatomical_atlas",
+      "path": "batch-03-preflight/candidates/anatomical_atlas/anatomical_atlas_candidate_032.png",
+      "source_box_xyxy": [
+        807,
+        217,
+        922,
+        288
+      ],
+      "dimensions": [
+        115,
+        71
+      ],
+      "status": "review_required",
+      "sha256": "0e7cc4923ca753c86dd8db1d12e3a41f164ab199c2c518c7eee978178a23e643",
+      "core_pixels": 4123,
+      "touches_source_border": false
+    },
+    {
+      "name": "anatomical_atlas_candidate_033",
+      "category": "anatomical_atlas",
+      "path": "batch-03-preflight/candidates/anatomical_atlas/anatomical_atlas_candidate_033.png",
+      "source_box_xyxy": [
+        995,
+        196,
+        1158,
+        422
+      ],
+      "dimensions": [
+        163,
+        226
+      ],
+      "status": "review_required",
+      "sha256": "fef56d671e890c85c989e3af1562141a450c59f16117273cb967eef06f1ae03a",
+      "core_pixels": 21174,
+      "touches_source_border": false
+    },
+    {
+      "name": "anatomical_atlas_candidate_034",
+      "category": "anatomical_atlas",
+      "path": "batch-03-preflight/candidates/anatomical_atlas/anatomical_atlas_candidate_034.png",
+      "source_box_xyxy": [
+        1162,
+        217,
+        1244,
+        324
+      ],
+      "dimensions": [
+        82,
+        107
+      ],
+      "status": "review_required",
+      "sha256": "e61d2b9cad8f3d653ed2252559f4c8344bdf5c5635e17b565f4be7bb1a76870a",
+      "core_pixels": 5254,
+      "touches_source_border": false
+    },
+    {
+      "name": "anatomical_atlas_candidate_035",
+      "category": "anatomical_atlas",
+      "path": "batch-03-preflight/candidates/anatomical_atlas/anatomical_atlas_candidate_035.png",
+      "source_box_xyxy": [
+        1372,
+        220,
+        1416,
+        262
+      ],
+      "dimensions": [
+        44,
+        42
+      ],
+      "status": "review_required",
+      "sha256": "566a443a494309f34c09635f7f4cff75eec8fde33570157ce52adbc2da2a04f2",
+      "core_pixels": 561,
+      "touches_source_border": false
+    },
+    {
+      "name": "anatomical_atlas_candidate_036",
+      "category": "anatomical_atlas",
+      "path": "batch-03-preflight/candidates/anatomical_atlas/anatomical_atlas_candidate_036.png",
+      "source_box_xyxy": [
+        1423,
+        213,
+        1467,
+        259
+      ],
+      "dimensions": [
+        44,
+        46
+      ],
+      "status": "review_required",
+      "sha256": "a43fab2b280a3c2a0650f08439d64b372d34190720fc8798fb4a6f2d35402d5a",
+      "core_pixels": 626,
+      "touches_source_border": false
+    },
+    {
+      "name": "anatomical_atlas_candidate_037",
+      "category": "anatomical_atlas",
+      "path": "batch-03-preflight/candidates/anatomical_atlas/anatomical_atlas_candidate_037.png",
+      "source_box_xyxy": [
+        1470,
+        214,
+        1512,
+        259
+      ],
+      "dimensions": [
+        42,
+        45
+      ],
+      "status": "review_required",
+      "sha256": "0798e641a5974d1c1de6a60f661a9d60f350dcb3ba9c26af3574e7e60bce94d9",
+      "core_pixels": 559,
+      "touches_source_border": false
+    },
+    {
+      "name": "anatomical_atlas_candidate_038",
+      "category": "anatomical_atlas",
+      "path": "batch-03-preflight/candidates/anatomical_atlas/anatomical_atlas_candidate_038.png",
+      "source_box_xyxy": [
+        431,
+        269,
+        548,
+        462
+      ],
+      "dimensions": [
+        117,
+        193
+      ],
+      "status": "review_required",
+      "sha256": "4c5271198e2c12338af69017fd16057aece12d86fc2294043e7a4d80f8ea1699",
+      "core_pixels": 7184,
+      "touches_source_border": false
+    },
+    {
+      "name": "anatomical_atlas_candidate_039",
+      "category": "anatomical_atlas",
+      "path": "batch-03-preflight/candidates/anatomical_atlas/anatomical_atlas_candidate_039.png",
+      "source_box_xyxy": [
+        511,
+        228,
+        593,
+        504
+      ],
+      "dimensions": [
+        82,
+        276
+      ],
+      "status": "review_required",
+      "sha256": "0d6b6954311703370cbf9589e50a6e15fcc301560bc008d6731f9d3ef7001c64",
+      "core_pixels": 8355,
+      "touches_source_border": false
+    },
+    {
+      "name": "anatomical_atlas_candidate_040",
+      "category": "anatomical_atlas",
+      "path": "batch-03-preflight/candidates/anatomical_atlas/anatomical_atlas_candidate_040.png",
+      "source_box_xyxy": [
+        695,
+        277,
+        848,
+        386
+      ],
+      "dimensions": [
+        153,
+        109
+      ],
+      "status": "review_required",
+      "sha256": "564308b73c740d80b37063d03e50c3dca8b8c01e5bb6b302115dcb9ebecf4f5e",
+      "core_pixels": 7275,
+      "touches_source_border": false
+    },
+    {
+      "name": "anatomical_atlas_candidate_041",
+      "category": "anatomical_atlas",
+      "path": "batch-03-preflight/candidates/anatomical_atlas/anatomical_atlas_candidate_041.png",
+      "source_box_xyxy": [
+        882,
+        265,
+        1009,
+        441
+      ],
+      "dimensions": [
+        127,
+        176
+      ],
+      "status": "review_required",
+      "sha256": "77502752ad0f4a0ef41f86241a9350f6a096ee583e8e2a6ba4d20a8f9ea5a555",
+      "core_pixels": 14011,
+      "touches_source_border": false
+    },
+    {
+      "name": "anatomical_atlas_candidate_042",
+      "category": "anatomical_atlas",
+      "path": "batch-03-preflight/candidates/anatomical_atlas/anatomical_atlas_candidate_042.png",
+      "source_box_xyxy": [
+        1227,
+        223,
+        1343,
+        459
+      ],
+      "dimensions": [
+        116,
+        236
+      ],
+      "status": "review_required",
+      "sha256": "a6b4f558796b10be50c940e0183fc2b593e7c0c8254b1bd1fef0a7251ad93405",
+      "core_pixels": 10702,
+      "touches_source_border": false
+    },
+    {
+      "name": "anatomical_atlas_candidate_043",
+      "category": "anatomical_atlas",
+      "path": "batch-03-preflight/candidates/anatomical_atlas/anatomical_atlas_candidate_043.png",
+      "source_box_xyxy": [
+        1330,
+        261,
+        1408,
+        374
+      ],
+      "dimensions": [
+        78,
+        113
+      ],
+      "status": "review_required",
+      "sha256": "54acaee33742aa3eaa4b063c65098e5b1cb51d26d8eb35cb39aaa6552b14294f",
+      "core_pixels": 4236,
+      "touches_source_border": false
+    },
+    {
+      "name": "anatomical_atlas_candidate_044",
+      "category": "anatomical_atlas",
+      "path": "batch-03-preflight/candidates/anatomical_atlas/anatomical_atlas_candidate_044.png",
+      "source_box_xyxy": [
+        1410,
+        261,
+        1468,
+        372
+      ],
+      "dimensions": [
+        58,
+        111
+      ],
+      "status": "review_required",
+      "sha256": "3e14b5163249e49ea89444a06fed3ad78bd245e174f33a5b497f72a670111831",
+      "core_pixels": 3435,
+      "touches_source_border": false
+    },
+    {
+      "name": "anatomical_atlas_candidate_045",
+      "category": "anatomical_atlas",
+      "path": "batch-03-preflight/candidates/anatomical_atlas/anatomical_atlas_candidate_045.png",
+      "source_box_xyxy": [
+        1469,
+        267,
+        1529,
+        367
+      ],
+      "dimensions": [
+        60,
+        100
+      ],
+      "status": "review_required",
+      "sha256": "5786a7d00e32bfb75530afcb72a91891ec278f917fb456405e7dbdda914e7f3d",
+      "core_pixels": 2713,
+      "touches_source_border": false
+    },
+    {
+      "name": "anatomical_atlas_candidate_046",
+      "category": "anatomical_atlas",
+      "path": "batch-03-preflight/candidates/anatomical_atlas/anatomical_atlas_candidate_046.png",
+      "source_box_xyxy": [
+        586,
+        363,
+        674,
+        459
+      ],
+      "dimensions": [
+        88,
+        96
+      ],
+      "status": "review_required",
+      "sha256": "d5e8a10ab22b6f380f7d5c546e9b5d898b15abc20eeee6234d94e7d74ec32d52",
+      "core_pixels": 2727,
+      "touches_source_border": false
+    },
+    {
+      "name": "anatomical_atlas_candidate_047",
+      "category": "anatomical_atlas",
+      "path": "batch-03-preflight/candidates/anatomical_atlas/anatomical_atlas_candidate_047.png",
+      "source_box_xyxy": [
+        718,
+        347,
+        896,
+        461
+      ],
+      "dimensions": [
+        178,
+        114
+      ],
+      "status": "review_required",
+      "sha256": "ad08faa5576e888e4101b63528d1edde76e5aefc39da4a4d0f2e93798abd0a93",
+      "core_pixels": 8162,
+      "touches_source_border": false
+    },
+    {
+      "name": "anatomical_atlas_candidate_048",
+      "category": "anatomical_atlas",
+      "path": "batch-03-preflight/candidates/anatomical_atlas/anatomical_atlas_candidate_048.png",
+      "source_box_xyxy": [
+        1168,
+        318,
+        1235,
+        452
+      ],
+      "dimensions": [
+        67,
+        134
+      ],
+      "status": "review_required",
+      "sha256": "fdc104b293414410b56c30b6e85c1920ed6f7f9b39f25bb970aa262dfda72b12",
+      "core_pixels": 4207,
+      "touches_source_border": false
+    },
+    {
+      "name": "anatomical_atlas_candidate_049",
+      "category": "anatomical_atlas",
+      "path": "batch-03-preflight/candidates/anatomical_atlas/anatomical_atlas_candidate_049.png",
+      "source_box_xyxy": [
+        1307,
+        360,
+        1381,
+        460
+      ],
+      "dimensions": [
+        74,
+        100
+      ],
+      "status": "review_required",
+      "sha256": "1fd4686906e31cbd1e07f357a6ed76421a948d3d8626d5bf32dd72a12b7de536",
+      "core_pixels": 3413,
+      "touches_source_border": false
+    },
+    {
+      "name": "anatomical_atlas_candidate_050",
+      "category": "anatomical_atlas",
+      "path": "batch-03-preflight/candidates/anatomical_atlas/anatomical_atlas_candidate_050.png",
+      "source_box_xyxy": [
+        1384,
+        366,
+        1447,
+        448
+      ],
+      "dimensions": [
+        63,
+        82
+      ],
+      "status": "review_required",
+      "sha256": "7f0a8d8c761980c2e917f3fd39a1bead7e43035cf171d6c2c46ae90137708533",
+      "core_pixels": 2729,
+      "touches_source_border": false
+    },
+    {
+      "name": "anatomical_atlas_candidate_051",
+      "category": "anatomical_atlas",
+      "path": "batch-03-preflight/candidates/anatomical_atlas/anatomical_atlas_candidate_051.png",
+      "source_box_xyxy": [
+        1449,
+        365,
+        1529,
+        456
+      ],
+      "dimensions": [
+        80,
+        91
+      ],
+      "status": "review_required",
+      "sha256": "869b0972bcece596be6d6a8aa35c6d9e0aa4dc311c480f6fc8dcb1f15b025437",
+      "core_pixels": 2891,
+      "touches_source_border": false
+    },
+    {
+      "name": "anatomical_atlas_candidate_052",
+      "category": "anatomical_atlas",
+      "path": "batch-03-preflight/candidates/anatomical_atlas/anatomical_atlas_candidate_052.png",
+      "source_box_xyxy": [
+        957,
+        440,
+        1030,
+        632
+      ],
+      "dimensions": [
+        73,
+        192
+      ],
+      "status": "review_required",
+      "sha256": "3c6c116856ce18dd443925a5eb6385b490d8dacdf48818f50ff042fc0df9e17c",
+      "core_pixels": 2748,
+      "touches_source_border": false
+    },
+    {
+      "name": "anatomical_atlas_candidate_053",
+      "category": "anatomical_atlas",
+      "path": "batch-03-preflight/candidates/anatomical_atlas/anatomical_atlas_candidate_053.png",
+      "source_box_xyxy": [
+        1014,
+        411,
+        1158,
+        515
+      ],
+      "dimensions": [
+        144,
+        104
+      ],
+      "status": "review_required",
+      "sha256": "43a80d03c1feee0a65760c775f4e45f966cfedd6bbf1046c8b020965c95ee684",
+      "core_pixels": 5576,
+      "touches_source_border": false
+    },
+    {
+      "name": "anatomical_atlas_candidate_054",
+      "category": "anatomical_atlas",
+      "path": "batch-03-preflight/candidates/anatomical_atlas/anatomical_atlas_candidate_054.png",
+      "source_box_xyxy": [
+        530,
+        443,
+        757,
+        754
+      ],
+      "dimensions": [
+        227,
+        311
+      ],
+      "status": "review_required",
+      "sha256": "6d05a8d042203d3bc9c57cae1bb099eb27839eca06e71b04c2d1df1645196aec",
+      "core_pixels": 39840,
+      "touches_source_border": false
+    },
+    {
+      "name": "anatomical_atlas_candidate_055",
+      "category": "anatomical_atlas",
+      "path": "batch-03-preflight/candidates/anatomical_atlas/anatomical_atlas_candidate_055.png",
+      "source_box_xyxy": [
+        853,
+        447,
+        1013,
+        771
+      ],
+      "dimensions": [
+        160,
+        324
+      ],
+      "status": "review_required",
+      "sha256": "d9658e51d6256d2e5154c0349f49f6008e621bed248bd12901515c2f49c3e765",
+      "core_pixels": 23723,
+      "touches_source_border": false
+    },
+    {
+      "name": "anatomical_atlas_candidate_056",
+      "category": "anatomical_atlas",
+      "path": "batch-03-preflight/candidates/anatomical_atlas/anatomical_atlas_candidate_056.png",
+      "source_box_xyxy": [
+        997,
+        491,
+        1161,
+        667
+      ],
+      "dimensions": [
+        164,
+        176
+      ],
+      "status": "review_required",
+      "sha256": "c22db7348245d13df2e8adde1ed1f057b74e37cb796a55c048e412010c8bf501",
+      "core_pixels": 15973,
+      "touches_source_border": false
+    },
+    {
+      "name": "anatomical_atlas_candidate_057",
+      "category": "anatomical_atlas",
+      "path": "batch-03-preflight/candidates/anatomical_atlas/anatomical_atlas_candidate_057.png",
+      "source_box_xyxy": [
+        1154,
+        457,
+        1265,
+        702
+      ],
+      "dimensions": [
+        111,
+        245
+      ],
+      "status": "review_required",
+      "sha256": "662908f1c87316d6d3fb8bd112846a954bf4e8d0fc4f6890d40eb336e0a00a3b",
+      "core_pixels": 14404,
+      "touches_source_border": false
+    },
+    {
+      "name": "anatomical_atlas_candidate_058",
+      "category": "anatomical_atlas",
+      "path": "batch-03-preflight/candidates/anatomical_atlas/anatomical_atlas_candidate_058.png",
+      "source_box_xyxy": [
+        1253,
+        453,
+        1332,
+        611
+      ],
+      "dimensions": [
+        79,
+        158
+      ],
+      "status": "review_required",
+      "sha256": "c8a9f51648bdd5296dc08bccd169310c703b7a68b4dba8e5ef5b4822565b7431",
+      "core_pixels": 7005,
+      "touches_source_border": false
+    },
+    {
+      "name": "anatomical_atlas_candidate_059",
+      "category": "anatomical_atlas",
+      "path": "batch-03-preflight/candidates/anatomical_atlas/anatomical_atlas_candidate_059.png",
+      "source_box_xyxy": [
+        1320,
+        461,
+        1402,
+        608
+      ],
+      "dimensions": [
+        82,
+        147
+      ],
+      "status": "review_required",
+      "sha256": "ed36c311a2227f61980b7a6a19fd6dc7cfe69f4d1e2a8c971a765851512fcd0b",
+      "core_pixels": 6813,
+      "touches_source_border": false
+    },
+    {
+      "name": "anatomical_atlas_candidate_060",
+      "category": "anatomical_atlas",
+      "path": "batch-03-preflight/candidates/anatomical_atlas/anatomical_atlas_candidate_060.png",
+      "source_box_xyxy": [
+        1397,
+        457,
+        1466,
+        618
+      ],
+      "dimensions": [
+        69,
+        161
+      ],
+      "status": "review_required",
+      "sha256": "d64823cbb31a180427d0afecc0f87f53638be98fdee1554a962ddd1b0585f719",
+      "core_pixels": 5332,
+      "touches_source_border": false
+    },
+    {
+      "name": "anatomical_atlas_candidate_061",
+      "category": "anatomical_atlas",
+      "path": "batch-03-preflight/candidates/anatomical_atlas/anatomical_atlas_candidate_061.png",
+      "source_box_xyxy": [
+        1458,
+        454,
+        1531,
+        616
+      ],
+      "dimensions": [
+        73,
+        162
+      ],
+      "status": "review_required",
+      "sha256": "c671b1132bfe88a7eb4f4dfdc5b9b2e9144c3984f4c4f30610dbdeea700ecb40",
+      "core_pixels": 5862,
+      "touches_source_border": false
+    },
+    {
+      "name": "anatomical_atlas_candidate_062",
+      "category": "anatomical_atlas",
+      "path": "batch-03-preflight/candidates/anatomical_atlas/anatomical_atlas_candidate_062.png",
+      "source_box_xyxy": [
+        6,
+        454,
+        552,
+        733
+      ],
+      "dimensions": [
+        546,
+        279
+      ],
+      "status": "review_required",
+      "sha256": "fc8eb2aaa488cff9f7e1992115f20889369461358b5275f3d6e6344b10aababb",
+      "core_pixels": 69745,
+      "touches_source_border": false
+    },
+    {
+      "name": "anatomical_atlas_candidate_063",
+      "category": "anatomical_atlas",
+      "path": "batch-03-preflight/candidates/anatomical_atlas/anatomical_atlas_candidate_063.png",
+      "source_box_xyxy": [
+        712,
+        442,
+        896,
+        775
+      ],
+      "dimensions": [
+        184,
+        333
+      ],
+      "status": "review_required",
+      "sha256": "63127e1570065f62865851e68a384842a443d431ead7d01cf1e92bc8a9f4cc43",
+      "core_pixels": 28929,
+      "touches_source_border": false
+    },
+    {
+      "name": "anatomical_atlas_candidate_064",
+      "category": "anatomical_atlas",
+      "path": "batch-03-preflight/candidates/anatomical_atlas/anatomical_atlas_candidate_064.png",
+      "source_box_xyxy": [
+        1002,
+        658,
+        1066,
+        758
+      ],
+      "dimensions": [
+        64,
+        100
+      ],
+      "status": "review_required",
+      "sha256": "29c44c5ff417a1e3c4bccbccdf9a99c44071d71473d151f93a3a6808855f6c7d",
+      "core_pixels": 2537,
+      "touches_source_border": false
+    },
+    {
+      "name": "anatomical_atlas_candidate_065",
+      "category": "anatomical_atlas",
+      "path": "batch-03-preflight/candidates/anatomical_atlas/anatomical_atlas_candidate_065.png",
+      "source_box_xyxy": [
+        1052,
+        650,
+        1174,
+        719
+      ],
+      "dimensions": [
+        122,
+        69
+      ],
+      "status": "review_required",
+      "sha256": "fa16af2d6a6cbcaff4f0057f180d9abe8db109c4da9058ccf55a36cb83fd5d2e",
+      "core_pixels": 3913,
+      "touches_source_border": false
+    },
+    {
+      "name": "anatomical_atlas_candidate_066",
+      "category": "anatomical_atlas",
+      "path": "batch-03-preflight/candidates/anatomical_atlas/anatomical_atlas_candidate_066.png",
+      "source_box_xyxy": [
+        1254,
+        601,
+        1326,
+        838
+      ],
+      "dimensions": [
+        72,
+        237
+      ],
+      "status": "review_required",
+      "sha256": "2ff21e6646d01b124fd68bab187052549358fd5978b81ab59ede6a07ed94dbf2",
+      "core_pixels": 10175,
+      "touches_source_border": false
+    },
+    {
+      "name": "anatomical_atlas_candidate_067",
+      "category": "anatomical_atlas",
+      "path": "batch-03-preflight/candidates/anatomical_atlas/anatomical_atlas_candidate_067.png",
+      "source_box_xyxy": [
+        1332,
+        603,
+        1402,
+        838
+      ],
+      "dimensions": [
+        70,
+        235
+      ],
+      "status": "review_required",
+      "sha256": "c405e8caf55240a16f08da52a8e29223f1aae3a3ed580f06f249717ba52919ef",
+      "core_pixels": 10249,
+      "touches_source_border": false
+    },
+    {
+      "name": "anatomical_atlas_candidate_068",
+      "category": "anatomical_atlas",
+      "path": "batch-03-preflight/candidates/anatomical_atlas/anatomical_atlas_candidate_068.png",
+      "source_box_xyxy": [
+        1406,
+        618,
+        1464,
+        835
+      ],
+      "dimensions": [
+        58,
+        217
+      ],
+      "status": "review_required",
+      "sha256": "691cbac445c49d4cd1a602fde7c26f17b229511a2973b647d57af6815178aea3",
+      "core_pixels": 6956,
+      "touches_source_border": false
+    },
+    {
+      "name": "anatomical_atlas_candidate_069",
+      "category": "anatomical_atlas",
+      "path": "batch-03-preflight/candidates/anatomical_atlas/anatomical_atlas_candidate_069.png",
+      "source_box_xyxy": [
+        1467,
+        619,
+        1525,
+        835
+      ],
+      "dimensions": [
+        58,
+        216
+      ],
+      "status": "review_required",
+      "sha256": "7e408450218495f0b1acd8573bd646d488adab08a0331647c0e9690bff765dbd",
+      "core_pixels": 6974,
+      "touches_source_border": false
+    },
+    {
+      "name": "anatomical_atlas_candidate_070",
+      "category": "anatomical_atlas",
+      "path": "batch-03-preflight/candidates/anatomical_atlas/anatomical_atlas_candidate_070.png",
+      "source_box_xyxy": [
+        665,
+        729,
+        731,
+        851
+      ],
+      "dimensions": [
+        66,
+        122
+      ],
+      "status": "review_required",
+      "sha256": "c7ca090254daec1cf39d7712b075a4867d07f81687080cb4b47c0cb432cc74ed",
+      "core_pixels": 1660,
+      "touches_source_border": false
+    },
+    {
+      "name": "anatomical_atlas_candidate_071",
+      "category": "anatomical_atlas",
+      "path": "batch-03-preflight/candidates/anatomical_atlas/anatomical_atlas_candidate_071.png",
+      "source_box_xyxy": [
+        1051,
+        720,
+        1100,
+        875
+      ],
+      "dimensions": [
+        49,
+        155
+      ],
+      "status": "review_required",
+      "sha256": "4133650a4b20dd06a8c3ebcd28d4d9a3465d95c35088bf00f6a44e7e3c4fb208",
+      "core_pixels": 3237,
+      "touches_source_border": false
+    },
+    {
+      "name": "anatomical_atlas_candidate_072",
+      "category": "anatomical_atlas",
+      "path": "batch-03-preflight/candidates/anatomical_atlas/anatomical_atlas_candidate_072.png",
+      "source_box_xyxy": [
+        1105,
+        719,
+        1157,
+        875
+      ],
+      "dimensions": [
+        52,
+        156
+      ],
+      "status": "review_required",
+      "sha256": "4662579ea793a7aa33219e19416996e8787467d074ebc9a7da1631c1b8cb50c7",
+      "core_pixels": 3554,
+      "touches_source_border": false
+    },
+    {
+      "name": "anatomical_atlas_candidate_073",
+      "category": "anatomical_atlas",
+      "path": "batch-03-preflight/candidates/anatomical_atlas/anatomical_atlas_candidate_073.png",
+      "source_box_xyxy": [
+        0,
+        684,
+        709,
+        1014
+      ],
+      "dimensions": [
+        709,
+        330
+      ],
+      "status": "review_required",
+      "sha256": "1d2734bc0d23b5a8898b12d05ba6bb23518d802e6b86a3c0bec3dad642b43e8d",
+      "core_pixels": 157839,
+      "touches_source_border": true
+    },
+    {
+      "name": "anatomical_atlas_candidate_074",
+      "category": "anatomical_atlas",
+      "path": "batch-03-preflight/candidates/anatomical_atlas/anatomical_atlas_candidate_074.png",
+      "source_box_xyxy": [
+        705,
+        750,
+        849,
+        919
+      ],
+      "dimensions": [
+        144,
+        169
+      ],
+      "status": "review_required",
+      "sha256": "6aaf114380b2004c5cf5e300d4868a99d625eb6ab082796f5f9f5d337a8aec3e",
+      "core_pixels": 15287,
+      "touches_source_border": false
+    },
+    {
+      "name": "anatomical_atlas_candidate_075",
+      "category": "anatomical_atlas",
+      "path": "batch-03-preflight/candidates/anatomical_atlas/anatomical_atlas_candidate_075.png",
+      "source_box_xyxy": [
+        825,
+        714,
+        962,
+        1017
+      ],
+      "dimensions": [
+        137,
+        303
+      ],
+      "status": "review_required",
+      "sha256": "883200fc039839e4e3c1516df3242fe35d9910107ad5f370021a3f12705d9444",
+      "core_pixels": 21659,
+      "touches_source_border": false
+    },
+    {
+      "name": "anatomical_atlas_candidate_076",
+      "category": "anatomical_atlas",
+      "path": "batch-03-preflight/candidates/anatomical_atlas/anatomical_atlas_candidate_076.png",
+      "source_box_xyxy": [
+        944,
+        752,
+        1045,
+        1014
+      ],
+      "dimensions": [
+        101,
+        262
+      ],
+      "status": "review_required",
+      "sha256": "07637a2f54500c903d482e867c0f37e5a5de710b2c5b806b1e2dfbc76aa10ff0",
+      "core_pixels": 11898,
+      "touches_source_border": false
+    },
+    {
+      "name": "anatomical_atlas_candidate_077",
+      "category": "anatomical_atlas",
+      "path": "batch-03-preflight/candidates/anatomical_atlas/anatomical_atlas_candidate_077.png",
+      "source_box_xyxy": [
+        1166,
+        705,
+        1249,
+        1006
+      ],
+      "dimensions": [
+        83,
+        301
+      ],
+      "status": "review_required",
+      "sha256": "df32c34ea440db7bfa733a8b20bbc93552377b8c38bfdb0004115a78fc847da0",
+      "core_pixels": 13164,
+      "touches_source_border": false
+    },
+    {
+      "name": "anatomical_atlas_candidate_078",
+      "category": "anatomical_atlas",
+      "path": "batch-03-preflight/candidates/anatomical_atlas/anatomical_atlas_candidate_078.png",
+      "source_box_xyxy": [
+        1392,
+        826,
+        1448,
+        948
+      ],
+      "dimensions": [
+        56,
+        122
+      ],
+      "status": "review_required",
+      "sha256": "2d2f501960e97a27a74f245e03899fd069542c001ecfe70d8e629b7fe099a1b1",
+      "core_pixels": 3106,
+      "touches_source_border": false
+    },
+    {
+      "name": "anatomical_atlas_candidate_079",
+      "category": "anatomical_atlas",
+      "path": "batch-03-preflight/candidates/anatomical_atlas/anatomical_atlas_candidate_079.png",
+      "source_box_xyxy": [
+        1461,
+        825,
+        1525,
+        957
+      ],
+      "dimensions": [
+        64,
+        132
+      ],
+      "status": "review_required",
+      "sha256": "0f96ea4c11f1f40dade1f51a1d96aa809063c1b8cc28e8336a0fbd13f28af3f4",
+      "core_pixels": 4139,
+      "touches_source_border": false
+    },
+    {
+      "name": "anatomical_atlas_candidate_080",
+      "category": "anatomical_atlas",
+      "path": "batch-03-preflight/candidates/anatomical_atlas/anatomical_atlas_candidate_080.png",
+      "source_box_xyxy": [
+        703,
+        920,
+        818,
+        996
+      ],
+      "dimensions": [
+        115,
+        76
+      ],
+      "status": "review_required",
+      "sha256": "4f46fa3d5863e2971f3757a29fadb62ff0d40474fdcc3da7490dca3e0a6fb79c",
+      "core_pixels": 5892,
+      "touches_source_border": false
+    },
+    {
+      "name": "anatomical_atlas_candidate_081",
+      "category": "anatomical_atlas",
+      "path": "batch-03-preflight/candidates/anatomical_atlas/anatomical_atlas_candidate_081.png",
+      "source_box_xyxy": [
+        1017,
+        863,
+        1084,
+        1007
+      ],
+      "dimensions": [
+        67,
+        144
+      ],
+      "status": "review_required",
+      "sha256": "dcff86fe426eaf828d47b965b2d1aee45dbc3bf283514ff60630bc0b67cb2781",
+      "core_pixels": 5021,
+      "touches_source_border": false
+    },
+    {
+      "name": "anatomical_atlas_candidate_082",
+      "category": "anatomical_atlas",
+      "path": "batch-03-preflight/candidates/anatomical_atlas/anatomical_atlas_candidate_082.png",
+      "source_box_xyxy": [
+        1088,
+        886,
+        1157,
+        1002
+      ],
+      "dimensions": [
+        69,
+        116
+      ],
+      "status": "review_required",
+      "sha256": "fc87ec0685e7f2b1a4981cf128e8e087057d8cc3e751cc66536b8aba43db179e",
+      "core_pixels": 3237,
+      "touches_source_border": false
+    },
+    {
+      "name": "anatomical_atlas_candidate_083",
+      "category": "anatomical_atlas",
+      "path": "batch-03-preflight/candidates/anatomical_atlas/anatomical_atlas_candidate_083.png",
+      "source_box_xyxy": [
+        1239,
+        828,
+        1315,
+        1006
+      ],
+      "dimensions": [
+        76,
+        178
+      ],
+      "status": "review_required",
+      "sha256": "9d17ad0e427096a448cba90f9cd1804b91b903151617b02818385d8ac6e25ca6",
+      "core_pixels": 6851,
+      "touches_source_border": false
+    },
+    {
+      "name": "anatomical_atlas_candidate_084",
+      "category": "anatomical_atlas",
+      "path": "batch-03-preflight/candidates/anatomical_atlas/anatomical_atlas_candidate_084.png",
+      "source_box_xyxy": [
+        1315,
+        830,
+        1437,
+        1005
+      ],
+      "dimensions": [
+        122,
+        175
+      ],
+      "status": "review_required",
+      "sha256": "104d739d4d978ec897a5fd0315956bffdbf1f944b67485059c485a9bc12b06dd",
+      "core_pixels": 8858,
+      "touches_source_border": false
+    },
+    {
+      "name": "anatomical_atlas_candidate_085",
+      "category": "anatomical_atlas",
+      "path": "batch-03-preflight/candidates/anatomical_atlas/anatomical_atlas_candidate_085.png",
+      "source_box_xyxy": [
+        1466,
+        947,
+        1526,
+        1006
+      ],
+      "dimensions": [
+        60,
+        59
+      ],
+      "status": "review_required",
+      "sha256": "4a504888d3b2e554ccd00a98f6afc1c3990c77342d9ba169899dfe60081c0312",
+      "core_pixels": 1616,
+      "touches_source_border": false
+    },
+    {
+      "name": "facial_atlas_candidate_001",
+      "category": "facial_atlas",
+      "path": "batch-03-preflight/candidates/facial_atlas/facial_atlas_candidate_001.png",
+      "source_box_xyxy": [
+        9,
+        661,
+        138,
+        732
+      ],
+      "dimensions": [
+        129,
+        71
+      ],
+      "status": "review_required",
+      "sha256": "29e5d7620e656965ce3561104728cf93773bb4d71b702bbf28be9502fdf56db7",
+      "core_pixels": 4576,
+      "touches_source_border": false
+    },
+    {
+      "name": "facial_atlas_candidate_002",
+      "category": "facial_atlas",
+      "path": "batch-03-preflight/candidates/facial_atlas/facial_atlas_candidate_002.png",
+      "source_box_xyxy": [
+        160,
+        659,
+        286,
+        734
+      ],
+      "dimensions": [
+        126,
+        75
+      ],
+      "status": "review_required",
+      "sha256": "f6be29481fa51692cc19af3b820cedf4c4b57f24a08cc94b34499cfe437d34e4",
+      "core_pixels": 4572,
+      "touches_source_border": false
+    },
+    {
+      "name": "facial_atlas_candidate_003",
+      "category": "facial_atlas",
+      "path": "batch-03-preflight/candidates/facial_atlas/facial_atlas_candidate_003.png",
+      "source_box_xyxy": [
+        282,
+        666,
+        391,
+        727
+      ],
+      "dimensions": [
+        109,
+        61
+      ],
+      "status": "review_required",
+      "sha256": "df9736c4629a9fd298cc63cd9be288b93bca000b82aa36125013b991c3989941",
+      "core_pixels": 3144,
+      "touches_source_border": false
+    },
+    {
+      "name": "facial_atlas_candidate_004",
+      "category": "facial_atlas",
+      "path": "batch-03-preflight/candidates/facial_atlas/facial_atlas_candidate_004.png",
+      "source_box_xyxy": [
+        403,
+        661,
+        511,
+        722
+      ],
+      "dimensions": [
+        108,
+        61
+      ],
+      "status": "review_required",
+      "sha256": "51dd37098f070ae39540a1f5f687586350b20e25ed4ae105dad3c5672426d4ac",
+      "core_pixels": 3063,
+      "touches_source_border": false
+    },
+    {
+      "name": "facial_atlas_candidate_005",
+      "category": "facial_atlas",
+      "path": "batch-03-preflight/candidates/facial_atlas/facial_atlas_candidate_005.png",
+      "source_box_xyxy": [
+        512,
+        662,
+        637,
+        725
+      ],
+      "dimensions": [
+        125,
+        63
+      ],
+      "status": "review_required",
+      "sha256": "ce8f11a2a42a73511a2499c83cc2899cf8ee1828c81bbb7c129ec4f4f0bce291",
+      "core_pixels": 3287,
+      "touches_source_border": false
+    },
+    {
+      "name": "facial_atlas_candidate_006",
+      "category": "facial_atlas",
+      "path": "batch-03-preflight/candidates/facial_atlas/facial_atlas_candidate_006.png",
+      "source_box_xyxy": [
+        656,
+        660,
+        774,
+        723
+      ],
+      "dimensions": [
+        118,
+        63
+      ],
+      "status": "review_required",
+      "sha256": "0ba6e3b689b047432d4b8f4c3962a39c235ae3e884707931f84e3705227fe2b9",
+      "core_pixels": 3487,
+      "touches_source_border": false
+    },
+    {
+      "name": "facial_atlas_candidate_007",
+      "category": "facial_atlas",
+      "path": "batch-03-preflight/candidates/facial_atlas/facial_atlas_candidate_007.png",
+      "source_box_xyxy": [
+        777,
+        673,
+        891,
+        721
+      ],
+      "dimensions": [
+        114,
+        48
+      ],
+      "status": "review_required",
+      "sha256": "361e3f6e0a6844c2605202319d22d366fd5f544d6919237b78bc252664f94d37",
+      "core_pixels": 2045,
+      "touches_source_border": false
+    },
+    {
+      "name": "facial_atlas_candidate_008",
+      "category": "facial_atlas",
+      "path": "batch-03-preflight/candidates/facial_atlas/facial_atlas_candidate_008.png",
+      "source_box_xyxy": [
+        915,
+        675,
+        1027,
+        723
+      ],
+      "dimensions": [
+        112,
+        48
+      ],
+      "status": "review_required",
+      "sha256": "9d699b6a2912db9cca04dd41de02c26940f3312d79da99ba9d0e10bc4404ec5b",
+      "core_pixels": 1812,
+      "touches_source_border": false
+    },
+    {
+      "name": "facial_atlas_candidate_009",
+      "category": "facial_atlas",
+      "path": "batch-03-preflight/candidates/facial_atlas/facial_atlas_candidate_009.png",
+      "source_box_xyxy": [
+        1051,
+        672,
+        1159,
+        710
+      ],
+      "dimensions": [
+        108,
+        38
+      ],
+      "status": "review_required",
+      "sha256": "b6e2beca1fd949c8a111be4b067cdac3795227e86785d5336f62645b18bfd67c",
+      "core_pixels": 610,
+      "touches_source_border": false
+    },
+    {
+      "name": "facial_atlas_candidate_010",
+      "category": "facial_atlas",
+      "path": "batch-03-preflight/candidates/facial_atlas/facial_atlas_candidate_010.png",
+      "source_box_xyxy": [
+        1171,
+        673,
+        1277,
+        710
+      ],
+      "dimensions": [
+        106,
+        37
+      ],
+      "status": "review_required",
+      "sha256": "f6225eb62479b287b5f20247a5eff69154d85e81dd961ced88a25601fe4d4e8c",
+      "core_pixels": 585,
+      "touches_source_border": false
+    },
+    {
+      "name": "facial_atlas_candidate_011",
+      "category": "facial_atlas",
+      "path": "batch-03-preflight/candidates/facial_atlas/facial_atlas_candidate_011.png",
+      "source_box_xyxy": [
+        1287,
+        672,
+        1411,
+        713
+      ],
+      "dimensions": [
+        124,
+        41
+      ],
+      "status": "review_required",
+      "sha256": "6f6742f7d1ec4f0932d6ca8a6a85258c1175cd1dbb389f075905b82a8dead8e5",
+      "core_pixels": 562,
+      "touches_source_border": false
+    },
+    {
+      "name": "facial_atlas_candidate_012",
+      "category": "facial_atlas",
+      "path": "batch-03-preflight/candidates/facial_atlas/facial_atlas_candidate_012.png",
+      "source_box_xyxy": [
+        1412,
+        671,
+        1529,
+        713
+      ],
+      "dimensions": [
+        117,
+        42
+      ],
+      "status": "review_required",
+      "sha256": "d529c7443981796aae78afc03c784896d5dc160ff63cae15b4819557b079e725",
+      "core_pixels": 501,
+      "touches_source_border": false
+    },
+    {
+      "name": "facial_atlas_candidate_013",
+      "category": "facial_atlas",
+      "path": "batch-03-preflight/candidates/facial_atlas/facial_atlas_candidate_013.png",
+      "source_box_xyxy": [
+        11,
+        758,
+        133,
+        815
+      ],
+      "dimensions": [
+        122,
+        57
+      ],
+      "status": "review_required",
+      "sha256": "4ff6e5cf8a696d2fe33407f053e0967b8ab1475d73b461fad078c9b6be1f6e0d",
+      "core_pixels": 2705,
+      "touches_source_border": false
+    },
+    {
+      "name": "facial_atlas_candidate_014",
+      "category": "facial_atlas",
+      "path": "batch-03-preflight/candidates/facial_atlas/facial_atlas_candidate_014.png",
+      "source_box_xyxy": [
+        164,
+        759,
+        282,
+        813
+      ],
+      "dimensions": [
+        118,
+        54
+      ],
+      "status": "review_required",
+      "sha256": "5d0899549d533ebd0f5beabae0005b123e14118b6fac6f0830be344ac42b0dfb",
+      "core_pixels": 2540,
+      "touches_source_border": false
+    },
+    {
+      "name": "facial_atlas_candidate_015",
+      "category": "facial_atlas",
+      "path": "batch-03-preflight/candidates/facial_atlas/facial_atlas_candidate_015.png",
+      "source_box_xyxy": [
+        290,
+        765,
+        385,
+        807
+      ],
+      "dimensions": [
+        95,
+        42
+      ],
+      "status": "review_required",
+      "sha256": "214e14e1f2201d9bfa90c4acd08e0cb1d779b309c60259b1b44e81b5ff713f19",
+      "core_pixels": 1467,
+      "touches_source_border": false
+    },
+    {
+      "name": "facial_atlas_candidate_016",
+      "category": "facial_atlas",
+      "path": "batch-03-preflight/candidates/facial_atlas/facial_atlas_candidate_016.png",
+      "source_box_xyxy": [
+        408,
+        764,
+        504,
+        806
+      ],
+      "dimensions": [
+        96,
+        42
+      ],
+      "status": "review_required",
+      "sha256": "a26d1566a2d305bcc41cdff015ff69af250fd6b5bb5b4489f311ad773bb0614c",
+      "core_pixels": 1549,
+      "touches_source_border": false
+    },
+    {
+      "name": "facial_atlas_candidate_017",
+      "category": "facial_atlas",
+      "path": "batch-03-preflight/candidates/facial_atlas/facial_atlas_candidate_017.png",
+      "source_box_xyxy": [
+        522,
+        764,
+        629,
+        804
+      ],
+      "dimensions": [
+        107,
+        40
+      ],
+      "status": "review_required",
+      "sha256": "bfc8db30a3bcfd180447b3abf5e54125ce5380580142380dd695d782e3ce401b",
+      "core_pixels": 1351,
+      "touches_source_border": false
+    },
+    {
+      "name": "facial_atlas_candidate_018",
+      "category": "facial_atlas",
+      "path": "batch-03-preflight/candidates/facial_atlas/facial_atlas_candidate_018.png",
+      "source_box_xyxy": [
+        656,
+        765,
+        768,
+        804
+      ],
+      "dimensions": [
+        112,
+        39
+      ],
+      "status": "review_required",
+      "sha256": "52c58eaa37d4fa0aafa295d9427368fa33178f143d03805b0e71886dab4c9ec7",
+      "core_pixels": 1349,
+      "touches_source_border": false
+    },
+    {
+      "name": "facial_atlas_candidate_019",
+      "category": "facial_atlas",
+      "path": "batch-03-preflight/candidates/facial_atlas/facial_atlas_candidate_019.png",
+      "source_box_xyxy": [
+        782,
+        763,
+        892,
+        801
+      ],
+      "dimensions": [
+        110,
+        38
+      ],
+      "status": "review_required",
+      "sha256": "29e04d44b90fee6319cea5324bc2f4368e728a9eca537ced34a707108ab23bd1",
+      "core_pixels": 1432,
+      "touches_source_border": false
+    },
+    {
+      "name": "facial_atlas_candidate_020",
+      "category": "facial_atlas",
+      "path": "batch-03-preflight/candidates/facial_atlas/facial_atlas_candidate_020.png",
+      "source_box_xyxy": [
+        920,
+        763,
+        1028,
+        801
+      ],
+      "dimensions": [
+        108,
+        38
+      ],
+      "status": "review_required",
+      "sha256": "91dea4c99765217c546a4129d599504c5f6831a15eda4f1a77a992e66e9f528c",
+      "core_pixels": 1457,
+      "touches_source_border": false
+    },
+    {
+      "name": "facial_atlas_candidate_021",
+      "category": "facial_atlas",
+      "path": "batch-03-preflight/candidates/facial_atlas/facial_atlas_candidate_021.png",
+      "source_box_xyxy": [
+        1050,
+        775,
+        1155,
+        805
+      ],
+      "dimensions": [
+        105,
+        30
+      ],
+      "status": "review_required",
+      "sha256": "60862bb8ee45c498660c223740ee276d7b978c30ee25882b7ca4b05f5303981b",
+      "core_pixels": 384,
+      "touches_source_border": false
+    },
+    {
+      "name": "facial_atlas_candidate_022",
+      "category": "facial_atlas",
+      "path": "batch-03-preflight/candidates/facial_atlas/facial_atlas_candidate_022.png",
+      "source_box_xyxy": [
+        1051,
+        724,
+        1157,
+        757
+      ],
+      "dimensions": [
+        106,
+        33
+      ],
+      "status": "review_required",
+      "sha256": "f8a4d2bc30bdfbe53cec0567b946d2d44293902761b068e53429043f29539f01",
+      "core_pixels": 536,
+      "touches_source_border": false
+    },
+    {
+      "name": "facial_atlas_candidate_023",
+      "category": "facial_atlas",
+      "path": "batch-03-preflight/candidates/facial_atlas/facial_atlas_candidate_023.png",
+      "source_box_xyxy": [
+        1173,
+        724,
+        1277,
+        758
+      ],
+      "dimensions": [
+        104,
+        34
+      ],
+      "status": "review_required",
+      "sha256": "020c01eb2e243d561987b9ad70ec6e949923798015ebb29698b0eb849fc9185e",
+      "core_pixels": 506,
+      "touches_source_border": false
+    },
+    {
+      "name": "facial_atlas_candidate_024",
+      "category": "facial_atlas",
+      "path": "batch-03-preflight/candidates/facial_atlas/facial_atlas_candidate_024.png",
+      "source_box_xyxy": [
+        1173,
+        774,
+        1278,
+        799
+      ],
+      "dimensions": [
+        105,
+        25
+      ],
+      "status": "review_required",
+      "sha256": "9866ef43166fcd303b2d460df6fd225b50ea5b896d3d42087cb1210ba6c4afbf",
+      "core_pixels": 364,
+      "touches_source_border": false
+    },
+    {
+      "name": "facial_atlas_candidate_025",
+      "category": "facial_atlas",
+      "path": "batch-03-preflight/candidates/facial_atlas/facial_atlas_candidate_025.png",
+      "source_box_xyxy": [
+        1289,
+        720,
+        1398,
+        756
+      ],
+      "dimensions": [
+        109,
+        36
+      ],
+      "status": "review_required",
+      "sha256": "7d7dcfebaad4f2fc79a1155b50e4a23506b25d112d38eed7d951a536fd454b1c",
+      "core_pixels": 505,
+      "touches_source_border": false
+    },
+    {
+      "name": "facial_atlas_candidate_026",
+      "category": "facial_atlas",
+      "path": "batch-03-preflight/candidates/facial_atlas/facial_atlas_candidate_026.png",
+      "source_box_xyxy": [
+        1290,
+        766,
+        1400,
+        800
+      ],
+      "dimensions": [
+        110,
+        34
+      ],
+      "status": "review_required",
+      "sha256": "7b6c520c471c2e180b2f119460e31afa67e88f9e930e00382e7f32a02d69a2ce",
+      "core_pixels": 460,
+      "touches_source_border": false
+    },
+    {
+      "name": "facial_atlas_candidate_027",
+      "category": "facial_atlas",
+      "path": "batch-03-preflight/candidates/facial_atlas/facial_atlas_candidate_027.png",
+      "source_box_xyxy": [
+        1424,
+        721,
+        1527,
+        756
+      ],
+      "dimensions": [
+        103,
+        35
+      ],
+      "status": "review_required",
+      "sha256": "880bcdd7b49de0e559a7b450049abced263c2e8990d2c1d0c75602587fee42f6",
+      "core_pixels": 414,
+      "touches_source_border": false
+    },
+    {
+      "name": "facial_atlas_candidate_028",
+      "category": "facial_atlas",
+      "path": "batch-03-preflight/candidates/facial_atlas/facial_atlas_candidate_028.png",
+      "source_box_xyxy": [
+        1427,
+        777,
+        1529,
+        807
+      ],
+      "dimensions": [
+        102,
+        30
+      ],
+      "status": "review_required",
+      "sha256": "7f2946e0aa4b94dcc8d35a0ce0eb092303557872b164bfe4a8d53bc8fed41f73",
+      "core_pixels": 396,
+      "touches_source_border": false
+    },
+    {
+      "name": "facial_atlas_candidate_029",
+      "category": "facial_atlas",
+      "path": "batch-03-preflight/candidates/facial_atlas/facial_atlas_candidate_029.png",
+      "source_box_xyxy": [
+        20,
+        857,
+        96,
+        883
+      ],
+      "dimensions": [
+        76,
+        26
+      ],
+      "status": "review_required",
+      "sha256": "b998bd32d0bded2a8ff2a2c6760f2de13f2dba6ec1e3d80efc40caa71661cf32",
+      "core_pixels": 503,
+      "touches_source_border": false
+    },
+    {
+      "name": "facial_atlas_candidate_030",
+      "category": "facial_atlas",
+      "path": "batch-03-preflight/candidates/facial_atlas/facial_atlas_candidate_030.png",
+      "source_box_xyxy": [
+        131,
+        854,
+        222,
+        882
+      ],
+      "dimensions": [
+        91,
+        28
+      ],
+      "status": "review_required",
+      "sha256": "027fb6ade05c8223ffe762cbd8ef40a083ba727de1ad244e5d5f26418b7efc28",
+      "core_pixels": 538,
+      "touches_source_border": false
+    },
+    {
+      "name": "facial_atlas_candidate_031",
+      "category": "facial_atlas",
+      "path": "batch-03-preflight/candidates/facial_atlas/facial_atlas_candidate_031.png",
+      "source_box_xyxy": [
+        289,
+        854,
+        355,
+        884
+      ],
+      "dimensions": [
+        66,
+        30
+      ],
+      "status": "review_required",
+      "sha256": "62b2935c23aceaf3e1c7ab48b2981b96965ae1c253034c9c1cd23fe67e3a4b53",
+      "core_pixels": 655,
+      "touches_source_border": false
+    },
+    {
+      "name": "facial_atlas_candidate_032",
+      "category": "facial_atlas",
+      "path": "batch-03-preflight/candidates/facial_atlas/facial_atlas_candidate_032.png",
+      "source_box_xyxy": [
+        400,
+        846,
+        449,
+        898
+      ],
+      "dimensions": [
+        49,
+        52
+      ],
+      "status": "review_required",
+      "sha256": "af4ff1ad602aed760f3d3871d689cd3a512affdcf13805cabf9fe4e7650692e2",
+      "core_pixels": 1079,
+      "touches_source_border": false
+    },
+    {
+      "name": "facial_atlas_candidate_033",
+      "category": "facial_atlas",
+      "path": "batch-03-preflight/candidates/facial_atlas/facial_atlas_candidate_033.png",
+      "source_box_xyxy": [
+        498,
+        834,
+        578,
+        909
+      ],
+      "dimensions": [
+        80,
+        75
+      ],
+      "status": "review_required",
+      "sha256": "88b89c4a98ea9b8d48dbe15854f91ac04af259d8a89623a5ec7516dfb02e02a3",
+      "core_pixels": 3294,
+      "touches_source_border": false
+    },
+    {
+      "name": "facial_atlas_candidate_034",
+      "category": "facial_atlas",
+      "path": "batch-03-preflight/candidates/facial_atlas/facial_atlas_candidate_034.png",
+      "source_box_xyxy": [
+        615,
+        844,
+        694,
+        905
+      ],
+      "dimensions": [
+        79,
+        61
+      ],
+      "status": "review_required",
+      "sha256": "1bb76e1555caa56d3b69fe892b48930f2d75ea91f6131c2df08dbb287990ebe9",
+      "core_pixels": 2714,
+      "touches_source_border": false
+    },
+    {
+      "name": "facial_atlas_candidate_035",
+      "category": "facial_atlas",
+      "path": "batch-03-preflight/candidates/facial_atlas/facial_atlas_candidate_035.png",
+      "source_box_xyxy": [
+        733,
+        844,
+        823,
+        903
+      ],
+      "dimensions": [
+        90,
+        59
+      ],
+      "status": "review_required",
+      "sha256": "97e3fedca42501dabe95948f85dc604a61a4ab0c321d24885cadb3f18a7409bb",
+      "core_pixels": 2653,
+      "touches_source_border": false
+    },
+    {
+      "name": "facial_atlas_candidate_036",
+      "category": "facial_atlas",
+      "path": "batch-03-preflight/candidates/facial_atlas/facial_atlas_candidate_036.png",
+      "source_box_xyxy": [
+        851,
+        855,
+        932,
+        893
+      ],
+      "dimensions": [
+        81,
+        38
+      ],
+      "status": "review_required",
+      "sha256": "89db3f7c96f6810cfadc2446d606b46e29233f5f864b191c524371d182e1f10e",
+      "core_pixels": 1408,
+      "touches_source_border": false
+    },
+    {
+      "name": "facial_atlas_candidate_037",
+      "category": "facial_atlas",
+      "path": "batch-03-preflight/candidates/facial_atlas/facial_atlas_candidate_037.png",
+      "source_box_xyxy": [
+        963,
+        843,
+        1045,
+        889
+      ],
+      "dimensions": [
+        82,
+        46
+      ],
+      "status": "review_required",
+      "sha256": "81cca6dc2849cca4c86feb90f566a6d460130e3853b8fa8a4f1d17aa6b11abc2",
+      "core_pixels": 1024,
+      "touches_source_border": false
+    },
+    {
+      "name": "facial_atlas_candidate_038",
+      "category": "facial_atlas",
+      "path": "batch-03-preflight/candidates/facial_atlas/facial_atlas_candidate_038.png",
+      "source_box_xyxy": [
+        1073,
+        855,
+        1152,
+        893
+      ],
+      "dimensions": [
+        79,
+        38
+      ],
+      "status": "review_required",
+      "sha256": "643b8603058a961fcdd2f531eada95e2c23be1644fc07d807ebb8857830c0f0a",
+      "core_pixels": 938,
+      "touches_source_border": false
+    },
+    {
+      "name": "facial_atlas_candidate_039",
+      "category": "facial_atlas",
+      "path": "batch-03-preflight/candidates/facial_atlas/facial_atlas_candidate_039.png",
+      "source_box_xyxy": [
+        1178,
+        853,
+        1253,
+        890
+      ],
+      "dimensions": [
+        75,
+        37
+      ],
+      "status": "review_required",
+      "sha256": "920c22ae150c050d362a5509c1e1e71d066a56f8659617941e61f1ee17a8ed5b",
+      "core_pixels": 875,
+      "touches_source_border": false
+    },
+    {
+      "name": "facial_atlas_candidate_040",
+      "category": "facial_atlas",
+      "path": "batch-03-preflight/candidates/facial_atlas/facial_atlas_candidate_040.png",
+      "source_box_xyxy": [
+        1288,
+        844,
+        1363,
+        897
+      ],
+      "dimensions": [
+        75,
+        53
+      ],
+      "status": "review_required",
+      "sha256": "888aef231216473320609fc329dbcfab30d77d0dfe732277cf7c211e0f3de465",
+      "core_pixels": 552,
+      "touches_source_border": false
+    },
+    {
+      "name": "facial_atlas_candidate_041",
+      "category": "facial_atlas",
+      "path": "batch-03-preflight/candidates/facial_atlas/facial_atlas_candidate_041.png",
+      "source_box_xyxy": [
+        1383,
+        849,
+        1438,
+        896
+      ],
+      "dimensions": [
+        55,
+        47
+      ],
+      "status": "review_required",
+      "sha256": "17856e6d22e19d380943da03526eab4891104d1a6fa648176abdb198c714c91a",
+      "core_pixels": 136,
+      "touches_source_border": false
+    },
+    {
+      "name": "facial_atlas_candidate_042",
+      "category": "facial_atlas",
+      "path": "batch-03-preflight/candidates/facial_atlas/facial_atlas_candidate_042.png",
+      "source_box_xyxy": [
+        1480,
+        840,
+        1510,
+        907
+      ],
+      "dimensions": [
+        30,
+        67
+      ],
+      "status": "review_required",
+      "sha256": "283fd1e661b5918bbe129bd13073e7841c276c84973a5c25b8b967bf3f28d866",
+      "core_pixels": 642,
+      "touches_source_border": false
+    },
+    {
+      "name": "facial_atlas_candidate_043",
+      "category": "facial_atlas",
+      "path": "batch-03-preflight/candidates/facial_atlas/facial_atlas_candidate_043.png",
+      "source_box_xyxy": [
+        23,
+        924,
+        101,
+        1004
+      ],
+      "dimensions": [
+        78,
+        80
+      ],
+      "status": "review_required",
+      "sha256": "a69a5208d7ef41df17a3773ef3358ae296701935a709cbd66926f52f5065f26a",
+      "core_pixels": 3629,
+      "touches_source_border": false
+    },
+    {
+      "name": "facial_atlas_candidate_044",
+      "category": "facial_atlas",
+      "path": "batch-03-preflight/candidates/facial_atlas/facial_atlas_candidate_044.png",
+      "source_box_xyxy": [
+        112,
+        924,
+        189,
+        1005
+      ],
+      "dimensions": [
+        77,
+        81
+      ],
+      "status": "review_required",
+      "sha256": "7a1e89e927a9fe22c8f72b7ba127b2432aebea2663792cd702c269a1568a5f1c",
+      "core_pixels": 3614,
+      "touches_source_border": false
+    },
+    {
+      "name": "facial_atlas_candidate_045",
+      "category": "facial_atlas",
+      "path": "batch-03-preflight/candidates/facial_atlas/facial_atlas_candidate_045.png",
+      "source_box_xyxy": [
+        200,
+        921,
+        281,
+        1006
+      ],
+      "dimensions": [
+        81,
+        85
+      ],
+      "status": "review_required",
+      "sha256": "7e846a43083d480c98b0321aba03de28653166852af2e8e99b91834b966af990",
+      "core_pixels": 4105,
+      "touches_source_border": false
+    },
+    {
+      "name": "facial_atlas_candidate_046",
+      "category": "facial_atlas",
+      "path": "batch-03-preflight/candidates/facial_atlas/facial_atlas_candidate_046.png",
+      "source_box_xyxy": [
+        300,
+        922,
+        382,
+        1009
+      ],
+      "dimensions": [
+        82,
+        87
+      ],
+      "status": "review_required",
+      "sha256": "5d3708c4a48bd3f059e56154c3d0a87a0c669dfc03a783a9644ec0a782fecddd",
+      "core_pixels": 4284,
+      "touches_source_border": false
+    },
+    {
+      "name": "facial_atlas_candidate_047",
+      "category": "facial_atlas",
+      "path": "batch-03-preflight/candidates/facial_atlas/facial_atlas_candidate_047.png",
+      "source_box_xyxy": [
+        397,
+        922,
+        474,
+        1007
+      ],
+      "dimensions": [
+        77,
+        85
+      ],
+      "status": "review_required",
+      "sha256": "e50dcc5daa374ee35cc9508811ed37ce617cf4b09f5059fee1a1003548e5556b",
+      "core_pixels": 3819,
+      "touches_source_border": false
+    },
+    {
+      "name": "facial_atlas_candidate_048",
+      "category": "facial_atlas",
+      "path": "batch-03-preflight/candidates/facial_atlas/facial_atlas_candidate_048.png",
+      "source_box_xyxy": [
+        537,
+        943,
+        567,
+        988
+      ],
+      "dimensions": [
+        30,
+        45
+      ],
+      "status": "review_required",
+      "sha256": "ea916f8f9e9e372ed616fcaee503fcbcafd9adc75a891ce7a0047df9215c4143",
+      "core_pixels": 529,
+      "touches_source_border": false
+    },
+    {
+      "name": "facial_atlas_candidate_049",
+      "category": "facial_atlas",
+      "path": "batch-03-preflight/candidates/facial_atlas/facial_atlas_candidate_049.png",
+      "source_box_xyxy": [
+        631,
+        941,
+        663,
+        991
+      ],
+      "dimensions": [
+        32,
+        50
+      ],
+      "status": "review_required",
+      "sha256": "ff39f88fef3fba24add22980600caf934352dd4e79e40b00c32d4f019f2763cf",
+      "core_pixels": 623,
+      "touches_source_border": false
+    },
+    {
+      "name": "facial_atlas_candidate_050",
+      "category": "facial_atlas",
+      "path": "batch-03-preflight/candidates/facial_atlas/facial_atlas_candidate_050.png",
+      "source_box_xyxy": [
+        702,
+        929,
+        782,
+        996
+      ],
+      "dimensions": [
+        80,
+        67
+      ],
+      "status": "review_required",
+      "sha256": "de16fb1f4d2f6649eb1a20fd5cde0feb574092942f2107a3d3bade9cf3752918",
+      "core_pixels": 1281,
+      "touches_source_border": false
+    },
+    {
+      "name": "facial_atlas_candidate_051",
+      "category": "facial_atlas",
+      "path": "batch-03-preflight/candidates/facial_atlas/facial_atlas_candidate_051.png",
+      "source_box_xyxy": [
+        784,
+        933,
+        855,
+        1001
+      ],
+      "dimensions": [
+        71,
+        68
+      ],
+      "status": "review_required",
+      "sha256": "467f6299bf2e3652d2761daf3775869035edd8b5b96d64ccd5a7f92576f662d2",
+      "core_pixels": 1327,
+      "touches_source_border": false
+    },
+    {
+      "name": "facial_atlas_candidate_052",
+      "category": "facial_atlas",
+      "path": "batch-03-preflight/candidates/facial_atlas/facial_atlas_candidate_052.png",
+      "source_box_xyxy": [
+        863,
+        944,
+        921,
+        996
+      ],
+      "dimensions": [
+        58,
+        52
+      ],
+      "status": "review_required",
+      "sha256": "05d1fa31d4cd375caf1371200ea0ee8973049c010ae916e00a28685673d12e2a",
+      "core_pixels": 654,
+      "touches_source_border": false
+    },
+    {
+      "name": "facial_atlas_candidate_053",
+      "category": "facial_atlas",
+      "path": "batch-03-preflight/candidates/facial_atlas/facial_atlas_candidate_053.png",
+      "source_box_xyxy": [
+        937,
+        934,
+        1020,
+        998
+      ],
+      "dimensions": [
+        83,
+        64
+      ],
+      "status": "review_required",
+      "sha256": "d3cb0273d0a26a3047f6959cbe5e617489c46509cade6f210a3d67b15d9d8a77",
+      "core_pixels": 1600,
+      "touches_source_border": false
+    },
+    {
+      "name": "facial_atlas_candidate_054",
+      "category": "facial_atlas",
+      "path": "batch-03-preflight/candidates/facial_atlas/facial_atlas_candidate_054.png",
+      "source_box_xyxy": [
+        1032,
+        934,
+        1095,
+        999
+      ],
+      "dimensions": [
+        63,
+        65
+      ],
+      "status": "review_required",
+      "sha256": "f23b79e4845740ef097088610ae1ea50bcd995fcd96467e7ad475c3f56c9b023",
+      "core_pixels": 632,
+      "touches_source_border": false
+    },
+    {
+      "name": "facial_atlas_candidate_055",
+      "category": "facial_atlas",
+      "path": "batch-03-preflight/candidates/facial_atlas/facial_atlas_candidate_055.png",
+      "source_box_xyxy": [
+        1100,
+        930,
+        1170,
+        997
+      ],
+      "dimensions": [
+        70,
+        67
+      ],
+      "status": "review_required",
+      "sha256": "b21a07c1932d7d49410a1b0741ef0e036aa2481f27d023080f45c2aae99e77ef",
+      "core_pixels": 486,
+      "touches_source_border": false
+    },
+    {
+      "name": "pose_01_idle",
+      "category": "combat_keyframes",
+      "path": "batch-03-preflight/candidates/combat_keyframes/pose_01_idle.png",
+      "source_box_xyxy": [
+        0,
+        0,
+        298,
+        503
+      ],
+      "dimensions": [
+        298,
+        503
+      ],
+      "status": "review_required",
+      "sha256": "8ad99779154f65e5ed40ba84d0ccbffeeecf5ebe5504463230dc76e66081be2f",
+      "core_pixels": 79442,
+      "touches_source_border": true
+    },
+    {
+      "name": "pose_02_guard",
+      "category": "combat_keyframes",
+      "path": "batch-03-preflight/candidates/combat_keyframes/pose_02_guard.png",
+      "source_box_xyxy": [
+        280,
+        41,
+        751,
+        505
+      ],
+      "dimensions": [
+        471,
+        464
+      ],
+      "status": "review_required",
+      "sha256": "f4e79406ef5face39c4dd73795393a7f095d551891dc6668a605236f183c2ae8",
+      "core_pixels": 78047,
+      "touches_source_border": false
+    },
+    {
+      "name": "pose_03_windup",
+      "category": "combat_keyframes",
+      "path": "batch-03-preflight/candidates/combat_keyframes/pose_03_windup.png",
+      "source_box_xyxy": [
+        749,
+        15,
+        1137,
+        513
+      ],
+      "dimensions": [
+        388,
+        498
+      ],
+      "status": "review_required",
+      "sha256": "cd1defcaccf8a29bd874be46f87d6f591b2c28d680013082f483f0f97f932460",
+      "core_pixels": 83556,
+      "touches_source_border": false
+    },
+    {
+      "name": "pose_04_slash",
+      "category": "combat_keyframes",
+      "path": "batch-03-preflight/candidates/combat_keyframes/pose_04_slash.png",
+      "source_box_xyxy": [
+        1088,
+        56,
+        1536,
+        493
+      ],
+      "dimensions": [
+        448,
+        437
+      ],
+      "status": "review_required",
+      "sha256": "c5e32a84eb0df48815cad2b44a2f263e3913a932b87d63f171f31a1a262c9061",
+      "core_pixels": 75980,
+      "touches_source_border": true
+    },
+    {
+      "name": "pose_05_dash",
+      "category": "combat_keyframes",
+      "path": "batch-03-preflight/candidates/combat_keyframes/pose_05_dash.png",
+      "source_box_xyxy": [
+        0,
+        591,
+        411,
+        1008
+      ],
+      "dimensions": [
+        411,
+        417
+      ],
+      "status": "review_required",
+      "sha256": "bb337d0689179845c8968d5b859eb0fd7cfa9d2799a6f6129256b3874d4a8e64",
+      "core_pixels": 74204,
+      "touches_source_border": true
+    },
+    {
+      "name": "pose_06_airborne",
+      "category": "combat_keyframes",
+      "path": "batch-03-preflight/candidates/combat_keyframes/pose_06_airborne.png",
+      "source_box_xyxy": [
+        422,
+        493,
+        802,
+        965
+      ],
+      "dimensions": [
+        380,
+        472
+      ],
+      "status": "review_required",
+      "sha256": "3965af6fcdd1c218b93f0a9083514ea8c5c7ecca4c23e27976a9cc008e8c1281",
+      "core_pixels": 87654,
+      "touches_source_border": false
+    },
+    {
+      "name": "pose_07_landing",
+      "category": "combat_keyframes",
+      "path": "batch-03-preflight/candidates/combat_keyframes/pose_07_landing.png",
+      "source_box_xyxy": [
+        740,
+        617,
+        1277,
+        988
+      ],
+      "dimensions": [
+        537,
+        371
+      ],
+      "status": "review_required",
+      "sha256": "fbde230fef2f905f3e014d2f572a68d6b511998765e7147956b6f68990b53414",
+      "core_pixels": 85933,
+      "touches_source_border": false
+    },
+    {
+      "name": "pose_08_victory",
+      "category": "combat_keyframes",
+      "path": "batch-03-preflight/candidates/combat_keyframes/pose_08_victory.png",
+      "source_box_xyxy": [
+        1191,
+        497,
+        1536,
+        994
+      ],
+      "dimensions": [
+        345,
+        497
+      ],
+      "status": "review_required",
+      "sha256": "68651d948da71c38c02c65c35eec5fedc0392f87bec4fcff2581c9ad673fddc5",
+      "core_pixels": 73030,
+      "touches_source_border": true
+    },
+    {
+      "name": "portrait_01",
+      "category": "facial_portraits",
+      "path": "batch-03-preflight/candidates/facial_portraits/portrait_01.png",
+      "source_box_xyxy": [
+        0,
+        0,
+        307,
+        337
+      ],
+      "dimensions": [
+        307,
+        337
+      ],
+      "status": "approximate_crop_review_required",
+      "sha256": "9f9d024a5dd31fa77baaf339582715deeab4b89181c72d4bab2973d122054d17"
+    },
+    {
+      "name": "portrait_02",
+      "category": "facial_portraits",
+      "path": "batch-03-preflight/candidates/facial_portraits/portrait_02.png",
+      "source_box_xyxy": [
+        307,
+        0,
+        614,
+        337
+      ],
+      "dimensions": [
+        307,
+        337
+      ],
+      "status": "approximate_crop_review_required",
+      "sha256": "478f46883ba0f4e65ae4cd04dceda099947d30fb6a7fc26235c146e82c67fd65"
+    },
+    {
+      "name": "portrait_03",
+      "category": "facial_portraits",
+      "path": "batch-03-preflight/candidates/facial_portraits/portrait_03.png",
+      "source_box_xyxy": [
+        614,
+        0,
+        922,
+        337
+      ],
+      "dimensions": [
+        308,
+        337
+      ],
+      "status": "approximate_crop_review_required",
+      "sha256": "dc30f56242cfc705ec66eec1fffca0010b8f2229480c8b33f5131f669c99e8d2"
+    },
+    {
+      "name": "portrait_04",
+      "category": "facial_portraits",
+      "path": "batch-03-preflight/candidates/facial_portraits/portrait_04.png",
+      "source_box_xyxy": [
+        922,
+        0,
+        1229,
+        337
+      ],
+      "dimensions": [
+        307,
+        337
+      ],
+      "status": "approximate_crop_review_required",
+      "sha256": "1f7bdc3664081bef88a5144dd013c5da445836d02578e5979b0794ccd0765892"
+    },
+    {
+      "name": "portrait_05",
+      "category": "facial_portraits",
+      "path": "batch-03-preflight/candidates/facial_portraits/portrait_05.png",
+      "source_box_xyxy": [
+        1229,
+        0,
+        1536,
+        337
+      ],
+      "dimensions": [
+        307,
+        337
+      ],
+      "status": "approximate_crop_review_required",
+      "sha256": "e55fc328532a137cf9d8303a3671fc187ffb9e295a524db1379a94353029eff8"
+    },
+    {
+      "name": "portrait_06",
+      "category": "facial_portraits",
+      "path": "batch-03-preflight/candidates/facial_portraits/portrait_06.png",
+      "source_box_xyxy": [
+        0,
+        337,
+        307,
+        654
+      ],
+      "dimensions": [
+        307,
+        317
+      ],
+      "status": "approximate_crop_review_required",
+      "sha256": "a054e3226a17d884e028c33e06762b6be4387eee6caa4fa3e5abfb1b16947ccd"
+    },
+    {
+      "name": "portrait_07",
+      "category": "facial_portraits",
+      "path": "batch-03-preflight/candidates/facial_portraits/portrait_07.png",
+      "source_box_xyxy": [
+        307,
+        337,
+        614,
+        654
+      ],
+      "dimensions": [
+        307,
+        317
+      ],
+      "status": "approximate_crop_review_required",
+      "sha256": "b44ad86c33e7c21427b25752a5b3cf958bdf3601749352b17e487c0d5b85ea5a"
+    },
+    {
+      "name": "portrait_08",
+      "category": "facial_portraits",
+      "path": "batch-03-preflight/candidates/facial_portraits/portrait_08.png",
+      "source_box_xyxy": [
+        614,
+        337,
+        922,
+        654
+      ],
+      "dimensions": [
+        308,
+        317
+      ],
+      "status": "approximate_crop_review_required",
+      "sha256": "f3d0eaca1dc62f89d2bc241d8e71941c8de93da49e08ffb58246f385b3c73b28"
+    },
+    {
+      "name": "portrait_09",
+      "category": "facial_portraits",
+      "path": "batch-03-preflight/candidates/facial_portraits/portrait_09.png",
+      "source_box_xyxy": [
+        922,
+        337,
+        1229,
+        654
+      ],
+      "dimensions": [
+        307,
+        317
+      ],
+      "status": "approximate_crop_review_required",
+      "sha256": "5334e174602158d08dbbc347dbedd24fcefa57d33264df4916a56bf3faa44dc4"
+    },
+    {
+      "name": "portrait_10",
+      "category": "facial_portraits",
+      "path": "batch-03-preflight/candidates/facial_portraits/portrait_10.png",
+      "source_box_xyxy": [
+        1229,
+        337,
+        1536,
+        654
+      ],
+      "dimensions": [
+        307,
+        317
+      ],
+      "status": "approximate_crop_review_required",
+      "sha256": "449977d4ca23dbb7ab625e1329f507cda08f4b780479e94c2ad079b52b4ee2d6"
+    },
+    {
+      "name": "solar_vfx_atlas_candidate_001",
+      "category": "solar_vfx_atlas",
+      "path": "batch-03-preflight/candidates/solar_vfx_atlas/solar_vfx_atlas_candidate_001.png",
+      "source_box_xyxy": [
+        8,
+        0,
+        386,
+        308
+      ],
+      "dimensions": [
+        378,
+        308
+      ],
+      "status": "review_required",
+      "sha256": "c6cdc060c994d9225e31f7e69bb1ea22cee7c53fbd6f2f6fdec245da61d00944",
+      "core_pixels": 36296,
+      "touches_source_border": true
+    },
+    {
+      "name": "solar_vfx_atlas_candidate_002",
+      "category": "solar_vfx_atlas",
+      "path": "batch-03-preflight/candidates/solar_vfx_atlas/solar_vfx_atlas_candidate_002.png",
+      "source_box_xyxy": [
+        363,
+        0,
+        588,
+        283
+      ],
+      "dimensions": [
+        225,
+        283
+      ],
+      "status": "review_required",
+      "sha256": "dd31c0af887a19da3a7b64f99ce46d0153abb4c39a5bf499af51b6fee2e1c52e",
+      "core_pixels": 14483,
+      "touches_source_border": true
+    },
+    {
+      "name": "solar_vfx_atlas_candidate_003",
+      "category": "solar_vfx_atlas",
+      "path": "batch-03-preflight/candidates/solar_vfx_atlas/solar_vfx_atlas_candidate_003.png",
+      "source_box_xyxy": [
+        565,
+        0,
+        880,
+        279
+      ],
+      "dimensions": [
+        315,
+        279
+      ],
+      "status": "review_required",
+      "sha256": "dc76a3f9a2524c4e2266378ab25a8d5599a6db5174a51406797cfc2e035db568",
+      "core_pixels": 15310,
+      "touches_source_border": true
+    },
+    {
+      "name": "solar_vfx_atlas_candidate_004",
+      "category": "solar_vfx_atlas",
+      "path": "batch-03-preflight/candidates/solar_vfx_atlas/solar_vfx_atlas_candidate_004.png",
+      "source_box_xyxy": [
+        871,
+        0,
+        1182,
+        291
+      ],
+      "dimensions": [
+        311,
+        291
+      ],
+      "status": "review_required",
+      "sha256": "57d5e70b5529d56c56362ca05327925454753c7423318baedfc792e065be8e94",
+      "core_pixels": 49689,
+      "touches_source_border": true
+    },
+    {
+      "name": "solar_vfx_atlas_candidate_005",
+      "category": "solar_vfx_atlas",
+      "path": "batch-03-preflight/candidates/solar_vfx_atlas/solar_vfx_atlas_candidate_005.png",
+      "source_box_xyxy": [
+        1161,
+        0,
+        1525,
+        272
+      ],
+      "dimensions": [
+        364,
+        272
+      ],
+      "status": "review_required",
+      "sha256": "b856319dfba0ead8b39940f085af5e97f0af9c97ddb3083bdd805a44e581cb0f",
+      "core_pixels": 40705,
+      "touches_source_border": true
+    },
+    {
+      "name": "solar_vfx_atlas_candidate_006",
+      "category": "solar_vfx_atlas",
+      "path": "batch-03-preflight/candidates/solar_vfx_atlas/solar_vfx_atlas_candidate_006.png",
+      "source_box_xyxy": [
+        1332,
+        266,
+        1507,
+        347
+      ],
+      "dimensions": [
+        175,
+        81
+      ],
+      "status": "review_required",
+      "sha256": "93d26f2608796ef1e50bcc8da61c60797cabac9141306d85f527b57ca5805112",
+      "core_pixels": 1972,
+      "touches_source_border": false
+    },
+    {
+      "name": "solar_vfx_atlas_candidate_007",
+      "category": "solar_vfx_atlas",
+      "path": "batch-03-preflight/candidates/solar_vfx_atlas/solar_vfx_atlas_candidate_007.png",
+      "source_box_xyxy": [
+        10,
+        276,
+        500,
+        552
+      ],
+      "dimensions": [
+        490,
+        276
+      ],
+      "status": "review_required",
+      "sha256": "45a894ac8e519b4ea08b0dc2e24b2c5343efe322460f0c3180e3821c627c83ec",
+      "core_pixels": 33383,
+      "touches_source_border": false
+    },
+    {
+      "name": "solar_vfx_atlas_candidate_008",
+      "category": "solar_vfx_atlas",
+      "path": "batch-03-preflight/candidates/solar_vfx_atlas/solar_vfx_atlas_candidate_008.png",
+      "source_box_xyxy": [
+        326,
+        266,
+        843,
+        519
+      ],
+      "dimensions": [
+        517,
+        253
+      ],
+      "status": "review_required",
+      "sha256": "f1c8f52568be9cd2a43a17918d22839364f3499820633830d17543220b03f30d",
+      "core_pixels": 37167,
+      "touches_source_border": false
+    },
+    {
+      "name": "solar_vfx_atlas_candidate_009",
+      "category": "solar_vfx_atlas",
+      "path": "batch-03-preflight/candidates/solar_vfx_atlas/solar_vfx_atlas_candidate_009.png",
+      "source_box_xyxy": [
+        844,
+        286,
+        926,
+        361
+      ],
+      "dimensions": [
+        82,
+        75
+      ],
+      "status": "review_required",
+      "sha256": "25052572b4c92f1a72bf9db61b9215131a04e822c2b7de6a399fc29fc578047c",
+      "core_pixels": 597,
+      "touches_source_border": false
+    },
+    {
+      "name": "solar_vfx_atlas_candidate_010",
+      "category": "solar_vfx_atlas",
+      "path": "batch-03-preflight/candidates/solar_vfx_atlas/solar_vfx_atlas_candidate_010.png",
+      "source_box_xyxy": [
+        1094,
+        266,
+        1335,
+        394
+      ],
+      "dimensions": [
+        241,
+        128
+      ],
+      "status": "review_required",
+      "sha256": "90e1c67ae3e2d3e3262f6110c9bb3c7479baa4cfba1fa57b3df0e016e96e45fa",
+      "core_pixels": 4131,
+      "touches_source_border": false
+    },
+    {
+      "name": "solar_vfx_atlas_candidate_011",
+      "category": "solar_vfx_atlas",
+      "path": "batch-03-preflight/candidates/solar_vfx_atlas/solar_vfx_atlas_candidate_011.png",
+      "source_box_xyxy": [
+        1338,
+        346,
+        1508,
+        421
+      ],
+      "dimensions": [
+        170,
+        75
+      ],
+      "status": "review_required",
+      "sha256": "dd7100465e6795b628051ea7dcf2a75f0126b225f9373f17de6d9804b3bc287b",
+      "core_pixels": 1954,
+      "touches_source_border": false
+    },
+    {
+      "name": "solar_vfx_atlas_candidate_012",
+      "category": "solar_vfx_atlas",
+      "path": "batch-03-preflight/candidates/solar_vfx_atlas/solar_vfx_atlas_candidate_012.png",
+      "source_box_xyxy": [
+        809,
+        264,
+        1111,
+        517
+      ],
+      "dimensions": [
+        302,
+        253
+      ],
+      "status": "review_required",
+      "sha256": "e8d1815b115fce111810fc4505f36be09e5298fb07b064172c9bf036895e00d5",
+      "core_pixels": 29994,
+      "touches_source_border": false
+    },
+    {
+      "name": "solar_vfx_atlas_candidate_013",
+      "category": "solar_vfx_atlas",
+      "path": "batch-03-preflight/candidates/solar_vfx_atlas/solar_vfx_atlas_candidate_013.png",
+      "source_box_xyxy": [
+        1100,
+        360,
+        1334,
+        488
+      ],
+      "dimensions": [
+        234,
+        128
+      ],
+      "status": "review_required",
+      "sha256": "d28c869a4dc27271f0b8e8fc8057622795ed669317fb5e4a4c0a2f64c1c222bf",
+      "core_pixels": 3972,
+      "touches_source_border": false
+    },
+    {
+      "name": "solar_vfx_atlas_candidate_014",
+      "category": "solar_vfx_atlas",
+      "path": "batch-03-preflight/candidates/solar_vfx_atlas/solar_vfx_atlas_candidate_014.png",
+      "source_box_xyxy": [
+        599,
+        446,
+        700,
+        501
+      ],
+      "dimensions": [
+        101,
+        55
+      ],
+      "status": "review_required",
+      "sha256": "a193fe836b680b5992f2de277550665b0f86651c4a26e00be231d6f1543fee00",
+      "core_pixels": 434,
+      "touches_source_border": false
+    },
+    {
+      "name": "solar_vfx_atlas_candidate_015",
+      "category": "solar_vfx_atlas",
+      "path": "batch-03-preflight/candidates/solar_vfx_atlas/solar_vfx_atlas_candidate_015.png",
+      "source_box_xyxy": [
+        1145,
+        442,
+        1330,
+        510
+      ],
+      "dimensions": [
+        185,
+        68
+      ],
+      "status": "review_required",
+      "sha256": "60f54325095fd3c288d01275e28f2738d796c6a4f6fb17aa5680f4475f5e1967",
+      "core_pixels": 2050,
+      "touches_source_border": false
+    },
+    {
+      "name": "solar_vfx_atlas_candidate_016",
+      "category": "solar_vfx_atlas",
+      "path": "batch-03-preflight/candidates/solar_vfx_atlas/solar_vfx_atlas_candidate_016.png",
+      "source_box_xyxy": [
+        1338,
+        423,
+        1512,
+        512
+      ],
+      "dimensions": [
+        174,
+        89
+      ],
+      "status": "review_required",
+      "sha256": "5ca624b6c36b91067f4e230433427baad7d07ae6131c43aa86723bfc79e08417",
+      "core_pixels": 2301,
+      "touches_source_border": false
+    },
+    {
+      "name": "solar_vfx_atlas_candidate_017",
+      "category": "solar_vfx_atlas",
+      "path": "batch-03-preflight/candidates/solar_vfx_atlas/solar_vfx_atlas_candidate_017.png",
+      "source_box_xyxy": [
+        435,
+        559,
+        493,
+        605
+      ],
+      "dimensions": [
+        58,
+        46
+      ],
+      "status": "review_required",
+      "sha256": "01dc554d7f3264ba64b9bb9e0fe021b76699c7ff7004974bfb316a5cb49dadbb",
+      "core_pixels": 456,
+      "touches_source_border": false
+    },
+    {
+      "name": "solar_vfx_atlas_candidate_018",
+      "category": "solar_vfx_atlas",
+      "path": "batch-03-preflight/candidates/solar_vfx_atlas/solar_vfx_atlas_candidate_018.png",
+      "source_box_xyxy": [
+        443,
+        517,
+        521,
+        588
+      ],
+      "dimensions": [
+        78,
+        71
+      ],
+      "status": "review_required",
+      "sha256": "4cfabf756be9d33dbc0fadcda37d60db6df5624283a3f93ddf45c8396c374918",
+      "core_pixels": 745,
+      "touches_source_border": false
+    },
+    {
+      "name": "solar_vfx_atlas_candidate_019",
+      "category": "solar_vfx_atlas",
+      "path": "batch-03-preflight/candidates/solar_vfx_atlas/solar_vfx_atlas_candidate_019.png",
+      "source_box_xyxy": [
+        551,
+        522,
+        609,
+        584
+      ],
+      "dimensions": [
+        58,
+        62
+      ],
+      "status": "review_required",
+      "sha256": "65eb91729be46f20ad23c484313257a1c4d3f450b1f46f532d035ccab3f79ca6",
+      "core_pixels": 539,
+      "touches_source_border": false
+    },
+    {
+      "name": "solar_vfx_atlas_candidate_020",
+      "category": "solar_vfx_atlas",
+      "path": "batch-03-preflight/candidates/solar_vfx_atlas/solar_vfx_atlas_candidate_020.png",
+      "source_box_xyxy": [
+        941,
+        564,
+        992,
+        619
+      ],
+      "dimensions": [
+        51,
+        55
+      ],
+      "status": "review_required",
+      "sha256": "46e3ef53668f1eae8a40398c311608f1fc69fef817cffba60d0103bb27e4fda7",
+      "core_pixels": 499,
+      "touches_source_border": false
+    },
+    {
+      "name": "solar_vfx_atlas_candidate_021",
+      "category": "solar_vfx_atlas",
+      "path": "batch-03-preflight/candidates/solar_vfx_atlas/solar_vfx_atlas_candidate_021.png",
+      "source_box_xyxy": [
+        985,
+        524,
+        1027,
+        582
+      ],
+      "dimensions": [
+        42,
+        58
+      ],
+      "status": "review_required",
+      "sha256": "258f9b139ad18e692eaf62f48e2f7a703340a4c67825a94085935a8d7de9c501",
+      "core_pixels": 423,
+      "touches_source_border": false
+    },
+    {
+      "name": "solar_vfx_atlas_candidate_022",
+      "category": "solar_vfx_atlas",
+      "path": "batch-03-preflight/candidates/solar_vfx_atlas/solar_vfx_atlas_candidate_022.png",
+      "source_box_xyxy": [
+        1141,
+        522,
+        1200,
+        581
+      ],
+      "dimensions": [
+        59,
+        59
+      ],
+      "status": "review_required",
+      "sha256": "4f3929546dbe03bed7821cd496cd4e54c1c78adf42b5971e945a96cc2fdd4957",
+      "core_pixels": 510,
+      "touches_source_border": false
+    },
+    {
+      "name": "solar_vfx_atlas_candidate_023",
+      "category": "solar_vfx_atlas",
+      "path": "batch-03-preflight/candidates/solar_vfx_atlas/solar_vfx_atlas_candidate_023.png",
+      "source_box_xyxy": [
+        7,
+        436,
+        449,
+        694
+      ],
+      "dimensions": [
+        442,
+        258
+      ],
+      "status": "review_required",
+      "sha256": "0d9adff6d63091b6c5ccb2be98bb9d263ddcfd18120fd62faeaa7cfba77fdc5c",
+      "core_pixels": 31472,
+      "touches_source_border": false
+    },
+    {
+      "name": "solar_vfx_atlas_candidate_024",
+      "category": "solar_vfx_atlas",
+      "path": "batch-03-preflight/candidates/solar_vfx_atlas/solar_vfx_atlas_candidate_024.png",
+      "source_box_xyxy": [
+        458,
+        473,
+        678,
+        679
+      ],
+      "dimensions": [
+        220,
+        206
+      ],
+      "status": "review_required",
+      "sha256": "d73edd64dfeb4dd347c5b49e1db19d25a313ec2e7448163a00de1d3541d3b689",
+      "core_pixels": 12516,
+      "touches_source_border": false
+    },
+    {
+      "name": "solar_vfx_atlas_candidate_025",
+      "category": "solar_vfx_atlas",
+      "path": "batch-03-preflight/candidates/solar_vfx_atlas/solar_vfx_atlas_candidate_025.png",
+      "source_box_xyxy": [
+        662,
+        435,
+        904,
+        707
+      ],
+      "dimensions": [
+        242,
+        272
+      ],
+      "status": "review_required",
+      "sha256": "09dff26c8be9c76e301e5ff2ae0efb46f5abbc29858b5ad6f129b8e0255afcfd",
+      "core_pixels": 19084,
+      "touches_source_border": false
+    },
+    {
+      "name": "solar_vfx_atlas_candidate_026",
+      "category": "solar_vfx_atlas",
+      "path": "batch-03-preflight/candidates/solar_vfx_atlas/solar_vfx_atlas_candidate_026.png",
+      "source_box_xyxy": [
+        908,
+        502,
+        1179,
+        697
+      ],
+      "dimensions": [
+        271,
+        195
+      ],
+      "status": "review_required",
+      "sha256": "111f804fa42235e51a7755b837cfb5efbf2d4d5a80c26d3042ba6a745abcfdd6",
+      "core_pixels": 16441,
+      "touches_source_border": false
+    },
+    {
+      "name": "solar_vfx_atlas_candidate_027",
+      "category": "solar_vfx_atlas",
+      "path": "batch-03-preflight/candidates/solar_vfx_atlas/solar_vfx_atlas_candidate_027.png",
+      "source_box_xyxy": [
+        1176,
+        520,
+        1529,
+        706
+      ],
+      "dimensions": [
+        353,
+        186
+      ],
+      "status": "review_required",
+      "sha256": "5179da5962975c8380ead8db04b2b73138eb219f0fdb5fc35607ef3a10e27049",
+      "core_pixels": 39060,
+      "touches_source_border": false
+    },
+    {
+      "name": "solar_vfx_atlas_candidate_028",
+      "category": "solar_vfx_atlas",
+      "path": "batch-03-preflight/candidates/solar_vfx_atlas/solar_vfx_atlas_candidate_028.png",
+      "source_box_xyxy": [
+        18,
+        690,
+        133,
+        812
+      ],
+      "dimensions": [
+        115,
+        122
+      ],
+      "status": "review_required",
+      "sha256": "ea2ad3348c81533369fd0f66a6dabd3ac3ceafb4e9bb4e55261ccd9057b7f290",
+      "core_pixels": 2233,
+      "touches_source_border": false
+    },
+    {
+      "name": "solar_vfx_atlas_candidate_029",
+      "category": "solar_vfx_atlas",
+      "path": "batch-03-preflight/candidates/solar_vfx_atlas/solar_vfx_atlas_candidate_029.png",
+      "source_box_xyxy": [
+        123,
+        695,
+        192,
+        759
+      ],
+      "dimensions": [
+        69,
+        64
+      ],
+      "status": "review_required",
+      "sha256": "be25fffada1ece93db045feb9544fd2d9f1ff38b3e41a30ea03f7e92ff692bd2",
+      "core_pixels": 593,
+      "touches_source_border": false
+    },
+    {
+      "name": "solar_vfx_atlas_candidate_030",
+      "category": "solar_vfx_atlas",
+      "path": "batch-03-preflight/candidates/solar_vfx_atlas/solar_vfx_atlas_candidate_030.png",
+      "source_box_xyxy": [
+        233,
+        688,
+        325,
+        792
+      ],
+      "dimensions": [
+        92,
+        104
+      ],
+      "status": "review_required",
+      "sha256": "6c8d19877b7db1a635fd64cd7644c0116a13bd7402870bc91c8c2e397a4fa02a",
+      "core_pixels": 1451,
+      "touches_source_border": false
+    },
+    {
+      "name": "solar_vfx_atlas_candidate_031",
+      "category": "solar_vfx_atlas",
+      "path": "batch-03-preflight/candidates/solar_vfx_atlas/solar_vfx_atlas_candidate_031.png",
+      "source_box_xyxy": [
+        324,
+        706,
+        371,
+        753
+      ],
+      "dimensions": [
+        47,
+        47
+      ],
+      "status": "review_required",
+      "sha256": "f44a7c642d45ac6a87b51308a2d1b1fc90f19fa18a05e364c7eb09e6e39ae091",
+      "core_pixels": 391,
+      "touches_source_border": false
+    },
+    {
+      "name": "solar_vfx_atlas_candidate_032",
+      "category": "solar_vfx_atlas",
+      "path": "batch-03-preflight/candidates/solar_vfx_atlas/solar_vfx_atlas_candidate_032.png",
+      "source_box_xyxy": [
+        386,
+        713,
+        439,
+        763
+      ],
+      "dimensions": [
+        53,
+        50
+      ],
+      "status": "review_required",
+      "sha256": "0d7428e937984037bc5a9c613be28b87e2e62111fef38315daa312a44e4da441",
+      "core_pixels": 328,
+      "touches_source_border": false
+    },
+    {
+      "name": "solar_vfx_atlas_candidate_033",
+      "category": "solar_vfx_atlas",
+      "path": "batch-03-preflight/candidates/solar_vfx_atlas/solar_vfx_atlas_candidate_033.png",
+      "source_box_xyxy": [
+        436,
+        677,
+        539,
+        803
+      ],
+      "dimensions": [
+        103,
+        126
+      ],
+      "status": "review_required",
+      "sha256": "5bf0fa9f5c4b2ce0452ebdab60dfc2dfe22e01f1327bc54f7cf6257cedb7a7ec",
+      "core_pixels": 2963,
+      "touches_source_border": false
+    },
+    {
+      "name": "solar_vfx_atlas_candidate_034",
+      "category": "solar_vfx_atlas",
+      "path": "batch-03-preflight/candidates/solar_vfx_atlas/solar_vfx_atlas_candidate_034.png",
+      "source_box_xyxy": [
+        538,
+        697,
+        646,
+        749
+      ],
+      "dimensions": [
+        108,
+        52
+      ],
+      "status": "review_required",
+      "sha256": "f052fe1c1bd228fa6100f4ea1dc187bfea46564a40b7f77b6aec3ad6d906a46a",
+      "core_pixels": 1246,
+      "touches_source_border": false
+    },
+    {
+      "name": "solar_vfx_atlas_candidate_035",
+      "category": "solar_vfx_atlas",
+      "path": "batch-03-preflight/candidates/solar_vfx_atlas/solar_vfx_atlas_candidate_035.png",
+      "source_box_xyxy": [
+        702,
+        713,
+        783,
+        785
+      ],
+      "dimensions": [
+        81,
+        72
+      ],
+      "status": "review_required",
+      "sha256": "ac841119d92495a25a1cc370d51a94b67ae8cab284585bbe96be451bc406219a",
+      "core_pixels": 1720,
+      "touches_source_border": false
+    },
+    {
+      "name": "solar_vfx_atlas_candidate_036",
+      "category": "solar_vfx_atlas",
+      "path": "batch-03-preflight/candidates/solar_vfx_atlas/solar_vfx_atlas_candidate_036.png",
+      "source_box_xyxy": [
+        772,
+        699,
+        825,
+        754
+      ],
+      "dimensions": [
+        53,
+        55
+      ],
+      "status": "review_required",
+      "sha256": "7d6932f17ebe7438cdfb191c1bab43c101089f8e8c0b3b75e59d8f3c06f68a6f",
+      "core_pixels": 399,
+      "touches_source_border": false
+    },
+    {
+      "name": "solar_vfx_atlas_candidate_037",
+      "category": "solar_vfx_atlas",
+      "path": "batch-03-preflight/candidates/solar_vfx_atlas/solar_vfx_atlas_candidate_037.png",
+      "source_box_xyxy": [
+        867,
+        696,
+        927,
+        761
+      ],
+      "dimensions": [
+        60,
+        65
+      ],
+      "status": "review_required",
+      "sha256": "6e01f2de0516aca5ecca6b0202bd9d3794f50c1d1b9f15d0edd4ba86e63345a5",
+      "core_pixels": 661,
+      "touches_source_border": false
+    },
+    {
+      "name": "solar_vfx_atlas_candidate_038",
+      "category": "solar_vfx_atlas",
+      "path": "batch-03-preflight/candidates/solar_vfx_atlas/solar_vfx_atlas_candidate_038.png",
+      "source_box_xyxy": [
+        910,
+        694,
+        1202,
+        807
+      ],
+      "dimensions": [
+        292,
+        113
+      ],
+      "status": "review_required",
+      "sha256": "6a29b3e14440a44d7fc8af84a59785f1d2fa3da7b6d99d03ee41d7c6b92ea9af",
+      "core_pixels": 8298,
+      "touches_source_border": false
+    },
+    {
+      "name": "solar_vfx_atlas_candidate_039",
+      "category": "solar_vfx_atlas",
+      "path": "batch-03-preflight/candidates/solar_vfx_atlas/solar_vfx_atlas_candidate_039.png",
+      "source_box_xyxy": [
+        1188,
+        688,
+        1510,
+        827
+      ],
+      "dimensions": [
+        322,
+        139
+      ],
+      "status": "review_required",
+      "sha256": "cfffab05f2575466331e644dd10ab0824e181d01460ed17359c46ff9b131055d",
+      "core_pixels": 11760,
+      "touches_source_border": false
+    },
+    {
+      "name": "solar_vfx_atlas_candidate_040",
+      "category": "solar_vfx_atlas",
+      "path": "batch-03-preflight/candidates/solar_vfx_atlas/solar_vfx_atlas_candidate_040.png",
+      "source_box_xyxy": [
+        169,
+        713,
+        262,
+        813
+      ],
+      "dimensions": [
+        93,
+        100
+      ],
+      "status": "review_required",
+      "sha256": "caf9ea48b25f9e64a2681a71456eed7b48feb6a86ee99f74f6920730b932d4e9",
+      "core_pixels": 1246,
+      "touches_source_border": false
+    },
+    {
+      "name": "solar_vfx_atlas_candidate_041",
+      "category": "solar_vfx_atlas",
+      "path": "batch-03-preflight/candidates/solar_vfx_atlas/solar_vfx_atlas_candidate_041.png",
+      "source_box_xyxy": [
+        301,
+        754,
+        355,
+        805
+      ],
+      "dimensions": [
+        54,
+        51
+      ],
+      "status": "review_required",
+      "sha256": "2dc6269f0dc6a4948d17a07f2671056fe2ee74ef0b177850ae92dfaaafb4c250",
+      "core_pixels": 566,
+      "touches_source_border": false
+    },
+    {
+      "name": "solar_vfx_atlas_candidate_042",
+      "category": "solar_vfx_atlas",
+      "path": "batch-03-preflight/candidates/solar_vfx_atlas/solar_vfx_atlas_candidate_042.png",
+      "source_box_xyxy": [
+        348,
+        738,
+        404,
+        789
+      ],
+      "dimensions": [
+        56,
+        51
+      ],
+      "status": "review_required",
+      "sha256": "e121aa05967a2b308dcbd1a3e6c17f076262c2e3b6ab0d35301f76bf1406ae1c",
+      "core_pixels": 312,
+      "touches_source_border": false
+    },
+    {
+      "name": "solar_vfx_atlas_candidate_043",
+      "category": "solar_vfx_atlas",
+      "path": "batch-03-preflight/candidates/solar_vfx_atlas/solar_vfx_atlas_candidate_043.png",
+      "source_box_xyxy": [
+        506,
+        742,
+        591,
+        791
+      ],
+      "dimensions": [
+        85,
+        49
+      ],
+      "status": "review_required",
+      "sha256": "7cb7b05a7133088ce9202c590d7db7a73c9342d2029e6ed7312c1a39c89e14b0",
+      "core_pixels": 751,
+      "touches_source_border": false
+    },
+    {
+      "name": "solar_vfx_atlas_candidate_044",
+      "category": "solar_vfx_atlas",
+      "path": "batch-03-preflight/candidates/solar_vfx_atlas/solar_vfx_atlas_candidate_044.png",
+      "source_box_xyxy": [
+        579,
+        708,
+        689,
+        808
+      ],
+      "dimensions": [
+        110,
+        100
+      ],
+      "status": "review_required",
+      "sha256": "c18cd45d9182b7f2227431575e2fcd614b827d2236d91807210306931b5a045b",
+      "core_pixels": 1602,
+      "touches_source_border": false
+    },
+    {
+      "name": "solar_vfx_atlas_candidate_045",
+      "category": "solar_vfx_atlas",
+      "path": "batch-03-preflight/candidates/solar_vfx_atlas/solar_vfx_atlas_candidate_045.png",
+      "source_box_xyxy": [
+        808,
+        718,
+        871,
+        775
+      ],
+      "dimensions": [
+        63,
+        57
+      ],
+      "status": "review_required",
+      "sha256": "dba5f7ce2842fdc558e6feb5a87df321e7e0695afcd50a122395c7935f7dce2d",
+      "core_pixels": 702,
+      "touches_source_border": false
+    },
+    {
+      "name": "solar_vfx_atlas_candidate_046",
+      "category": "solar_vfx_atlas",
+      "path": "batch-03-preflight/candidates/solar_vfx_atlas/solar_vfx_atlas_candidate_046.png",
+      "source_box_xyxy": [
+        661,
+        811,
+        854,
+        979
+      ],
+      "dimensions": [
+        193,
+        168
+      ],
+      "status": "review_required",
+      "sha256": "9c0496bc2863e281a179f20a4a401c43109c920cb5e7bc6dcaf861df98a681fc",
+      "core_pixels": 4706,
+      "touches_source_border": false
+    },
+    {
+      "name": "solar_vfx_atlas_candidate_047",
+      "category": "solar_vfx_atlas",
+      "path": "batch-03-preflight/candidates/solar_vfx_atlas/solar_vfx_atlas_candidate_047.png",
+      "source_box_xyxy": [
+        862,
+        821,
+        1002,
+        965
+      ],
+      "dimensions": [
+        140,
+        144
+      ],
+      "status": "review_required",
+      "sha256": "21b4af8685350fc21920bf3a355b960e61085e22ba38d7c3431215ef0808f6c3",
+      "core_pixels": 6066,
+      "touches_source_border": false
+    },
+    {
+      "name": "solar_vfx_atlas_candidate_048",
+      "category": "solar_vfx_atlas",
+      "path": "batch-03-preflight/candidates/solar_vfx_atlas/solar_vfx_atlas_candidate_048.png",
+      "source_box_xyxy": [
+        989,
+        854,
+        1047,
+        939
+      ],
+      "dimensions": [
+        58,
+        85
+      ],
+      "status": "review_required",
+      "sha256": "2d145e10d888de3dc505cabe30f5b6e8ba24d7496e91d998d5a7288945e07892",
+      "core_pixels": 1262,
+      "touches_source_border": false
+    },
+    {
+      "name": "solar_vfx_atlas_candidate_049",
+      "category": "solar_vfx_atlas",
+      "path": "batch-03-preflight/candidates/solar_vfx_atlas/solar_vfx_atlas_candidate_049.png",
+      "source_box_xyxy": [
+        1062,
+        844,
+        1255,
+        968
+      ],
+      "dimensions": [
+        193,
+        124
+      ],
+      "status": "review_required",
+      "sha256": "538280aeef72afec0404fef0587c69b7aeb224a9276d31666b180d2620797e22",
+      "core_pixels": 3699,
+      "touches_source_border": false
+    },
+    {
+      "name": "solar_vfx_atlas_candidate_050",
+      "category": "solar_vfx_atlas",
+      "path": "batch-03-preflight/candidates/solar_vfx_atlas/solar_vfx_atlas_candidate_050.png",
+      "source_box_xyxy": [
+        1065,
+        768,
+        1259,
+        907
+      ],
+      "dimensions": [
+        194,
+        139
+      ],
+      "status": "review_required",
+      "sha256": "af5c3843fa82e3b0de5863da49d83fe58c424b8758a10e526d905d223b47f715",
+      "core_pixels": 4552,
+      "touches_source_border": false
+    },
+    {
+      "name": "solar_vfx_atlas_candidate_051",
+      "category": "solar_vfx_atlas",
+      "path": "batch-03-preflight/candidates/solar_vfx_atlas/solar_vfx_atlas_candidate_051.png",
+      "source_box_xyxy": [
+        7,
+        789,
+        215,
+        995
+      ],
+      "dimensions": [
+        208,
+        206
+      ],
+      "status": "review_required",
+      "sha256": "44ec0b2982989dce89a5d1d0385f09da57e5156cd20242bdfdb8ba8c70ca5e40",
+      "core_pixels": 18598,
+      "touches_source_border": false
+    },
+    {
+      "name": "solar_vfx_atlas_candidate_052",
+      "category": "solar_vfx_atlas",
+      "path": "batch-03-preflight/candidates/solar_vfx_atlas/solar_vfx_atlas_candidate_052.png",
+      "source_box_xyxy": [
+        196,
+        830,
+        509,
+        987
+      ],
+      "dimensions": [
+        313,
+        157
+      ],
+      "status": "review_required",
+      "sha256": "f43a4f56d6b1f145fa18f9330c662ce500efbcd74770c20331cdaf72f329a90b",
+      "core_pixels": 17933,
+      "touches_source_border": false
+    },
+    {
+      "name": "solar_vfx_atlas_candidate_053",
+      "category": "solar_vfx_atlas",
+      "path": "batch-03-preflight/candidates/solar_vfx_atlas/solar_vfx_atlas_candidate_053.png",
+      "source_box_xyxy": [
+        486,
+        799,
+        672,
+        993
+      ],
+      "dimensions": [
+        186,
+        194
+      ],
+      "status": "review_required",
+      "sha256": "1dfaf23d6bed362b47ebd225c120c261d3d2d921d537f812348f022eb7c13105",
+      "core_pixels": 12354,
+      "touches_source_border": false
+    },
+    {
+      "name": "solar_vfx_atlas_candidate_054",
+      "category": "solar_vfx_atlas",
+      "path": "batch-03-preflight/candidates/solar_vfx_atlas/solar_vfx_atlas_candidate_054.png",
+      "source_box_xyxy": [
+        1243,
+        883,
+        1291,
+        954
+      ],
+      "dimensions": [
+        48,
+        71
+      ],
+      "status": "review_required",
+      "sha256": "086b9ba8cc7528c209e36d359a177da62b52841e3395e08bec150a70c6f0284e",
+      "core_pixels": 304,
+      "touches_source_border": false
+    },
+    {
+      "name": "solar_vfx_atlas_candidate_055",
+      "category": "solar_vfx_atlas",
+      "path": "batch-03-preflight/candidates/solar_vfx_atlas/solar_vfx_atlas_candidate_055.png",
+      "source_box_xyxy": [
+        1262,
+        814,
+        1525,
+        985
+      ],
+      "dimensions": [
+        263,
+        171
+      ],
+      "status": "review_required",
+      "sha256": "9e87f4377af9b3aa3f01cd00fdeaf0828daee2aef4fad7bb4c47b29b92244148",
+      "core_pixels": 23465,
+      "touches_source_border": false
+    }
+  ],
+  "notes": [
+    "Source images retained unchanged.",
+    "Alpha normalization for character art removes alpha <= 6 and maps alpha >= 250 to 255; VFX only removes alpha <= 2, preserving glow.",
+    "Connected components are draft texture islands, not registered anatomical layers; some touching shapes remain combined.",
+    "No rig, weights, hidden-area reconstruction or animation has been validated."
+  ],
+  "counts": {
+    "anatomical_candidates": 85,
+    "face_component_candidates": 55,
+    "pose_candidates": 8,
+    "portrait_candidates": 10,
+    "vfx_candidates": 55
+  }
+}

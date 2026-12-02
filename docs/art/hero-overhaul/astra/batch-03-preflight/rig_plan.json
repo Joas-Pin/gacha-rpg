@@ -1,0 +1,128 @@
+{
+  "status": "proposal_only",
+  "space": "hero-local; pivots unset until texture registration",
+  "bones": [
+    {
+      "id": "root",
+      "parent": null
+    },
+    {
+      "id": "pelvis",
+      "parent": "root"
+    },
+    {
+      "id": "spine",
+      "parent": "pelvis"
+    },
+    {
+      "id": "chest",
+      "parent": "spine"
+    },
+    {
+      "id": "neck",
+      "parent": "chest"
+    },
+    {
+      "id": "head",
+      "parent": "neck"
+    },
+    {
+      "id": "upper_arm_near",
+      "parent": "chest"
+    },
+    {
+      "id": "forearm_near",
+      "parent": "upper_arm_near"
+    },
+    {
+      "id": "hand_near",
+      "parent": "forearm_near"
+    },
+    {
+      "id": "upper_arm_far",
+      "parent": "chest"
+    },
+    {
+      "id": "forearm_far",
+      "parent": "upper_arm_far"
+    },
+    {
+      "id": "hand_far",
+      "parent": "forearm_far"
+    },
+    {
+      "id": "thigh_near",
+      "parent": "pelvis"
+    },
+    {
+      "id": "shin_near",
+      "parent": "thigh_near"
+    },
+    {
+      "id": "foot_near",
+      "parent": "shin_near"
+    },
+    {
+      "id": "thigh_far",
+      "parent": "pelvis"
+    },
+    {
+      "id": "shin_far",
+      "parent": "thigh_far"
+    },
+    {
+      "id": "foot_far",
+      "parent": "shin_far"
+    },
+    {
+      "id": "hair_root",
+      "parent": "head"
+    },
+    {
+      "id": "hair_mid",
+      "parent": "hair_root"
+    },
+    {
+      "id": "hair_tip",
+      "parent": "hair_mid"
+    },
+    {
+      "id": "ribbon_root",
+      "parent": "head"
+    },
+    {
+      "id": "ribbon_tip",
+      "parent": "ribbon_root"
+    },
+    {
+      "id": "cloth_near_root",
+      "parent": "pelvis"
+    },
+    {
+      "id": "cloth_near_tip",
+      "parent": "cloth_near_root"
+    },
+    {
+      "id": "cloth_far_root",
+      "parent": "pelvis"
+    },
+    {
+      "id": "cloth_far_tip",
+      "parent": "cloth_far_root"
+    },
+    {
+      "id": "weapon_socket",
+      "parent": "hand_near"
+    },
+    {
+      "id": "halo",
+      "parent": "head"
+    }
+  ],
+  "constraints": [
+    "Rigid metal plates and sword",
+    "Deformable hair, ribbons and cloth",
+    "Separate weapon socket and hit timing",
+    "No invented pixel pivots; must be set after assembled model review"
+  ]
+}
